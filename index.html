@@ -11,7 +11,7 @@
 <meta property="og:title" content="Featherwick"><meta property="og:description" content="Come and be a bird with me!"><meta property="og:image" content="https://joshfranciscodes.github.io/bird-simulator/share.png">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body class="intro">
 <canvas id="view" aria-label="The island"></canvas>
@@ -47,6 +47,19 @@
 
 <section id="sheet" hidden><header><h2></h2><button id="shut" aria-label="Close"></button></header><div id="body"></div></section>
 <p id="wait">Waking up the birds…</p>
-<script type="module" src="js/main.js"></script>
+<!-- Bump every v= when publishing, so a phone never mixes old and new files. -->
+<script type="importmap">{"imports": {
+  "./js/audio.js": "./js/audio.js?v=2",
+  "./js/bird.js": "./js/bird.js?v=2",
+  "./js/data.js": "./js/data.js?v=2",
+  "./js/isles.js": "./js/isles.js?v=2",
+  "./js/kit.js": "./js/kit.js?v=2",
+  "./js/nestart.js": "./js/nestart.js?v=2",
+  "./js/net.js": "./js/net.js?v=2",
+  "./js/projects.js": "./js/projects.js?v=2",
+  "./js/ui.js": "./js/ui.js?v=2",
+  "./js/world.js": "./js/world.js?v=2"
+}}</script>
+<script type="module" src="js/main.js?v=2"></script>
 </body>
 </html>

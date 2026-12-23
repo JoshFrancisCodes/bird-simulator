@@ -38,6 +38,7 @@ function crest(m, type, c, r, y, z) {
   if (type === 'poof') { f(0, r * 1.25, -.02, 0, 0, r * .85, r * .62, r * .8); f(r * .5, r * 1.02, 0, 0, 0, r * .5, r * .45, r * .5, d); f(-r * .5, r * 1.02, 0, 0, 0, r * .5, r * .45, r * .5, d); f(0, r * 1.6, 0, 0, 0, r * .5, r * .35, r * .48, shade(c, .15)); }
   if (type === 'curls') for (let i = 0; i < 11; i++) { const a = i * 2.4, q = Math.sqrt(i / 11); m.add(G.ring, i % 2 ? d : c, { at: [Math.cos(a) * q * r * .95, y + r * (1.12 - q * q * .45), z + sin(a) * q * r * .9 - .03], rot: [1.2 + i, i, 0], s: .062 }); }
   if (type === 'fan') for (let i = -3; i <= 3; i++) { f(i * .1, r * (1.55 - Math.abs(i) * .1), -.05, -.15, -i * .27, .018, r * .62, .02, d); m.add(G.ball, c, { at: [i * .175, y + r * (2.12 - Math.abs(i) * .17), z - .1], s: .055 }); }
+  if (type === 'hoop') for (let i = 0; i < 6; i++) { const a = -.75 + i * .36, q = r * (1.75 - Math.abs(i - 2) * .1); f(0, Math.cos(a) * q * .78, -sin(a) * q * .78, -a, 0, .035, r * .62, .085); m.add(G.small, '#1f1c22', { at: [0, y + Math.cos(a) * q * 1.12, z - sin(a) * q * 1.12], s: [.04, .075, .07] }); }
   if (type === 'tails') for (const x of [1, -1]) { m.add(G.ball, shade(c, .3), { at: [x * r * .85, y + r * .75, z - .02], s: .065 }); f(x * r * 1.35, r * .62, -.03, 0, x * 1, .09, r * .62, .1); f(x * r * 1.75, r * .16, -.03, 0, x * .25, .075, r * .42, .08, d); }
 }
 
@@ -46,6 +47,16 @@ function hat(m, h, r, y, z) {
   if (h === 'bow') { for (const x of [1, -1]) m.add(G.cone, '#ff4f86', { at: [x * .11, y + r * 1.02, z + .05], rot: [0, 0, x * PI / 2], s: [.11, .2, .06] }); m.add(G.small, '#c92a62', { at: [0, y + r * 1.02, z + .06], s: .055 }); }
   if (h === 'acorn') { m.add(G.ball, '#8a5a34', { at: [0, y + r * .72, z - .02], s: [r * 1.02, r * .55, r * 1.02], top: '#b07a48' }); m.add(G.tube, '#6b4526', { at: [.02, y + r * 1.38, z - .02], rot: [0, 0, -.2], s: [.028, .16, .028] }); }
   if (h === 'glasses') { for (const x of [1, -1]) { m.add(G.ball, '#1a1620', { at: [x * r * .55, y + r * .2, z + r * .82], rot: [0, x * .5, 0], s: [r * .4, r * .32, .05] }); m.add(G.box, '#ff4f86', { at: [x * r * .98, y + r * .24, z + r * .3], s: [.02, .035, r * 1.1] }); } m.add(G.box, '#ff4f86', { at: [0, y + r * .28, z + r * 1.02], s: [.13, .035, .035] }); }
+  const Y = y + r * .8;
+  if (h === 'santa') { m.add(G.ring, '#ffffff', { at: [0, y + r * .72, z - .02], rot: [1.57, 0, 0], s: [r * .82, r * .82, r * .9] }); m.add(G.cone, '#e5303c', { at: [.03, y + r * 1.45, z - .05], rot: [-.15, 0, -.2], s: [r * .78, r * 1.5, r * .78] }); m.add(G.small, '#ffffff', { at: [r * .55, y + r * 2.02, z - .12], s: r * .26 }); }
+  if (h === 'party') { m.add(G.cone, '#5cc8ea', { at: [0, y + r * 1.6, z], s: [r * .55, r * 1.5, r * .55], top: '#ff7ed1' }); m.add(G.small, '#ffd93b', { at: [0, y + r * 2.4, z], s: r * .2 }); for (let i = 0; i < 5; i++) m.add(G.small, '#ffd93b', { at: [Math.cos(i * 2.2) * r * .38, y + r * (1.15 + i * .15), z + sin(i * 2.2) * r * .38], s: .03 }); }
+  if (h === 'beanie') { m.add(G.ball, '#7a5fd0', { at: [0, y + r * .5, z - .02], s: [r * 1.06, r * .82, r * 1.06], top: '#a58af0' }); m.add(G.ring, '#ffffff', { at: [0, y + r * .52, z - .02], rot: [1.57, 0, 0], s: [r * .92, r * .92, r * .6] }); m.add(G.ball, '#ffffff', { at: [0, y + r * 1.42, z - .02], s: r * .28 }); }
+  if (h === 'flowers') for (let i = 0; i < 10; i++) { const a = i * .628, c = ['#ff7fa8', '#ffffff', '#ffd84d', '#b48bff', '#ff9a5c'][i % 5]; for (let k = 0; k < 5; k++) m.add(G.small, c, { at: [Math.cos(a) * r * .8 + Math.cos(k * 1.26) * .045, y + r * .74 + sin(k * 1.26) * .045, z + sin(a) * r * .8], s: .038 }); m.add(G.small, '#ffb52e', { at: [Math.cos(a) * r * .88, y + r * .75, z + sin(a) * r * .88], s: .03 }); }
+  if (h === 'cowboy') { m.add(G.disc, '#a9713f', { at: [0, Y, z - .02], s: [r * 1.35, .04, r * 1.5] }); for (const x of [1, -1]) m.add(G.ball, '#a9713f', { at: [x * r * 1.2, Y + .06, z - .02], rot: [0, 0, x * .7], s: [r * .35, .025, r * 1.1] }); m.add(G.taper, '#b98149', { at: [0, Y + r * .5, z - .02], s: [r * .72, r, r * .78] }); m.add(G.disc, '#5b3a22', { at: [0, Y + r * .12, z - .02], s: [r * .74, .06, r * .8] }); }
+  if (h === 'phones') { m.add(new THREE.TorusGeometry(r * 1.06, .035, 6, 16, PI), '#2f2b36', { at: [0, y + .02, z] }); for (const x of [1, -1]) { m.add(G.disc, '#ff4f86', { at: [x * r * 1.03, y, z], rot: [0, 0, 1.57], s: [r * .42, .1, r * .42] }); m.add(G.disc, '#2f2b36', { at: [x * (r * 1.03 + .055), y, z], rot: [0, 0, 1.57], s: [r * .26, .04, r * .26] }); } }
+  if (h === 'wizard') { m.add(G.disc, '#4a3fa8', { at: [0, Y, z - .02], s: [r * 1.4, .04, r * 1.4] }); m.add(G.cone, '#4a3fa8', { at: [0, Y + r * 1.05, z - .06], rot: [-.12, 0, .08], s: [r * .8, r * 2.1, r * .8], top: '#7a6af0' }); for (let i = 0; i < 6; i++) m.add(G.small, '#ffe27a', { at: [Math.cos(i * 1.8) * r * (.62 - i * .07), Y + r * (.35 + i * .22), z - .04 + sin(i * 1.8) * r * (.62 - i * .07)], s: .032 }); }
+  if (h === 'pirate') { m.add(G.ball, '#26232e', { at: [0, Y + .04, z - .02], s: [r * 1.25, r * .7, r * .5] }); m.add(G.ball, '#26232e', { at: [0, Y - .02, z - .02], s: [r * .9, r * .4, r * .95] }); m.add(G.ball, '#ffffff', { at: [0, Y + r * .32, z + r * .42], s: [r * .22, r * .22, .04] }); m.add(G.box, '#ffcb2e', { at: [0, Y - .01, z + r * .5], s: [r * 1.9, .03, .03] }); }
+  if (h === 'halo') m.add(G.ring, '#ffe27a', { at: [0, y + r * 1.75, z], rot: [1.45, 0, 0], s: [r * .68, r * .68, r * .4] });
   if (h === 'crown') { m.add(G.tube, '#ffcb2e', { at: [0, y + r * 1.02, z - .02], s: [r * .55, .1, r * .55] }); for (let i = 0; i < 6; i++) { const a = i * PI / 3; m.add(G.cone, '#ffcb2e', { at: [Math.cos(a) * r * .5, y + r * 1.02 + .11, z - .02 + sin(a) * r * .5], s: [.05, .14, .05] }); m.add(G.small, i % 2 ? '#ff4f6e' : '#3fb8ff', { at: [Math.cos(a) * r * .57, y + r * 1.02, z - .02 + sin(a) * r * .57], s: .03 }); } }
 }
 
@@ -86,13 +97,14 @@ export class Bird {
     }
     beak(m, chick ? ['cone', L.beak[1], 0, .14] : L.beak, L.beak[0] === 'needle' ? .02 : -.02, hr * .88 + (L.face ? .06 : 0));
     const cr = st.crest && st.crest !== 'own' ? [st.crest, st.crestC || L.crest?.[1] || headC] : L.crest ? [L.crest[0], st.crestC || L.crest[1]] : null;
-    if (chick) crest(m, 'plume', fuzz(headC), hr * .55, hr * .35, 0); else if (cr) crest(m, cr[0], cr[1], hr, 0, 0);
-    if (!chick) hat(m, st.hat, hr, 0, 0);
+    if (chick && (!st.hat || st.hat === 'none')) crest(m, 'plume', fuzz(headC), hr * .55, hr * .35, 0); else if (cr && !chick) crest(m, cr[0], cr[1], hr, 0, 0);
+    hat(m, st.hat, hr * (chick ? .95 : 1), 0, 0);
     this.add(head, m);
 
     const [tl, ts] = L.tail, tail = this.tail = new THREE.Group(); tail.position.set(0, .06, -.44); body.add(tail); m = new Mesher();
     const len = chick ? .18 : tl; for (let i = -2; i <= 2; i++) { const a = i * .17 * (ts / .4); m.add(G.ball, i % 2 ? fuzz(shade(tailC, -.12)) : fuzz(tailC), { at: [sin(a) * len * .5, -Math.abs(i) * .008, -Math.cos(a) * len * .5], rot: [0, a, 0], s: [.05 + .06 * ts, .022, len * .6] }); }
     if (this.sp === 'macaw' && !chick) m.add(G.ball, '#2163c9', { at: [0, .02, -.15], s: [.12, .03, .3] });
+    if (L.train && !chick) for (let i = -5; i <= 5; i++) for (const [q, y] of [[2.2, 0], [1.5, .05]]) { const a = i * .11 * (q > 2 ? 1 : 1.25), X = sin(a) * q, Z = -Math.cos(a) * q; m.add(G.small, '#2f9f6a', { at: [X * .5, y, Z * .5], rot: [0, a, 0], s: [.045, .015, q * .5] }); m.add(G.small, '#5fbf5a', { at: [X, y + .01, Z], rot: [0, a, 0], s: [.13, .02, .19] }); m.add(G.small, '#e0a23c', { at: [X, y + .025, Z], rot: [0, a, 0], s: [.085, .02, .12] }); m.add(G.small, '#1a3fc0', { at: [X, y + .04, Z + .02], rot: [0, a, 0], s: [.05, .02, .07] }); }
     this.add(tail, m);
 
     const [span, chord] = L.wingS; this.wings = []; this.folds = [];
@@ -142,7 +154,7 @@ export class Bird {
     const o = Math.max(.001, this.open);
     this.wings.forEach(({ w, t: tip }, i) => { w.visible = o > .06; w.scale.set((i ? -1 : 1) * o, 1, .4 + o * .6); w.rotation.set(0, (i ? 1 : -1) * (1 - o) * 1.2, (i ? -1 : 1) * wa); tip.rotation.z = wt; });
     this.folds.forEach(f => { f.visible = o < .7; f.scale.setScalar(1 - o * .5); });
-    rig.position.y = lerp(rig.position.y, y * this.scale, s.dance ? 1 : b); rig.position.x = sx; rig.rotation.y = turn; rig.rotation.z = lerp(rig.rotation.z, roll, s.dance ? 1 : b);
+    rig.position.y = lerp(rig.position.y, y * this.scale, s.dance ? 1 : b); rig.position.x = sx; if (s.flip) { rig.position.y += sin(s.flip * PI) * (s.flip2 ? 1.6 : .8); rig.rotation.x = -PI * 2 * s.flip * (s.flip2 ? 2 : 1); } else rig.rotation.x = 0; rig.rotation.y = turn; rig.rotation.z = lerp(rig.rotation.z, roll, s.dance ? 1 : b);
     body.rotation.x = lerp(body.rotation.x, tilt, s.dance ? 1 : b); head.rotation.x = lerp(head.rotation.x, hx, s.dance || s.sing ? 1 : b); head.rotation.y = lerp(head.rotation.y, hy, damp(8, dt)); head.position.z = .4 + this.L.neck * .12 + hz;
     tail.rotation.x = lerp(tail.rotation.x, air ? 0 : .15, b);
     legs.forEach((l, i) => { l.visible = !(s.mode === 'fly' && s.speed > 2) && s.mode !== 'sit'; l.rotation.x = (i ? -1 : 1) * legSwing + (lift && i ? 1.3 : 0); });

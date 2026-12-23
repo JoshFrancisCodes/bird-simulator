@@ -4,7 +4,7 @@
 //       tail [length, spread], wing [span, chord], patch: ellipsoids painted on the head [colour, x,y,z, sx,sy,sz]
 export const SPECIES = {
   robin: { name: 'American robin', latin: 'Turdus migratorius', likes: ['worm', 'berry'], eggs: ['#73cbd6', 4],
-    nest: 'A neat cup of grass and twigs, plastered inside with mud', fact: 'Its eggs are so famously blue that a colour is named after them.',
+    nest: 'A neat cup of grass and twigs, plastered inside with mud', fact: 'Its eggs are so famously blue that a color is named after them.',
     fly: 14, dive: 1, breath: 14, call: [[2300, 2900, .12], [2700, 2100, .14], [2300, 3000, .12], [2600, 2000, .16]],
     look: { s: 1, neck: 0, leg: .3, back: '#5d5a5c', belly: '#e0662b', head: '#38353a', wing: '#55525a', tip: '#3a383f', tail: [.62, .5], tailC: '#38353b', beak: ['cone', '#f2b632', 0, .24], legC: '#8a5a3a', ring: '#ffffff', wingS: [1.05, .5] } },
   cardinal: { name: 'Northern cardinal', latin: 'Cardinalis cardinalis', likes: ['seed', 'berry'], eggs: ['#dfe5dc', 3],
@@ -59,6 +59,47 @@ export const SPECIES = {
     nest: 'A tree hollow near water, with a bed of wood dust', fact: 'Its crest shows its mood. Straight up means surprised, relaxed means calm.',
     fly: 15, dive: 1, breath: 12, call: [[2100, 2900, .14], [2900, 2500, .2], [2200, 3100, .22]],
     look: { s: .95, neck: 0, leg: .22, back: '#a9acb3', belly: '#c3c6cc', head: '#fbe07a', wing: '#9599a1', tip: '#ffffff', tail: [1.1, .14], tailC: '#8b8f98', beak: ['hook', '#b9b3ad', 0, .15], legC: '#a08d86', crest: ['plume', '#f9d858'], patch: [['#f4813c', .17, -.07, .02, .07, .08, .09], ['#f4813c', -.17, -.07, .02, .07, .08, .09]], wingS: [1.1, .44] } },
+  // Visiting birds: unlocked with seeds (cost), or only met as neighbors (npc)
+  pigeon: { name: 'Rock pigeon', latin: 'Columba livia', cost: 15, likes: ['seed', 'berry'], eggs: ['#ffffff', 2],
+    nest: 'A flimsy little platform of twigs on a ledge', fact: 'It can find its way home from more than a thousand kilometers away.',
+    fly: 17, dive: 1, breath: 12, call: [[260, 330, .3], [330, 250, .4], [260, 320, .3]],
+    look: { s: 1.05, neck: .02, leg: .24, back: '#98a2b3', belly: '#aab3c2', head: '#6d788d', wing: '#b3bccb', tip: '#4a5162', tail: [.55, .4], tailC: '#5a6275', beak: ['cone', '#4b4a52', 0, .18], legC: '#e0607a', ring: '#f58a3c', headS: .9, collar: '#3f9a86', chest: '#8a6fa8', wingS: [1.15, .5] } },
+  magpie: { name: 'Eurasian magpie', latin: 'Pica pica', cost: 25, likes: ['worm', 'bug'], eggs: ['#c3d3c0', 5],
+    nest: 'A big ball of sticks with its own roof', fact: 'It is one of the few animals that seems to recognize itself in a mirror.',
+    fly: 15, dive: 1, breath: 14, call: [[1500, 1300, .06, 's'], [1500, 1300, .06, 's'], [1500, 1300, .06, 's'], [1500, 1300, .06, 's']],
+    look: { s: 1.05, neck: 0, leg: .34, back: '#16151d', belly: '#ffffff', head: '#191820', wing: '#ffffff', tip: '#1f4f8f', tail: [1.25, .22], tailC: '#1d5a63', beak: ['cone', '#17161c', 0, .28], legC: '#25242b', chest: '#17161d', wingS: [1.05, .5] } },
+  finch: { name: 'Gouldian finch', latin: 'Chloebia gouldiae', cost: 35, likes: ['seed'], eggs: ['#ffffff', 5],
+    nest: 'A hollow in a gum tree', fact: 'Its chicks have shiny beads beside their mouths that catch the light, so parents can find them in the dark.',
+    fly: 15, dive: 1, breath: 10, call: [[4200, 4600, .08], [4600, 4100, .08], [4300, 4900, .12]],
+    look: { s: .76, neck: -.03, leg: .22, back: '#3fae5a', belly: '#ffd52e', head: '#d92f35', wing: '#3a9c50', tip: '#4a5a50', tail: [.6, .18], tailC: '#22222a', beak: ['stub', '#f7ead8', 0, .15], legC: '#e8b08a', chest: '#8a4fd0', collar: '#4fd0e0', wingS: [.88, .44] } },
+  hoopoe: { name: 'Eurasian hoopoe', latin: 'Upupa epops', cost: 40, likes: ['worm', 'bug'], eggs: ['#cfd8d3', 5],
+    nest: 'A hole in a tree or wall, and a famously smelly one', fact: 'It is named after its own call: oop, oop, oop.',
+    fly: 14, dive: 1, breath: 12, call: [[520, 510, .12], [520, 510, .12], [520, 510, .14]],
+    look: { s: 1, neck: .02, leg: .2, back: '#e8a56a', belly: '#f6cfa4', head: '#eba66b', wing: '#ffffff', tip: '#1f1c22', tail: [.6, .35], tailC: '#1f1c22', beak: ['dagger', '#3a3436', 0, .6], legC: '#6b6068', crest: ['hoop', '#eb9450'], wingS: [1.15, .56] } },
+  mandarin: { name: 'Mandarin duck', latin: 'Aix galericulata', cost: 45, likes: ['seed', 'fish'], eggs: ['#f3e9d8', 5],
+    nest: 'A hole high in a tree', fact: 'Its ducklings leap out of the tree soon after they hatch, and bounce.',
+    fly: 15, dive: 1.6, breath: 22, call: [[900, 1500, .2], [1500, 1100, .2]],
+    look: { s: 1.1, neck: .06, leg: .18, back: '#7a5a48', belly: '#fdf8ee', head: '#d9702f', wing: '#f0902f', tip: '#2b5f9a', tail: [.38, .4], tailC: '#4a3b34', beak: ['duck', '#e2384a', 0, .28], legC: '#ee9a30', web: 1, chest: '#5b2f6b', crest: ['swoop', '#2f8a6a'], patch: [['#fffdf6', .13, .03, .02, .15, .1, .19], ['#fffdf6', -.13, .03, .02, .15, .1, .19]], wingS: [1.05, .48] } },
+  roadrunner: { name: 'Greater roadrunner', latin: 'Geococcyx californianus', cost: 50, likes: ['bug', 'worm'], eggs: ['#fbf8ee', 4],
+    nest: 'A stick platform in a cactus or thorny bush', fact: 'It would rather run than fly, at up to about 30 kilometers an hour.',
+    fly: 12, run: 9.5, dive: 1, breath: 12, call: [[620, 480, .3], [560, 430, .3], [500, 380, .34]],
+    look: { s: 1.15, neck: .12, leg: .5, back: '#8b7355', belly: '#f3e8d2', head: '#75604a', wing: '#9a8262', tip: '#5a4a3a', tail: [1.25, .2], tailC: '#4f4336', beak: ['cone', '#4a4448', 0, .38], legC: '#7d8ba8', ring: '#4f9fe0', crest: ['spike', '#5f4d3a'], wingS: [.95, .46] } },
+  snowyowl: { name: 'Snowy owl', latin: 'Bubo scandiacus', cost: 60, likes: ['bug', 'fish'], eggs: ['#ffffff', 5],
+    nest: 'A shallow scrape on a windy bump of tundra', fact: 'Unlike most owls it hunts in the daytime, because Arctic summers have no night.',
+    fly: 16, dive: 1, breath: 12, call: [[330, 300, .4], [330, 290, .5]],
+    look: { s: 1.45, neck: 0, leg: .24, back: '#eef2f8', belly: '#ffffff', head: '#ffffff', wing: '#e4eaf3', tip: '#c3cddd', tail: [.45, .5], tailC: '#e9eef6', beak: ['hook', '#2f2b33', 0, .14], legC: '#ffffff', headS: 1.32, face: '#ffffff', ring: '#ffc21f', wingS: [1.45, .62] } },
+  quetzal: { name: 'Resplendent quetzal', latin: 'Pharomachrus mocinno', cost: 75, likes: ['berry'], eggs: ['#a9d5df', 2],
+    nest: 'A hole pecked into a soft, rotting tree', fact: 'The tail feathers of the male can grow about a meter long.',
+    fly: 14, dive: 1, breath: 12, call: [[1300, 1700, .3], [1700, 1200, .34]],
+    look: { s: 1.1, neck: 0, leg: .16, back: '#12a06a', belly: '#e0263c', head: '#1bb67a', wing: '#0f9466', tip: '#1d2a2c', tail: [2.3, .12], tailC: '#19c08a', beak: ['stub', '#f3c52e', 0, .17], legC: '#5a5a5e', headS: 1.08, chest: '#14a870', crest: ['mohawk', '#1fc286'], wingS: [1.1, .5] } },
+  peafowl: { name: 'Indian peafowl', latin: 'Pavo cristatus', cost: 90, likes: ['seed', 'bug'], eggs: ['#efe0c4', 4],
+    nest: 'A quiet scrape on the ground, hidden by bushes', fact: 'The peacock drops his whole train every year and grows a new one.',
+    fly: 12, dive: 1, breath: 12, call: [[700, 1150, .3, 's'], [1150, 700, .4, 's']],
+    look: { s: 1.45, neck: .42, leg: .5, back: '#1f8f7a', belly: '#1b5fc4', head: '#1a58c2', wing: '#c8b590', tip: '#7a5a3a', tail: [.8, .5], tailC: '#2a8f5a', train: 1, beak: ['cone', '#b9b0a4', 0, .2], legC: '#a89a8c', headS: .8, chest: '#1a5bc6', crest: ['fan', '#2f7fe0'], ring: '#ffffff', wingS: [1.2, .56] } },
+  penguin: { name: 'Adélie penguin', latin: 'Pygoscelis adeliae', npc: 1, likes: ['fish'], eggs: ['#f3f1e6', 2],
+    nest: 'A ring of pebbles, some of them stolen from next door', fact: 'It cannot fly, but it is a rocket underwater.',
+    fly: 8, dive: 2.6, breath: 40, call: [[400, 300, .2, 'q'], [420, 280, .3, 'q']],
+    look: { s: 1.3, neck: .1, leg: .12, back: '#1d1f2a', belly: '#ffffff', head: '#1a1b25', wing: '#1f212c', tip: '#15161f', tail: [.3, .3], tailC: '#15161f', beak: ['cone', '#3a2a28', 0, .18], legC: '#f0a090', web: 1, ring: '#ffffff', wingS: [.7, .3] } },
 };
 
 export const FOOD = {
@@ -76,13 +117,29 @@ export const STONES = [
   { name: 'Blue agate', c: '#6fa3d8', v: 3, w: 12, note: 'Cut it open and you find stripes.' },
   { name: 'Sea glass', c: '#74d3b4', v: 3, w: 12, note: 'Old bottle glass, frosted by the sea.' },
   { name: 'Obsidian', c: '#25222e', v: 4, w: 8, note: 'Glass made by a volcano.' },
-  { name: 'Turquoise', c: '#2fc0bd', v: 5, w: 6, note: 'Copper gives it that colour.' },
+  { name: 'Turquoise', c: '#2fc0bd', v: 5, w: 6, note: 'Copper gives it that color.' },
   { name: 'Pyrite', c: '#e2bd4a', v: 5, w: 5, note: 'Also called fool\'s gold.' },
   { name: 'Amethyst', c: '#9b5de0', v: 6, w: 4, note: 'Purple quartz. A real treasure.' },
+  // Only found on the far islands
+  { name: 'Fire opal', c: '#ff7a3c', v: 8, w: 0, from: 'Sunstone Mesa', note: 'It flashes with color from tiny balls of glass inside.' },
+  { name: 'Jade', c: '#3fae78', v: 8, w: 0, from: 'the jungle', note: 'So tough that people once made axes from it.' },
+  { name: 'Moss agate', c: '#a9cdbf', v: 8, w: 0, from: 'Frostfeather', note: 'The green swirls look like moss, but they are minerals.' },
+  { name: 'Rose quartz', c: '#ffa9c0', v: 8, w: 0, from: 'Old Harbor', note: 'Nobody is quite sure what makes it so pink.' },
+  { name: 'Pearl', c: '#fbf1ea', v: 12, w: 0, from: 'the Sunken Star', note: 'Not a stone at all. An oyster made it.' },
+  { name: 'Moonstone', c: '#cfd8ff', v: 12, w: 0, from: 'the Cloud Garden', note: 'A soft blue light seems to float inside it.' },
 ];
 
 export const CRESTS = [['own', 'Natural'], ['smooth', 'Smooth'], ['mohawk', 'Mohawk'], ['swoop', 'Swoop'], ['poof', 'Poof'], ['curls', 'Curls'], ['fan', 'Peacock fan'], ['tails', 'Pigtails'], ['plume', 'Tall plume']];
-export const HATS = [['none', 'Nothing', 0], ['daisy', 'Daisy', 6], ['bow', 'Bow', 10], ['acorn', 'Acorn cap', 14], ['scarf', 'Scarf', 18], ['glasses', 'Sunglasses', 24], ['crown', 'Tiny crown', 40]];
+export const HATS = [['none', 'Nothing', 0], ['daisy', 'Daisy', 6], ['bow', 'Bow', 10], ['acorn', 'Acorn cap', 14], ['scarf', 'Scarf', 18], ['glasses', 'Sunglasses', 24], ['crown', 'Tiny crown', 40],
+  ['santa', 'Santa hat', 5], ['party', 'Party hat', 8], ['beanie', 'Beanie', 16], ['flowers', 'Flower crown', 22], ['cowboy', 'Cowboy hat', 28], ['phones', 'Headphones', 34], ['wizard', 'Wizard hat', 45], ['pirate', 'Pirate hat', 50], ['halo', 'Halo', 70]];
+// Left behind you as you fly
+export const TRAILS = [['none', 'No trail', 0], ['petal', 'Petals', 20], ['drop', 'Bubbles', 20], ['snow', 'Snowflakes', 25], ['note', 'Music notes', 30], ['heart', 'Hearts', 35], ['star', 'Stardust', 45], ['rainbow', 'Rainbow', 80]];
+
+// Things for your nest: [id, name, seeds]
+export const DECOR = [['stones', 'Pebble ring', 8], ['pots', 'Flower pots', 10], ['pillow', 'Big pillow', 10], ['garland', 'Flower garland', 12], ['bunting', 'Bunting', 12], ['mailbox', 'Mailbox', 14], ['lantern', 'Lantern', 16], ['pinwheel', 'Pinwheel', 16], ['mobile', 'Star mobile', 20], ['lights', 'Fairy lights', 24], ['shelf', 'Treasure stand', 28], ['roof', 'Leaf roof', 32], ['scope', 'Telescope', 40], ['swing', 'Baby swing', 40], ['flag', 'Flock flag', 18], ['disco', 'Disco ball', 65]];
+export const LININGS = [['moss', 'Moss', 0, ['#7fb04e', '#5f9643']], ['straw', 'Golden straw', 8, ['#f5d36a', '#e2b645']], ['petal', 'Pink petals', 10, ['#ffb0cb', '#ff86ac']], ['sky', 'Blue fluff', 12, ['#a9dcff', '#79bdf2']], ['lava', 'Lavender', 12, ['#c9a8ff', '#a583e6']], ['rain', 'Rainbow', 25, ['#ff8a8a', '#ffd76b', '#8fe08a', '#7fc4ff', '#c69bff']]];
+export const SIZES = [null, { name: 'Cosy', k: 1 }, { name: 'Roomy', k: 1.28, twig: 10, seeds: 15 }, { name: 'Grand', k: 1.6, twig: 20, seeds: 40 }, { name: 'Palace', k: 1.95, twig: 35, seeds: 90 }];
+export const TRICKS = [[3, 'Twirl'], [6, 'Backflip'], [10, 'Moonwalk'], [15, 'Loop the loop']];
 export const DYES = [null, '#ff5a6e', '#ff9a3c', '#ffd93b', '#63c74d', '#2fc6c0', '#3f8cff', '#8a63f0', '#ff7ed1', '#ffffff', '#2b2733'];
 
 export const JOBS = [
@@ -93,14 +150,25 @@ export const JOBS = [
   { id: 'patrol', name: 'Sky patrol', text: 'Fly through 6 cloud rings.', need: 6, pay: 16 },
   { id: 'plant', name: 'Forest planter', text: 'Plant 3 seeds. They grow into trees that stay.', need: 3, pay: 14 },
   { id: 'dance', name: 'Dance teacher', text: 'Dance next to other birds for 20 seconds.', need: 20, pay: 12 },
+  { id: 'baker', name: 'Pie baker', text: 'Pick 5 bunches of berries for the bakery.', need: 5, pay: 14 },
+  { id: 'nectar', name: 'Pollinator', text: 'Visit 5 big flowers for a sip of nectar.', need: 5, pay: 16 },
+  { id: 'bugs', name: 'Bug patrol', text: 'Catch 4 dragonflies in the air.', need: 4, pay: 16 },
+  { id: 'race', name: 'Air racer', text: 'Fly 8 rings as fast as you can. Beat 45 seconds for double pay.', need: 8, pay: 16 },
+  { id: 'express', name: 'Island express', text: 'Carry a parcel across the sea to another island.', need: 1, pay: 32 },
 ];
-export const RANKS = [[0, 'Fledgling'], [4, 'Flockmate'], [12, 'Songbird'], [25, 'Wing captain'], [50, 'Treetop elder']];
+export const RANKS = [[0, 'Fledgling'], [4, 'Flockmate'], [12, 'Songbird'], [25, 'Wing captain'], [50, 'Treetop elder'], [90, 'Sky captain'], [150, 'Legend of Featherwick']];
 
 // Things the whole flock builds together at the Grand Oak
 export const PROJECTS = [
   { id: 'bath', name: 'Birdbath fountain', need: { twig: 6, stone: 10 } },
   { id: 'lamps', name: 'Firefly lanterns', need: { twig: 12, moss: 8 } },
   { id: 'houses', name: 'Birdhouse village', need: { twig: 24, fluff: 10, stone: 8 } },
+  { id: 'swings', name: 'Rope swings', text: 'Two swings under the Oak that you can really sit on.', need: { twig: 10, moss: 10, seeds: 30 } },
+  { id: 'garden', name: 'Community garden', text: 'Extra seeds, berries and worms, close to town.', need: { moss: 12, stone: 6, seeds: 40 } },
+  { id: 'stage', name: 'Bandstand', text: 'Dance here with someone and the crowd throws seeds.', need: { twig: 20, stone: 10, seeds: 60 } },
+  { id: 'balloon', name: 'Hot air balloon', text: 'Hop in the basket for a slow ride around the island.', need: { fluff: 18, twig: 15, seeds: 90 } },
+  { id: 'rocket', name: 'Firework tower', text: 'Set off fireworks that the whole flock can see.', need: { stone: 16, moss: 12, seeds: 120 } },
+  { id: 'statue', name: 'Golden bird', text: 'A shining statue. Jobs pay 3 extra seeds once it stands.', need: { stone: 25, fluff: 20, seeds: 200 } },
 ];
 
 export const DANCES = [
@@ -120,4 +188,17 @@ export const FOLK = [
   { id: 'rio', name: 'Rio', sp: 'macaw', at: [18, 4], likes: 'berry', style: { hat: 'glasses' }, lines: ['Dance with me in the ring and everyone will join in!', 'Try the moonwalk. A manakin taught me that one.', 'Two birds dancing is a party. Three is a festival.'] },
   { id: 'atlas', name: 'Atlas', sp: 'eagle', at: [-78, -72], likes: 'twig', lines: ['Few come this high. The view is worth the flapping.', 'My nest gets bigger every year. So does my back ache.', 'Drop off the peak and hold Dive. Then pull up. You will see.'] },
   { id: 'dot', name: 'Dot', sp: 'chickadee', at: [-34, 26], likes: 'fluff', lines: ['I am small but I am very busy.', 'The blossom trees are the comfiest place for a nest.', 'Eggs need warmth. Sit on them. A friend can take a turn too.'] },
+  { id: 'jasper', name: 'Jasper', sp: 'magpie', at: [-10, -6.4], shop: 1, likes: 'stone', style: { hat: 'scarf' }, lines: ['Shiny things bought, shinier things sold!', 'A treasure map? Fifteen seeds. What is under the X is anybody\'s guess.', 'My cousin runs a stall in Old Harbor. Do not tell him my prices.'] },
+  { id: 'fern', name: 'Fern', sp: 'finch', at: [-8, 84], likes: 'seed', lines: ['The sunflowers taste even better than they look.', 'That scarecrow and I are good friends. He is a wonderful listener.', 'Fly high over the sea and you may catch a tailwind.'] },
+  { id: 'percy', name: 'Percy', sp: 'penguin', at: [-4, -309], far: 1, likes: 'stone', lines: ['Who took my pebble? Was it you? It was probably Pebbles.', 'I cannot fly. I have made peace with it. Mostly.', 'The Mirror Ice is best for sliding on your tummy.'] },
+  { id: 'pebbles', name: 'Pebbles', sp: 'penguin', at: [-12, -318], far: 1, likes: 'fish', style: { hat: 'beanie' }, lines: ['I did NOT take his pebble. I borrowed it for ever.', 'At night the sky up here turns green and purple.', 'Someone hid something shiny on top of the Frost Spire.'] },
+  { id: 'sofia', name: 'Sofia', sp: 'snowyowl', at: [36, -365], far: 1, likes: 'fluff', lines: ['Hush. Listen. Snow makes everything quiet.', 'You crossed the whole sea to visit me? Brave wings.', 'Fly through the Ice Arch. It is good luck.'] },
+  { id: 'quinn', name: 'Quinn', sp: 'quetzal', at: [-314, 66], far: 1, likes: 'berry', lines: ['Welcome to the Temple of Wings. Mind the tail.', 'Climb the steps. The golden bird at the top is older than anyone.', 'Something is behind the waterfall pool. I have said too much.'] },
+  { id: 'tango', name: 'Tango', sp: 'toucan', at: [-362, 48], far: 1, likes: 'bug', style: { hat: 'flowers' }, lines: ['The Old Kapok has more branches than I have jokes. Knock knock.', 'My beak is not heavy. It is full of personality.', 'Jade hides in this jungle. Look near the ferns.'] },
+  { id: 'dusty', name: 'Dusty', sp: 'roadrunner', at: [352, -2], far: 1, likes: 'bug', style: { hat: 'cowboy' }, lines: ['Flying is fine, but have you tried RUNNING?', 'Race you to the arch! I will give you a head start. No I will not.', 'Shade at noon, stars at night. That is all the desert asks.'] },
+  { id: 'zuri', name: 'Zuri', sp: 'hoopoe', at: [330, 0], far: 1, likes: 'worm', lines: ['Oop oop oop! That is hello.', 'Those big ribs? A whale, from when this was all sea.', 'Sit on top of Eagle Mesa at sunset. You will thank me.'] },
+  { id: 'coo', name: 'Captain Coo', sp: 'pigeon', at: [9, 392], far: 1, likes: 'seed', style: { hat: 'pirate' }, lines: ['Ahoy! I sail these boats. Well, I sit on them.', 'The Sunken Star went down in a storm, east of the home island. Full of pearls!', 'I always find my way home. It is my one talent.'] },
+  { id: 'miko', name: 'Miko', sp: 'mandarin', at: [20, 336], far: 1, likes: 'fish', lines: ['The clock tower is always right. Check it against yours.', 'I jumped out of a tree when I was one day old. Nothing scares me.', 'The humans left these houses to us. Very polite of them.'] },
+  { id: 'jet', name: 'Jet', sp: 'magpie', at: [6, 336], far: 1, shop: 1, likes: 'stone', style: { hat: 'glasses' }, lines: ['Better prices than Jasper! They are the same prices.', 'Sunglasses are a lifestyle.', 'Buy a map, find a treasure, buy a hat. That is the circle of life.'] },
+  { id: 'iris', name: 'Iris', sp: 'peafowl', at: [150, 184, 88], far: 1, likes: 'nectar', lines: ['You found the Cloud Garden! Hardly anyone looks up.', 'Moonstones grow here like daisies. Take one, dear.', 'Jump off the edge and glide. You can reach anywhere from here.'] },
 ];

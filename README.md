@@ -5,9 +5,10 @@ A multiplayer 3D bird simulator that runs in a phone browser. No accounts and no
 Play: https://joshfranciscodes.github.io/bird-simulator/
 
 - `js/data.js` has the bird species, food, stones, jobs, hats, dances and townsfolk. Start here to change or add things.
-- `js/world.js` builds the island. `js/bird.js` builds and animates the birds.
+- `js/world.js` builds the home island, `js/isles.js` everything around it (islands, landmarks, treasure spots), `js/projects.js` the town hall projects, and `js/nestart.js` the nests. `js/bird.js` builds and animates the birds.
 - `js/main.js` is the game itself: flying, nests, jobs and panels.
 - `js/net.js` is multiplayer. Everyone with the same flock code shares an encrypted channel over two free public MQTT relays (EMQX and HiveMQ), and phones switch to a direct WebRTC link when they can.
+- When publishing, raise every `v=` number in `index.html` so phones never mix old and new files. Keep existing item ids, tree positions and save fields unchanged, because saved games depend on them.
 - Progress is saved in each phone's browser.
 
 To run it locally: `python3 -m http.server`, then open http://localhost:8000.

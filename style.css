@@ -81,3 +81,6 @@ input{font:inherit;font-size:18px;font-weight:600;color:var(--ink);width:100%;he
 @media(min-width:760px) and (min-height:561px){#start{justify-items:center}#card{width:560px;border-radius:28px;margin-bottom:24px}#sheet{left:auto;right:16px;bottom:16px;width:440px;border-radius:28px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(max-width:420px){#menu{width:100%}#goal{top:calc(var(--t) + 114px)}#toasts{top:calc(var(--t) + 172px)}#pill{margin-right:auto}}
+.map{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:1;background:#4db4d8}.map canvas{width:100%;height:100%;display:block}
+.pin{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;box-shadow:0 0 0 2px rgba(59,31,63,.75)}.pin.big{width:15px;height:15px;margin:-7.5px;z-index:1}.pin span{position:absolute;left:50%;top:17px;transform:translateX(-50%);font-size:13px;font-weight:600;color:#fff;text-shadow:0 0 3px #3b1f3f,0 0 3px #3b1f3f,0 1px 2px #3b1f3f;white-space:nowrap}
+@media(max-width:360px){#menu button{width:42px;height:42px}}
