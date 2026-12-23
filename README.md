@@ -1,0 +1,15 @@
+# Featherwick
+
+A multiplayer 3D bird simulator that runs in a phone browser. No accounts and no build step: these files are the whole game.
+
+Play: https://joshfranciscodes.github.io/bird-simulator/
+
+- `js/data.js` has the bird species, food, stones, jobs, hats, dances and townsfolk. Start here to change or add things.
+- `js/world.js` builds the island. `js/bird.js` builds and animates the birds.
+- `js/main.js` is the game itself: flying, nests, jobs and panels.
+- `js/net.js` is multiplayer. Everyone with the same flock code shares an encrypted channel over two free public MQTT relays (EMQX and HiveMQ), and phones switch to a direct WebRTC link when they can.
+- Progress is saved in each phone's browser.
+
+To run it locally: `python3 -m http.server`, then open http://localhost:8000.
+
+3D engine: [three.js](https://threejs.org) (MIT licence, in `vendor/`).

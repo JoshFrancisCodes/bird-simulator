@@ -1,0 +1,151 @@
+import { THREE, Mesher, G, SOFT, lerp, damp } from './kit.js';
+import { SPECIES } from './data.js';
+
+const PI = Math.PI, sin = Math.sin;
+const shade = (c, k) => '#' + new THREE.Color(c).lerp(new THREE.Color(k > 0 ? '#ffffff' : '#000000'), Math.abs(k)).getHexString();
+
+function wingShape(span, chord, inner) { // drawn flat: x outwards, y towards the tail
+  const s = new THREE.Shape(), a = inner ? 0 : span * .42, b = inner ? span * .56 : span;
+  s.moveTo(a, -chord * .42);
+  if (inner) { s.lineTo(b, -chord * .5); s.lineTo(b, chord * .55); const n = 4; for (let i = 0; i < n; i++) { const x0 = b - (b - a) * i / n, x1 = b - (b - a) * (i + 1) / n; s.quadraticCurveTo((x0 + x1) / 2, chord * .82, x1, chord * .55); } }
+  else {
+    s.quadraticCurveTo(span * .75, -chord * .66, span, -chord * .12);
+    const n = 5; for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, X = t => lerp(span, a, t), Y = t => lerp(-chord * .05, chord * .62, Math.sqrt(t)); s.quadraticCurveTo(X((t0 + t1) / 2) + .05, Y((t0 + t1) / 2) + chord * .2, X(t1), Y(t1)); }
+  }
+  s.closePath();
+  return new THREE.ShapeGeometry(s, 4).rotateX(PI / 2);
+}
+
+function beak(m, [type, c, c2, L], y, z) {
+  const cone = (len, w, h, o = {}) => m.add(G.cone, o.c || c, { at: [0, y + (o.y || 0), z + len / 2 + (o.z || 0)], rot: [PI / 2 + (o.tilt || 0), 0, 0], s: [w, len, h] });
+  if (type === 'cone') cone(L, .075, .075);
+  if (type === 'stub') { cone(L, .12, .13); }
+  if (type === 'needle') cone(L, .03, .03);
+  if (type === 'dagger') { cone(L, .065, .075); cone(L * .9, .055, .05, { c: '#d8492e', y: -.035 }); }
+  if (type === 'hook') { m.add(G.ball, c, { at: [0, y + .01, z + L * .35], s: [L * .3, L * .36, L * .62] }); m.add(G.cone, c, { at: [0, y - L * .26, z + L * .74], rot: [PI - .35, 0, 0], s: [L * .19, L * .6, L * .2] }); if (c2) m.add(G.ball, c2, { at: [0, y - L * .28, z + L * .25], s: [L * .24, L * .24, L * .4] }); }
+  if (type === 'duck') { m.add(G.ball, c, { at: [0, y - .03, z + L * .4], s: [.13, .055, L * .62] }); m.add(G.ball, c, { at: [0, y + .02, z + L * .1], s: [.1, .09, L * .35] }); }
+  if (type === 'puffin') { m.add(G.ball, c2, { at: [0, y, z + .02], s: [.075, .2, .13] }); m.add(G.ball, '#f6d25a', { at: [0, y, z + .075], s: [.08, .19, .1] }); m.add(G.ball, c, { at: [0, y - .01, z + .13], s: [.078, .17, .19] }); }
+  if (type === 'toucan') { m.add(G.ball, c, { at: [0, y + .02, z + L * .42], rot: [.12, 0, 0], s: [.13, .19, L * .52] }); m.add(G.ball, shade(c, .35), { at: [0, y + .11, z + L * .36], rot: [.14, 0, 0], s: [.09, .12, L * .4] }); m.add(G.ball, c2, { at: [0, y - .08, z + L * .86], rot: [.5, 0, 0], s: [.095, .12, L * .14] }); m.add(G.ball, c2, { at: [0, y, z + .02], s: [.14, .2, .06] }); }
+  if (type === 'bent') { m.add(G.ball, c, { at: [0, y - .02, z + L * .28], rot: [.35, 0, 0], s: [.075, .09, L * .5] }); m.add(G.ball, c2, { at: [0, y - .17, z + L * .66], rot: [1.15, 0, 0], s: [.065, .075, L * .42] }); }
+}
+
+function crest(m, type, c, r, y, z) {
+  const d = shade(c, -.18), f = (x, yy, zz, rx, rz, w, h, dd, col = c) => m.add(G.ball, col, { at: [x, y + yy, z + zz], rot: [rx, 0, rz], s: [w, h, dd] });
+  if (type === 'spike') { m.add(G.cone, c, { at: [0, y + r * 1.15, z - r * .5], rot: [-.65, 0, 0], s: [r * .52, r * 1.5, r * .62] }); }
+  if (type === 'plume') for (let i = 0; i < 4; i++) f(0, r * (1.45 - i * .1), r * (.2 - i * .34), -.25 - i * .3, 0, .035, r * .72, .06, i % 2 ? d : c);
+  if (type === 'mohawk') for (let i = 0; i < 7; i++) { const a = -.7 + i * .38; m.add(G.cone, i % 2 ? d : c, { at: [0, y + Math.cos(a) * r * 1.3, z - sin(a) * r * 1.3], rot: [-a, 0, 0], s: [.05, r * 1.05, .1] }); }
+  if (type === 'swoop') for (let i = 0; i < 5; i++) f((i - 1) * .055, r * (1.02 + i * .03), r * (.5 - i * .16), .5 - i * .12, -.75, .06, r * .62, .1, i % 2 ? d : c);
+  if (type === 'poof') { f(0, r * 1.25, -.02, 0, 0, r * .85, r * .62, r * .8); f(r * .5, r * 1.02, 0, 0, 0, r * .5, r * .45, r * .5, d); f(-r * .5, r * 1.02, 0, 0, 0, r * .5, r * .45, r * .5, d); f(0, r * 1.6, 0, 0, 0, r * .5, r * .35, r * .48, shade(c, .15)); }
+  if (type === 'curls') for (let i = 0; i < 11; i++) { const a = i * 2.4, q = Math.sqrt(i / 11); m.add(G.ring, i % 2 ? d : c, { at: [Math.cos(a) * q * r * .95, y + r * (1.12 - q * q * .45), z + sin(a) * q * r * .9 - .03], rot: [1.2 + i, i, 0], s: .062 }); }
+  if (type === 'fan') for (let i = -3; i <= 3; i++) { f(i * .1, r * (1.55 - Math.abs(i) * .1), -.05, -.15, -i * .27, .018, r * .62, .02, d); m.add(G.ball, c, { at: [i * .175, y + r * (2.12 - Math.abs(i) * .17), z - .1], s: .055 }); }
+  if (type === 'tails') for (const x of [1, -1]) { m.add(G.ball, shade(c, .3), { at: [x * r * .85, y + r * .75, z - .02], s: .065 }); f(x * r * 1.35, r * .62, -.03, 0, x * 1, .09, r * .62, .1); f(x * r * 1.75, r * .16, -.03, 0, x * .25, .075, r * .42, .08, d); }
+}
+
+function hat(m, h, r, y, z) {
+  if (h === 'daisy') { const X = r * .72, Y = y + r * .75; for (let i = 0; i < 8; i++) m.add(G.small, '#ffffff', { at: [X + Math.cos(i * PI / 4) * .085, Y + sin(i * PI / 4) * .085, z + .06], s: [.055, .055, .025] }); m.add(G.small, '#ffc629', { at: [X, Y, z + .08], s: [.05, .05, .035] }); }
+  if (h === 'bow') { for (const x of [1, -1]) m.add(G.cone, '#ff4f86', { at: [x * .11, y + r * 1.02, z + .05], rot: [0, 0, x * PI / 2], s: [.11, .2, .06] }); m.add(G.small, '#c92a62', { at: [0, y + r * 1.02, z + .06], s: .055 }); }
+  if (h === 'acorn') { m.add(G.ball, '#8a5a34', { at: [0, y + r * .72, z - .02], s: [r * 1.02, r * .55, r * 1.02], top: '#b07a48' }); m.add(G.tube, '#6b4526', { at: [.02, y + r * 1.38, z - .02], rot: [0, 0, -.2], s: [.028, .16, .028] }); }
+  if (h === 'glasses') { for (const x of [1, -1]) { m.add(G.ball, '#1a1620', { at: [x * r * .55, y + r * .2, z + r * .82], rot: [0, x * .5, 0], s: [r * .4, r * .32, .05] }); m.add(G.box, '#ff4f86', { at: [x * r * .98, y + r * .24, z + r * .3], s: [.02, .035, r * 1.1] }); } m.add(G.box, '#ff4f86', { at: [0, y + r * .28, z + r * 1.02], s: [.13, .035, .035] }); }
+  if (h === 'crown') { m.add(G.tube, '#ffcb2e', { at: [0, y + r * 1.02, z - .02], s: [r * .55, .1, r * .55] }); for (let i = 0; i < 6; i++) { const a = i * PI / 3; m.add(G.cone, '#ffcb2e', { at: [Math.cos(a) * r * .5, y + r * 1.02 + .11, z - .02 + sin(a) * r * .5], s: [.05, .14, .05] }); m.add(G.small, i % 2 ? '#ff4f6e' : '#3fb8ff', { at: [Math.cos(a) * r * .57, y + r * 1.02, z - .02 + sin(a) * r * .57], s: .03 }); } }
+}
+
+export class Bird {
+  constructor(sp, style = {}, { chick = false } = {}) {
+    this.sp = SPECIES[sp] ? sp : 'robin'; const L = this.L = SPECIES[this.sp].look, st = style || {};
+    const own = c => c, bodyC = st.body || L.back, belly = L.belly, headC = st.body || L.head, wingC = st.wing || L.wing, tipC = st.wing ? shade(st.wing, -.25) : L.tip, tailC = st.tail || L.tailC;
+    const fuzz = c => chick ? shade(own(c), .38) : c;
+    const root = this.root = new THREE.Group(), rig = this.rig = new THREE.Group(); root.add(rig);
+    this.scale = L.s * (chick ? .5 : 1); rig.scale.setScalar(this.scale);
+    this.leg = L.leg * (chick ? .6 : 1); const neck = chick ? L.neck * .4 : L.neck;
+    const body = this.body = new THREE.Group(); body.position.y = this.leg + .34; rig.add(body);
+
+    let m = new Mesher();
+    m.add(G.ball, fuzz(shade(bodyC, -.12)), { s: [.35, .34, .56], top: fuzz(bodyC) });
+    m.add(G.ball, fuzz(belly), { at: [0, -.045, .1], s: [.325, .33, .48], top: fuzz(shade(belly, .12)) });
+    if (L.chest && !chick) m.add(G.ball, L.chest, { at: [0, .02, .3], s: [.31, .31, .33] });
+    if (!chick) for (const x of [1, -1]) { // folded wings are their own mesh, but the shoulder stays
+      m.add(G.ball, fuzz(wingC), { at: [x * .25, .1, .16], s: [.14, .18, .22] });
+    }
+    if (st.hat === 'scarf') { m.add(G.ring, '#ff4f5e', { at: [0, .24 + neck * .3, .36], rot: [PI / 2 - .6, 0, 0], s: [.22, .22, .3] }); m.add(G.box, '#ff4f5e', { at: [.14, .02, .58], rot: [-.3, 0, .15], s: [.12, .34, .04] }); m.add(G.box, '#ffffff', { at: [.155, -.07, .612], rot: [-.3, 0, .15], s: [.122, .05, .042] }); }
+    this.add(body, m);
+
+    const hr = .27 * (L.headS || 1) * (chick ? 1.15 : 1), hy = .33 + neck, hz = .4 + neck * .12;
+    if (neck > .1) { // long necks are an S of balls
+      m = new Mesher(); const n = 7 + neck * 6 | 0; for (let i = 0; i <= n; i++) { const t = i / n; m.add(G.ball, fuzz(L.collar && t > .55 && t < .8 ? L.collar : t < .55 && L.chest ? L.chest : headC), { at: [0, lerp(.1, hy, t), lerp(.36, hz, t) + sin(t * PI * 2) * .1 * neck], s: lerp(neck > .5 ? .15 : .2, neck > .5 ? .095 : .19, Math.min(1, t * 1.4)) }); } this.add(body, m);
+    } else if (L.collar) { m = new Mesher().add(G.ball, L.collar, { at: [0, .2, .33], s: [.25, .22, .25] }); this.add(body, m); }
+    const head = this.head = new THREE.Group(); head.position.set(0, hy, hz); body.add(head);
+    m = new Mesher(); m.add(G.ball, fuzz(shade(headC, -.08)), { s: [hr, hr * .97, hr], top: fuzz(headC) });
+    if (!chick) for (const [c, x, y, z, a, b, d] of L.patch || []) m.add(G.ball, c, { at: [x, y, z], s: [a, b, d] });
+    if (L.face && !chick) for (const x of [1, -1]) { m.add(G.ball, shade(L.face, -.3), { at: [x * hr * .36, .02, hr * .62], rot: [0, x * .35, x * -.3], s: [hr * .6, hr * .78, hr * .34] }); m.add(G.ball, L.face, { at: [x * hr * .35, .02, hr * .69], rot: [0, x * .35, x * -.3], s: [hr * .54, hr * .72, hr * .33] }); }
+    const ex = L.face ? hr * .36 : hr * .74, ez = L.face ? hr * .99 : hr * .62, ey = hr * .17, er = chick ? .062 : .056;
+    for (const x of [1, -1]) {
+      if (L.ring && !chick) m.add(G.small, L.ring, { at: [x * ex * .82, ey, ez * .86], s: er * 1.4 });
+      m.add(G.ball, '#17121a', { at: [x * ex, ey, ez], s: er }); m.add(G.small, '#ffffff', { at: [x * (ex + er * .52), ey + er * .5, ez + er * .55], s: er * .34 });
+      if (L.brow) m.add(G.box, L.brow, { at: [x * ex * .98, ey + .075, ez], rot: [.2, x * .75, x * -.25], s: [.05, .035, .17] });
+      if (chick) m.add(G.small, '#ffb3a8', { at: [x * hr * .8, -hr * .2, hr * .5], s: [.03, .035, .05] });
+    }
+    beak(m, chick ? ['cone', L.beak[1], 0, .14] : L.beak, L.beak[0] === 'needle' ? .02 : -.02, hr * .88 + (L.face ? .06 : 0));
+    const cr = st.crest && st.crest !== 'own' ? [st.crest, st.crestC || L.crest?.[1] || headC] : L.crest ? [L.crest[0], st.crestC || L.crest[1]] : null;
+    if (chick) crest(m, 'plume', fuzz(headC), hr * .55, hr * .35, 0); else if (cr) crest(m, cr[0], cr[1], hr, 0, 0);
+    if (!chick) hat(m, st.hat, hr, 0, 0);
+    this.add(head, m);
+
+    const [tl, ts] = L.tail, tail = this.tail = new THREE.Group(); tail.position.set(0, .06, -.44); body.add(tail); m = new Mesher();
+    const len = chick ? .18 : tl; for (let i = -2; i <= 2; i++) { const a = i * .17 * (ts / .4); m.add(G.ball, i % 2 ? fuzz(shade(tailC, -.12)) : fuzz(tailC), { at: [sin(a) * len * .5, -Math.abs(i) * .008, -Math.cos(a) * len * .5], rot: [0, a, 0], s: [.05 + .06 * ts, .022, len * .6] }); }
+    if (this.sp === 'macaw' && !chick) m.add(G.ball, '#2163c9', { at: [0, .02, -.15], s: [.12, .03, .3] });
+    this.add(tail, m);
+
+    const [span, chord] = L.wingS; this.wings = []; this.folds = [];
+    for (const x of [1, -1]) {
+      const w = new THREE.Group(); w.position.set(x * .2, .15, .1); w.scale.x = x; const t = new THREE.Group(); // hinged tip
+      const k = chick ? .5 : 1, a = new Mesher().add(wingShape(span * k, chord * k, true), fuzz(wingC)); a.add(G.ball, fuzz(shade(wingC, .16)), { at: [span * .27 * k, .012, -chord * .26 * k], s: [span * .33 * k, .035, chord * .2 * k] });
+      const h = span * .5 * k, b = new Mesher().add(wingShape(span * k, chord * k, false), fuzz(tipC), { at: [-h, .004, 0] });
+      if (this.sp === 'macaw') a.add(G.ball, '#e0282c', { at: [span * .26, .02, -chord * .32], s: [span * .3, .04, chord * .16] });
+      t.position.x = h; this.add(w, a); this.add(t, b); w.add(t); body.add(w); this.wings.push({ w, t });
+      const f = new THREE.Group(); f.position.set(x * .3, .07, -.04); body.add(f); m = new Mesher();
+      m.add(G.ball, fuzz(wingC), { rot: [-.12, x * .1, 0], s: [.075, .19, .42] }); m.add(G.ball, fuzz(shade(wingC, .22)), { at: [x * .012, .07, .12], rot: [-.12, x * .1, 0], s: [.076, .11, .24] }); if (!chick) m.add(G.ball, fuzz(tipC), { at: [0, -.06, -.3], rot: [-.1, x * .16, 0], s: [.055, .09, .32] });
+      this.add(f, m); this.folds.push(f);
+    }
+    this.legs = [];
+    for (const x of [1, -1]) {
+      const g = new THREE.Group(); g.position.set(x * .13, this.leg + .1, 0); rig.add(g); m = new Mesher(); const y = this.leg + .1;
+      m.add(G.tube, L.legC, { at: [0, -y / 2, 0], s: [.028, y, .028] });
+      if (L.web) m.add(G.cone, L.legC, { at: [0, -y + .02, .09], rot: [-PI / 2, 0, 0], s: [.12, .24, .02] }); else for (const a of [-.45, 0, .45, PI]) m.add(G.box, L.legC, { at: [sin(a) * .08, -y + .015, Math.cos(a) * .08], rot: [0, a, 0], s: [.032, .03, .17] });
+      this.add(g, m); this.legs.push(g);
+    }
+    this.open = 0; this.ph = Math.random() * 6; this.height = (this.leg + .34 + hy + hr) * this.scale;
+  }
+  add(to, m) { const o = m.mesh(SOFT); to.add(o); return o; }
+  // s: {mode, speed, vy, flap, bank, dance, sing}
+  pose(s, t, dt) {
+    const { rig, body, head, tail, legs } = this, air = s.mode === 'fly' || s.mode === 'under', b = damp(12, dt), hov = SPECIES[this.sp].hover;
+    let y = 0, tilt = -.38, roll = 0, turn = 0, sx = 0, hx = .3, hy = 0, hz = 0, lift = 0, want = air ? 1 : 0, wa = 0, wt = 0, legSwing = 0;
+    if (air) {
+      this.ph += dt * (s.mode === 'under' ? 9 : hov ? 46 : s.flap ? 17 : s.speed > 4 ? 3 : 11) / Math.sqrt(this.scale);
+      const amp = s.mode === 'under' ? .5 : hov ? .7 : s.flap ? .85 : s.speed > 4 ? .1 : .6;
+      wa = sin(this.ph) * amp + .12; wt = sin(this.ph - .9) * amp * .7; tilt = Math.max(-.7, Math.min(1, -s.vy * .055)); roll = s.bank || 0; hx = -tilt * .6; y = -this.leg * .6 + sin(this.ph) * -.04;
+      if (s.vy < -9) { want = .45; wa = .5; wt = .2; }
+    } else if (s.mode === 'swim') { y = -this.leg - .2 + sin(t * 2 + this.ph) * .035; tilt = -.05; hx = 0; legSwing = sin(t * 9) * .4; }
+    else if (s.speed > .3) { const p = t * Math.min(15, 7 + s.speed * 1.6); y = Math.abs(sin(p)) * .1; legSwing = sin(p) * .7; hz = sin(p * 2) * .06; }
+    else { y = sin(t * 2.2 + this.ph) * .012; hy = Math.sin(t * .7 + this.ph) > .6 ? sin(t * 1.3 + this.ph) * .7 : 0; if (this.sp === 'flamingo' && !s.dance) lift = 1; }
+    if (s.mode === 'sit') { y = -this.leg - .1; tilt = -.1; hx = .05; }
+    if (s.sing > 0) { hx = -.35 + sin(t * 30) * .06; }
+    if (s.dance > 0) {
+      const p = t * PI * 2 * 1.9, n = s.dance - 1; hx = .3; hy = 0; lift = 0; // 114 beats a minute, in step on every phone
+      if (n === 0) { y = Math.abs(sin(p / 2)) * -.1 + .05; hx = .3 + sin(p) * .4; tilt = -.38 + sin(p) * .12; }
+      if (n === 1) { turn = t * 7 % (PI * 2); y = Math.abs(sin(p / 2)) * .4; want = 1; wa = .5; wt = .3; }
+      if (n === 2) { sx = sin(p / 4) * .7; legSwing = sin(p) * .6; turn = PI / 2; tilt = -.2; }
+      if (n === 3) { want = 1; wa = .75 + sin(p * 2) * .3; wt = .5; roll = sin(p) * .2; }
+      if (n === 4) { hx = .2 + sin(p) * .85; y = Math.abs(sin(p)) * .06; roll = sin(p / 2) * .1; }
+    }
+    this.open = lerp(this.open, want, damp(14, dt));
+    const o = Math.max(.001, this.open);
+    this.wings.forEach(({ w, t: tip }, i) => { w.visible = o > .06; w.scale.set((i ? -1 : 1) * o, 1, .4 + o * .6); w.rotation.set(0, (i ? 1 : -1) * (1 - o) * 1.2, (i ? -1 : 1) * wa); tip.rotation.z = wt; });
+    this.folds.forEach(f => { f.visible = o < .7; f.scale.setScalar(1 - o * .5); });
+    rig.position.y = lerp(rig.position.y, y * this.scale, s.dance ? 1 : b); rig.position.x = sx; rig.rotation.y = turn; rig.rotation.z = lerp(rig.rotation.z, roll, s.dance ? 1 : b);
+    body.rotation.x = lerp(body.rotation.x, tilt, s.dance ? 1 : b); head.rotation.x = lerp(head.rotation.x, hx, s.dance || s.sing ? 1 : b); head.rotation.y = lerp(head.rotation.y, hy, damp(8, dt)); head.position.z = .4 + this.L.neck * .12 + hz;
+    tail.rotation.x = lerp(tail.rotation.x, air ? 0 : .15, b);
+    legs.forEach((l, i) => { l.visible = !(s.mode === 'fly' && s.speed > 2) && s.mode !== 'sit'; l.rotation.x = (i ? -1 : 1) * legSwing + (lift && i ? 1.3 : 0); });
+  }
+  dispose() { this.root.removeFromParent(); this.root.traverse(o => o.isMesh && o.geometry.dispose()); }
+}

@@ -1,0 +1,35 @@
+export const $ = id => document.getElementById(id);
+const I = { // little line drawings
+  up: 'M12 20V5M5 12l7-7 7 7', down: 'M12 4v15M5 12l7 7 7-7', note: 'M9 18V6l10-2v11M9 18a3 2.5 0 1 1-6 0 3 2.5 0 0 1 6 0zM19 15a3 2.5 0 1 1-6 0 3 2.5 0 0 1 6 0z', chirp: 'M4 5h16v11H11l-5 4v-4H4zM8 10.5h.01M12 10.5h.01M16 10.5h.01',
+  bag: 'M5 9h14l1.5 11h-17zM8.500 9V7a3.500 3.500 0 0 1 7 0v2', nest: 'M2.500 13c1 5 5 7 9.500 7s8.500-2 9.500-7zM7 13c0-4 1.500-7 3.500-7S14 9 14 13M14 9.500c2-1.500 4 .5 4 3.500M5 16.500h14', brush: 'M14 4l6 6-9 8-5-5zM6 13c-3 1-1 5-4 7 4 1 8 0 9-2', job: 'M3 8h18v11H3zM8.500 8V5h7v3M3 13h18', flock: 'M8 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM1.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 11a3 3 0 1 0 0-6M17.500 14c3 .3 5 2.300 5 6',
+  x: 'M6 6l12 12M18 6L6 18', heart: 'M12 20C5 15 2.500 11.500 2.500 8.500A4.700 4.700 0 0 1 12 7a4.700 4.700 0 0 1 9.500 1.500C21.500 11.500 19 15 12 20z', seed: 'M12 2.500c5 5 6.500 9 6.500 12a6.500 6.500 0 0 1-13 0c0-3 1.500-7 6.500-12z',
+};
+export const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+// h('button.btn', {onclick}, 'text', child…). Text always goes in as text, never as markup.
+export function h(sel, props, ...kids) {
+  const [tag, ...cls] = sel.split('.'), el = document.createElement(tag || 'div'); if (cls.length) el.className = cls.join(' ');
+  if (props && (typeof props !== 'object' || props.nodeType || Array.isArray(props))) { kids.unshift(props); props = null; }
+  for (const [k, v] of Object.entries(props || {})) if (k === 'icon') el.insertAdjacentHTML('afterbegin', icon(v)); else if (k === 'style') Object.assign(el.style, v); else el[k] = v;
+  el.append(...kids.flat(9).filter(k => k != null && k !== false)); return el;
+}
+export const hearts = n => { const s = h('span.hearts', { ariaLabel: `${n} of 5 hearts` }); s.setAttribute('role', 'img'); for (let i = 0; i < 5; i++) { s.insertAdjacentHTML('beforeend', icon('heart')); if (i < n) s.lastChild.classList.add('f'); } return s; };
+export const bar = v => h('div.bar', h('i', { style: { width: Math.max(0, Math.min(100, v)) + '%' } }));
+export function toast(text, ms = 3200) { const p = h('p', text), box = $('toasts'); while (box.children.length > 1) box.firstChild.remove(); box.append(p); setTimeout(() => p.remove(), ms); }
+let openName = '', redraw = null;
+export function sheet(name, title, draw) { if (openName === name && name) return shut(); openName = name; redraw = draw; $('sheet').querySelector('h2').textContent = title; $('body').replaceChildren(...[draw()].flat(9).filter(Boolean)); $('sheet').hidden = false; $('body').scrollTop = 0; }
+export function refresh() { if (!openName || !redraw) return; const b = $('body'), y = b.scrollTop; b.replaceChildren(...[redraw()].flat(9).filter(Boolean)); b.scrollTop = y; }
+export function shut() { openName = ''; redraw = null; $('sheet').hidden = true; }
+export const opened = () => openName;
+
+const marks = new Map(); let W = 1, H = 1; export function resizeMarks(w, h2) { W = w; H = h2; }
+// Keeps a label over something in the world, or at the screen edge with an arrow when it is out of view
+export function mark(key, v, cam, { text, color = '#fff', edge = true, bubble = false }) {
+  let m = marks.get(key); if (!m) { m = { el: h(bubble ? 'div.say' : 'div.mark') }; if (!bubble) { m.a = h('i', { style: { transition: 'none' } }); m.t = h('span'); m.a.style.setProperty('--c', color); m.el.append(m.a, m.t); } marks.set(key, m); $('marks').append(m.el); }
+  m.used = true; const p = v.clone().project(cam), behind = p.z > 1; let x = p.x, y = p.y; if (behind) { x = -x; y = -Math.abs(y) - 1; }
+  const off = behind || Math.abs(x) > .86 || y > .72 || y < -.5, t = bubble ? m.el : m.t; if (t.textContent !== text) t.textContent = text;
+  if (off && !edge) { m.el.style.display = 'none'; return; } m.el.style.display = '';
+  let a = 180; if (off) { const k = Math.max(Math.abs(x) / .76, y > 0 ? y / .5 : -y / .3); a = Math.atan2(x * W, y * H) * 180 / Math.PI; x /= k; y /= k; }
+  if (!bubble) m.a.style.transform = `rotate(${a}deg)`; if (!bubble) { m.a.style.order = off ? 0 : 1; }
+  m.el.style.transform = `translate(${((x + 1) / 2 * W).toFixed(1)}px,${((1 - y) / 2 * H).toFixed(1)}px) translate(-50%,${off ? '-50%' : '-100%'})`;
+}
+export function sweepMarks() { for (const [k, m] of marks) { if (!m.used) { m.el.remove(); marks.delete(k); } m.used = false; } }
