@@ -109,12 +109,15 @@ button.gem{border-radius:14px;padding:6px 2px;font-weight:500}button.gem.sel{bac
 textarea{font:inherit;font-size:16px;color:var(--ink);width:100%;border-radius:14px;border:2px solid #e3d5e6;padding:10px 14px;background:#fff;resize:none;-webkit-user-select:text;user-select:text;touch-action:auto}
 .savecode{margin-top:10px;max-height:84px;overflow-y:auto;background:var(--tint);border-radius:14px;padding:8px 12px;font-size:13px;word-break:break-all;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 #top{flex-wrap:nowrap}#menu{gap:9px}#menu button{width:50px;height:50px}
-.telling #goal,.hush #goal,.hush #menu,.hush #pad,.hush #more{visibility:hidden}
+.telling #goal,.hush #goal,.hush #menu,.hush #pad{visibility:hidden}
 #dive{transition:opacity .15s}body:not(.air) #dive{opacity:0;pointer-events:none!important}
 #stick{opacity:.55;transition:opacity .15s}#stick.on{opacity:1}
-#acts{bottom:calc(var(--b) + 178px)}#acts button{max-width:min(240px,62vw)}#acts button+button{min-height:42px;padding:0 16px;font-size:15px}
-#more{position:absolute;right:calc(var(--r) + 86px);bottom:calc(var(--b) + 116px);min-height:42px;padding:0 15px;border-radius:21px;background:rgba(255,255,255,.85);font-size:15px;box-shadow:0 3px 0 rgba(59,31,63,.18)}
-.fanned #more{visibility:hidden}#fan .tab{min-height:40px;background:rgba(255,255,255,.7)}#fan .tab.on{background:var(--ink);color:#fff}.break{flex-basis:100%}
+#acts{bottom:calc(var(--b) + 178px);flex-flow:row-reverse wrap-reverse;justify-content:flex-start;align-items:center;width:min(330px,calc(100vw - 24px))}#acts button{max-width:100%}#acts button+button{min-height:42px;padding:0 16px;font-size:15px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tiles button{position:relative;background:var(--tint);border-radius:20px;min-height:88px;display:grid;justify-items:center;align-content:center;gap:6px;font-size:16px}.tiles svg{width:32px;height:32px}.tiles b{position:absolute;top:8px;right:10px;min-width:22px;height:22px;border-radius:11px;background:var(--hot);color:#fff;font-size:14px;line-height:22px;padding:0 6px}
 summary{color:var(--soft);font-size:15px;min-height:36px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}.gem .hearts svg{width:13px;height:13px}
-@media(orientation:landscape) and (max-height:560px){#acts,#fan{right:calc(var(--r) + 184px)}#acts{bottom:calc(var(--b) + 8px)}#more{right:calc(var(--r) + 86px)}}
+@media(orientation:landscape) and (max-height:560px){#acts,#fan{right:calc(var(--r) + 184px)}#acts{bottom:calc(var(--b) + 8px);width:min(330px,42vw)}#brow{display:none!important}}
+#dance{right:88px;bottom:72px}.air #dance{visibility:hidden}
+#brow{display:none;position:absolute;inset:0 0 auto;height:72px;background:linear-gradient(currentColor,transparent);color:#8fd0f5;pointer-events:none;transition:color .4s}.app #brow{display:block}
+#tint{position:fixed;inset:0 0 auto;height:12px;pointer-events:none;-webkit-background-clip:text;background-clip:text}
+@media(orientation:portrait){#sheet[data-page=family]{max-height:50%}}
+body:has(#sheet:not([hidden])) #acts{visibility:hidden}

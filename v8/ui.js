@@ -18,7 +18,7 @@ export const bar = v => h('div.bar', h('i', { style: { width: Math.max(0, Math.m
 const line = []; let showing = 0, since = 0; function next() { clearTimeout(showing); showing = 0; $('toasts').replaceChildren(); const q = line.shift(); document.body.classList.toggle('telling', !!q); if (!q) return; since = Date.now(); $('toasts').append(h('p', q[0])); showing = setTimeout(next, line.length ? Math.min(q[1], 1700) : q[1]); }
 export function toast(text, ms = 3200) { if (line.some(q => q[0] === text)) return; line.push([text, ms]); if (line.length > 3) line.shift(); if (!showing) return next(); clearTimeout(showing); showing = setTimeout(next, Math.max(0, 1300 - (Date.now() - since))); }
 let openName = '', redraw = null;
-export function sheet(name, title, draw) { if (openName === name && name) return shut(); openName = name; redraw = draw; $('sheet').querySelector('h2').textContent = title; $('body').replaceChildren(...[draw()].flat(9).filter(Boolean)); $('sheet').hidden = false; $('body').scrollTop = 0; }
+export function sheet(name, title, draw) { if (openName === name && name) return shut(); openName = name; redraw = draw; $('sheet').querySelector('h2').textContent = title; $('body').replaceChildren(...[draw()].flat(9).filter(Boolean)); $('sheet').dataset.page = name; $('sheet').hidden = false; $('body').scrollTop = 0; }
 // A redraw in the middle of a tap would swallow the tap, so it waits for the finger to lift.
 let held = false, late = false;
 addEventListener('pointerdown', () => { held = true; }, true);
