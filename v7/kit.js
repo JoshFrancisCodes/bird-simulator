@@ -57,6 +57,7 @@ export function stick(ms, a, b, r, col, geo = G.taper, top) {
   const A = V(a), B = V(b), d = B.clone().sub(A), L = d.length();
   ms.add(geo, col, { top, m: new THREE.Matrix4().compose(A.add(B).multiplyScalar(.5), new THREE.Quaternion().setFromUnitVectors(up, d.normalize()), V([r, L, r])) });
 }
+const tagP = new THREE.Vector3();
 export function label(text, { size = 44, color = '#3b1f3f', bg = 'rgba(255,255,255,.92)' } = {}) {
   const c = document.createElement('canvas'), x = c.getContext('2d'), font = `600 ${size}px Fredoka, "Arial Rounded MT Bold", system-ui, sans-serif`;
   x.font = font; const w = Math.ceil(x.measureText(text).width) + size, h = size * 1.6; c.width = w; c.height = h;
@@ -64,6 +65,6 @@ export function label(text, { size = 44, color = '#3b1f3f', bg = 'rgba(255,255,2
   x.fillStyle = color; x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillText(text, w / 2, h / 2 + 2);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true, fog: false }));
-  const k = .62 / h; s.scale.set(w * k, h * k, 1); s.renderOrder = 5; return s;
+  const k = .62 / h; s.scale.set(w * k, h * k, 1); s.renderOrder = 5; let full; s.onBeforeRender = (_, __, cam) => { full = full || s.scale.clone(); const d = tagP.setFromMatrixPosition(s.matrixWorld).distanceTo(cam.position); s.scale.copy(full).multiplyScalar(Math.min(1, d / 11)); s.updateMatrixWorld(); }; return s; // never fills the screen when you stand close
 }
 export function drop(o) { o.removeFromParent(); o.traverse(m => { if (m.isSprite) { m.material.map?.dispose(); m.material.dispose(); } else if (m.isMesh && !m.userData.shared) m.geometry.dispose(); }); }
