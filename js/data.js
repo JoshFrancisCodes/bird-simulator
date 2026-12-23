@@ -1,3 +1,4 @@
+import { INDOOR_FOLK, NEW_PROJECTS, ROOMS, ROOM_Y } from './more.js';
 // Everything you might want to tweak: birds, food, stones, jobs, styles, townsfolk.
 
 // look: s size, neck, leg, beak [type, colour, second colour, length], crest [type, colour],
@@ -131,13 +132,17 @@ export const STONES = [
 
 export const CRESTS = [['own', 'Natural'], ['smooth', 'Smooth'], ['mohawk', 'Mohawk'], ['swoop', 'Swoop'], ['poof', 'Poof'], ['curls', 'Curls'], ['fan', 'Peacock fan'], ['tails', 'Pigtails'], ['plume', 'Tall plume']];
 export const HATS = [['none', 'Nothing', 0], ['daisy', 'Daisy', 6], ['bow', 'Bow', 10], ['acorn', 'Acorn cap', 14], ['scarf', 'Scarf', 18], ['glasses', 'Sunglasses', 24], ['crown', 'Tiny crown', 40],
-  ['santa', 'Santa hat', 5], ['party', 'Party hat', 8], ['beanie', 'Beanie', 16], ['flowers', 'Flower crown', 22], ['cowboy', 'Cowboy hat', 28], ['phones', 'Headphones', 34], ['wizard', 'Wizard hat', 45], ['pirate', 'Pirate hat', 50], ['halo', 'Halo', 70]];
+  ['santa', 'Santa hat', 5], ['party', 'Party hat', 8], ['beanie', 'Beanie', 16], ['flowers', 'Flower crown', 22], ['cowboy', 'Cowboy hat', 28], ['phones', 'Headphones', 34], ['wizard', 'Wizard hat', 45], ['pirate', 'Pirate hat', 50], ['halo', 'Halo', 70],
+  // Not for sale: woven, won or given
+  ['straw', 'Straw hat', 0], ['leafy', 'Leaf crown', 0], ['shells', 'Shell necklace', 0], ['cape', 'Feather cape', 0], ['chef', 'Chef hat', 0], ['tophat', 'Lucky top hat', 0], ['feelers', 'Bug feelers', 0], ['captain', 'Captain hat', 0]];
 // Left behind you as you fly
 export const TRAILS = [['none', 'No trail', 0], ['petal', 'Petals', 20], ['drop', 'Bubbles', 20], ['snow', 'Snowflakes', 25], ['note', 'Music notes', 30], ['heart', 'Hearts', 35], ['star', 'Stardust', 45], ['rainbow', 'Rainbow', 80]];
 
 // Things for your nest: [id, name, seeds]
-export const DECOR = [['stones', 'Pebble ring', 8], ['pots', 'Flower pots', 10], ['pillow', 'Big pillow', 10], ['garland', 'Flower garland', 12], ['bunting', 'Bunting', 12], ['mailbox', 'Mailbox', 14], ['lantern', 'Lantern', 16], ['pinwheel', 'Pinwheel', 16], ['mobile', 'Star mobile', 20], ['lights', 'Fairy lights', 24], ['shelf', 'Treasure stand', 28], ['roof', 'Leaf roof', 32], ['scope', 'Telescope', 40], ['swing', 'Baby swing', 40], ['flag', 'Flock flag', 18], ['disco', 'Disco ball', 65]];
-export const LININGS = [['moss', 'Moss', 0, ['#7fb04e', '#5f9643']], ['straw', 'Golden straw', 8, ['#f5d36a', '#e2b645']], ['petal', 'Pink petals', 10, ['#ffb0cb', '#ff86ac']], ['sky', 'Blue fluff', 12, ['#a9dcff', '#79bdf2']], ['lava', 'Lavender', 12, ['#c9a8ff', '#a583e6']], ['rain', 'Rainbow', 25, ['#ff8a8a', '#ffd76b', '#8fe08a', '#7fc4ff', '#c69bff']]];
+export const DECOR = [['stones', 'Pebble ring', 8], ['pots', 'Flower pots', 10], ['pillow', 'Big pillow', 10], ['garland', 'Flower garland', 12], ['bunting', 'Bunting', 12], ['mailbox', 'Mailbox', 14], ['lantern', 'Lantern', 16], ['pinwheel', 'Pinwheel', 16], ['mobile', 'Star mobile', 20], ['lights', 'Fairy lights', 24], ['shelf', 'Treasure stand', 28], ['roof', 'Leaf roof', 32], ['scope', 'Telescope', 40], ['swing', 'Baby swing', 40], ['flag', 'Flock flag', 18], ['disco', 'Disco ball', 65],
+  // Woven, not sold
+  ['chime', 'Shell wind chime', 0], ['rugs', 'Woven rug', 0], ['hammock', 'Hammock', 0], ['basket', 'Flower basket', 0], ['dream', 'Dreamcatcher', 0], ['curtain', 'Vine curtain', 0], ['stove', 'Clay fire pot', 0]];
+export const LININGS = [['moss', 'Moss', 0, ['#7fb04e', '#5f9643']], ['straw', 'Golden straw', 8, ['#f5d36a', '#e2b645']], ['petal', 'Pink petals', 10, ['#ffb0cb', '#ff86ac']], ['sky', 'Blue fluff', 12, ['#a9dcff', '#79bdf2']], ['lava', 'Lavender', 12, ['#c9a8ff', '#a583e6']], ['rain', 'Rainbow', 25, ['#ff8a8a', '#ffd76b', '#8fe08a', '#7fc4ff', '#c69bff']], ['quilt', 'Patchwork quilt', 0, ['#ff7f9f', '#ffe08a', '#7fc4ff', '#ffffff']], ['silky', 'Silk weave', 0, ['#f4fbff', '#d5e8f7']]];
 export const SIZES = [null, { name: 'Cosy', k: 1 }, { name: 'Roomy', k: 1.28, twig: 10, seeds: 15 }, { name: 'Grand', k: 1.6, twig: 20, seeds: 40 }, { name: 'Palace', k: 1.95, twig: 35, seeds: 90 }];
 export const TRICKS = [[3, 'Twirl'], [6, 'Backflip'], [10, 'Moonwalk'], [15, 'Loop the loop']];
 export const DYES = [null, '#ff5a6e', '#ff9a3c', '#ffd93b', '#63c74d', '#2fc6c0', '#3f8cff', '#8a63f0', '#ff7ed1', '#ffffff', '#2b2733'];
@@ -160,15 +165,16 @@ export const RANKS = [[0, 'Fledgling'], [4, 'Flockmate'], [12, 'Songbird'], [25,
 
 // Things the whole flock builds together at the Grand Oak
 export const PROJECTS = [
-  { id: 'bath', name: 'Birdbath fountain', need: { twig: 6, stone: 10 } },
-  { id: 'lamps', name: 'Firefly lanterns', need: { twig: 12, moss: 8 } },
-  { id: 'houses', name: 'Birdhouse village', need: { twig: 24, fluff: 10, stone: 8 } },
-  { id: 'swings', name: 'Rope swings', text: 'Two swings under the Oak that you can really sit on.', need: { twig: 10, moss: 10, seeds: 30 } },
-  { id: 'garden', name: 'Community garden', text: 'Extra seeds, berries and worms, close to town.', need: { moss: 12, stone: 6, seeds: 40 } },
-  { id: 'stage', name: 'Bandstand', text: 'Dance here with someone and the crowd throws seeds.', need: { twig: 20, stone: 10, seeds: 60 } },
-  { id: 'balloon', name: 'Hot air balloon', text: 'Hop in the basket for a slow ride around the island.', need: { fluff: 18, twig: 15, seeds: 90 } },
-  { id: 'rocket', name: 'Firework tower', text: 'Set off fireworks that the whole flock can see.', need: { stone: 16, moss: 12, seeds: 120 } },
-  { id: 'statue', name: 'Golden bird', text: 'A shining statue. Jobs pay 3 extra seeds once it stands.', need: { stone: 25, fluff: 20, seeds: 200 } },
+  { id: 'bath', name: 'Birdbath fountain', text: 'Toss in a seed and make one wish a day.', need: { twig: 6, stone: 10 } },
+  { id: 'lamps', name: 'Firefly lanterns', text: 'At night, light a sky lantern and let it go.', need: { twig: 12, moss: 8 } },
+  { id: 'houses', name: 'Birdhouse village', text: 'One of them is yours. Furnish it and invite your flock in.', need: { twig: 24, fluff: 10, stone: 8 } },
+  { id: 'swings', name: 'Rope swings', text: 'Sit on one, pump it higher, then leap off and see how far you fly.', need: { twig: 10, moss: 10, seeds: 30 } },
+  { id: 'garden', name: 'Community garden', text: 'Eight plots to plant, water and pick with your flock.', need: { moss: 12, stone: 6, seeds: 40 } },
+  { id: 'stage', name: 'Bandstand', text: 'Put on a show. Tap the notes in time and the crowd throws seeds.', need: { twig: 20, stone: 10, seeds: 60 } },
+  { id: 'balloon', name: 'Hot air balloon', text: 'Ride around the island, spot hidden things with the spyglass and drop confetti.', need: { fluff: 18, twig: 15, seeds: 90 } },
+  { id: 'rocket', name: 'Firework tower', text: 'Design your own fireworks. The whole flock can see them.', need: { stone: 16, moss: 12, seeds: 120 } },
+  { id: 'statue', name: 'Golden bird', text: 'Jobs pay 3 extra seeds. Polish it every day for a growing reward.', need: { stone: 25, fluff: 20, seeds: 200 } },
+  ...NEW_PROJECTS,
 ];
 
 export const DANCES = [
@@ -201,4 +207,5 @@ export const FOLK = [
   { id: 'miko', name: 'Miko', sp: 'mandarin', at: [20, 336], far: 1, likes: 'fish', lines: ['The clock tower is always right. Check it against yours.', 'I jumped out of a tree when I was one day old. Nothing scares me.', 'The humans left these houses to us. Very polite of them.'] },
   { id: 'jet', name: 'Jet', sp: 'magpie', at: [6, 336], far: 1, shop: 1, likes: 'stone', style: { hat: 'glasses' }, lines: ['Better prices than Jasper! They are the same prices.', 'Sunglasses are a lifestyle.', 'Buy a map, find a treasure, buy a hat. That is the circle of life.'] },
   { id: 'iris', name: 'Iris', sp: 'peafowl', at: [150, 184, 88], far: 1, likes: 'nectar', lines: ['You found the Cloud Garden! Hardly anyone looks up.', 'Moonstones grow here like daisies. Take one, dear.', 'Jump off the edge and glide. You can reach anywhere from here.'] },
+  ...INDOOR_FOLK.map(f => { const R = ROOMS.find(r => r.id === f.in); return { ...f, far: 1, at: [R.x + f.spot[0], R.z + f.spot[1], ROOM_Y] }; }),
 ];

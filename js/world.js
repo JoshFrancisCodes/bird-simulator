@@ -26,6 +26,7 @@ export class World {
   constructor(scene) {
     this.scene = scene; this.perches = []; this.trunks = []; this.zones = []; this.movers = []; this.night = 0; this.isles = 0; this.swings = []; this.live = new Map();
     this.time = { value: 0 }; this.terrain(); this.sea(); this.trees(); this.town(); this.plants(); this.sky(); this.spots(); this.flock(); buildFar(this); this.addItems(strayItems());
+    this.indoor = false; this.shell = scene.children.filter(o => !o.isLight && o !== this.sun.target && !this.zones.includes(o) && !this.builds.includes(o) && o !== this.dome); // hidden while you are in a room
   }
   terrain() {
     const N = 150, g0 = new THREE.PlaneGeometry(HOME * 2, HOME * 2, N, N).rotateX(-Math.PI / 2), p = g0.attributes.position;
@@ -177,7 +178,7 @@ export class World {
   }
   // p: part of the day from 0 to 1. Sunrise is at 0, and night runs from .72 to 1.
   update(now, cam, me, dt) {
-    for (const s of this.signs) { const d = s.position.distanceTo(cam.position); s.visible = d > 13 && d < 190; } const T = now / 1000; this.water.position.set(Math.round(cam.position.x / 10) * 10, 0, Math.round(cam.position.z / 10) * 10); for (const g of this.zones) g.visible = Math.hypot(me.x - g.userData.x, me.z - g.userData.z) < g.userData.reach;
+    for (const s of this.signs) { const d = s.position.distanceTo(cam.position); s.visible = d > 13 && d < 190; } const T = now / 1000; this.water.position.set(Math.round(cam.position.x / 10) * 10, 0, Math.round(cam.position.z / 10) * 10); for (const g of this.zones) g.visible = !this.indoor && Math.hypot(me.x - g.userData.x, me.z - g.userData.z) < g.userData.reach;
     for (const f of this.movers) f(T % 1e5, T); const p = this.day = (T / DAY + .12) % 1; this.time.value = T % 1000;
     let i = 0; while (i < SKY.length - 2 && SKY[i + 1][0] <= p) i++; const A = SKY[i], B = SKY[i + 1], t = smooth(A[0], B[0], p), mix = (o, k) => o.set(A[k]).lerp(tmpC.set(B[k]), t);
     mix(this.skyU.a.value, 1); mix(this.skyU.b.value, 2); mix(this.sun.color, 3); this.sun.intensity = lerp(A[4], B[4], t); this.hemi.intensity = lerp(A[5], B[5], t); mix(this.hemi.color, 6);
