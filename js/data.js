@@ -46,7 +46,7 @@ export const SPECIES = {
   macaw: { name: 'Scarlet macaw', latin: 'Ara macao', likes: ['berry', 'seed'], eggs: ['#ffffff', 3],
     nest: 'A deep hollow high in a rainforest tree', fact: 'Pairs usually stay together for life and fly side by side.',
     fly: 16, dive: 1, breath: 12, call: [[900, 700, .3, 's'], [950, 650, .36, 's']],
-    look: { s: 1.3, neck: .03, leg: .22, back: '#e0282c', belly: '#ea3a34', head: '#e2292d', wing: '#f6c02a', tip: '#2163c9', tail: [1.7, .12], tailC: '#d8242e', beak: ['hook', '#f3e7cf', '#26242a', .34], legC: '#4b4a50', headS: 1.08, patch: [['#fbf3e8', .13, -.02, .08, .13, .13, .14], ['#fbf3e8', -.13, -.02, .08, .13, .13, .14]], wingS: [1.3, .5] } },
+    look: { s: 1.3, neck: .03, leg: .22, back: '#e0282c', belly: '#ea3a34', head: '#e2292d', wing: '#f6c02a', tip: '#2163c9', tail: [1.7, .12], tailC: '#d8242e', beak: ['hook', '#f3e7cf', '#26242a', .34], legC: '#4b4a50', headS: 1.08, patch: [['#fbf3e8', .15, -.03, .1, .16, .15, .16], ['#fbf3e8', -.15, -.03, .1, .16, .15, .16]], wingS: [1.3, .5] } },
   toucan: { name: 'Toco toucan', latin: 'Ramphastos toco', likes: ['berry', 'bug'], eggs: ['#ffffff', 3],
     nest: 'A tree hollow, often one that another bird made first', fact: 'Its huge beak is light, and helps it cool down on hot days.',
     fly: 13, dive: 1, breath: 12, call: [[480, 360, .2, 'q'], [480, 350, .22, 'q'], [470, 340, .24, 'q']],
