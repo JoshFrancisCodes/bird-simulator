@@ -1,0 +1,69 @@
+import * as THREE from '../vendor/three.module.min.js';
+export { THREE };
+export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+export const damp = (k, dt) => 1 - Math.exp(-k * dt);
+export const angle = a => { a = (a + Math.PI) % (Math.PI * 2); return (a < 0 ? a + Math.PI * 2 : a) - Math.PI; };
+export function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+export const hash = (...n) => rng(n.reduce((h, v) => Math.imul(h ^ (v | 0), 16777619) + 101 | 0, 2166136261))();
+export function noise(x, z) {
+  const xi = Math.floor(x), zi = Math.floor(z), fx = x - xi, fz = z - zi, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
+  return lerp(lerp(hash(xi, zi), hash(xi + 1, zi), u), lerp(hash(xi, zi + 1), hash(xi + 1, zi + 1), u), v) * 2 - 1;
+}
+
+const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), V = (a = [0, 0, 0]) => new THREE.Vector3(...a);
+// Collects many coloured shapes into one mesh, so that phones draw them in a single call
+export class Mesher {
+  constructor() { this.p = []; this.n = []; this.c = []; }
+  add(geo, col, { at, rot, s = 1, top, m } = {}) {
+    m = m || m4.compose(V(at), q.setFromEuler(e.set(...(rot || [0, 0, 0]))), typeof s === 'number' ? V([s, s, s]) : V(s));
+    let g = geo.clone().applyMatrix4(m); if (g.index) g = g.toNonIndexed();
+    const P = g.attributes.position, N = g.attributes.normal, a = new THREE.Color(col), b = new THREE.Color(top || col), c = new THREE.Color();
+    g.computeBoundingBox(); const y0 = g.boundingBox.min.y, h = g.boundingBox.max.y - y0 || 1;
+    for (let i = 0; i < P.count; i++) {
+      this.p.push(P.getX(i), P.getY(i), P.getZ(i)); this.n.push(N.getX(i), N.getY(i), N.getZ(i));
+      c.copy(a); if (top) c.lerp(b, (P.getY(i) - y0) / h); this.c.push(c.r, c.g, c.b);
+    }
+    g.dispose(); return this;
+  }
+  geometry() {
+    const g = new THREE.BufferGeometry(), f = a => new THREE.Float32BufferAttribute(a, 3);
+    g.setAttribute('position', f(this.p)); g.setAttribute('normal', f(this.n)); g.setAttribute('color', f(this.c)); return g;
+  }
+  mesh(mat = SOFT) { const o = new THREE.Mesh(this.geometry(), mat); o.castShadow = true; return o; }
+}
+export const SOFT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+export const FLAT = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+
+// Leaves and branches between the camera and your bird turn into a see-through screen
+export const cut = { value: 5 };
+const seeThrough = o => { const m = new THREE.MeshLambertMaterial(o); m.onBeforeCompile = s => { s.uniforms.uCut = cut; s.fragmentShader = 'uniform float uCut;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+  if (vViewPosition.z < uCut - .9) { float k = length(vViewPosition.xy) / (.9 + vViewPosition.z * .22); if (k < 1. || vViewPosition.z < 1.2) { vec2 g = mod(floor(gl_FragCoord.xy), 4.); if (k < .72 || mod(g.x + g.y * 2., 4.) > 0.) discard; } }`); }; return m; };
+export const TREE = seeThrough({ vertexColors: true, flatShading: true }), PROP = seeThrough({ vertexColors: true, side: THREE.DoubleSide });
+
+// Shapes used again and again
+const flat = g => { g = g.toNonIndexed(); g.computeVertexNormals(); return g; };
+export const G = {
+  ball: new THREE.SphereGeometry(1, 16, 12), small: new THREE.SphereGeometry(1, 8, 6),
+  blob: flat(new THREE.IcosahedronGeometry(1, 1)), rock: flat(new THREE.DodecahedronGeometry(1, 0)),
+  cone: new THREE.ConeGeometry(1, 1, 10), cone5: flat(new THREE.ConeGeometry(1, 1, 6)),
+  tube: new THREE.CylinderGeometry(1, 1, 1, 8), taper: new THREE.CylinderGeometry(.62, 1, 1, 8),
+  box: new THREE.BoxGeometry(1, 1, 1), ring: new THREE.TorusGeometry(1, .28, 6, 14), disc: new THREE.CylinderGeometry(1, 1, 1, 20),
+};
+const up = new THREE.Vector3(0, 1, 0);
+// A tube from a to b
+export function stick(ms, a, b, r, col, geo = G.taper, top) {
+  const A = V(a), B = V(b), d = B.clone().sub(A), L = d.length();
+  ms.add(geo, col, { top, m: new THREE.Matrix4().compose(A.add(B).multiplyScalar(.5), new THREE.Quaternion().setFromUnitVectors(up, d.normalize()), V([r, L, r])) });
+}
+export function label(text, { size = 44, color = '#3b1f3f', bg = 'rgba(255,255,255,.92)' } = {}) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), font = `600 ${size}px Fredoka, "Arial Rounded MT Bold", system-ui, sans-serif`;
+  x.font = font; const w = Math.ceil(x.measureText(text).width) + size, h = size * 1.6; c.width = w; c.height = h;
+  x.font = font; x.fillStyle = bg; x.beginPath(); x.roundRect(0, 0, w, h, h / 2); x.fill();
+  x.fillStyle = color; x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillText(text, w / 2, h / 2 + 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true, fog: false }));
+  const k = .62 / h; s.scale.set(w * k, h * k, 1); s.renderOrder = 5; return s;
+}
+export function drop(o) { o.removeFromParent(); o.traverse(m => { if (m.isSprite) { m.material.map?.dispose(); m.material.dispose(); } else if (m.isMesh && !m.userData.shared) m.geometry.dispose(); }); }

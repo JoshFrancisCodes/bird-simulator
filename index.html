@@ -11,7 +11,7 @@
 <meta property="og:title" content="Featherwick"><meta property="og:description" content="Come and be a bird with me!"><meta property="og:image" content="https://joshfranciscodes.github.io/bird-simulator/share.png">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="v5/style.css">
 </head>
 <body class="intro">
 <canvas id="view" aria-label="The island"></canvas>
@@ -48,23 +48,15 @@
 <section id="sheet" hidden><header><h2></h2><button id="shut" aria-label="Close"></button></header><div id="body"></div></section>
 <section id="game" hidden></section>
 <p id="wait">Waking up the birds…</p>
-<!-- Bump every v= when publishing, so a phone never mixes old and new files. -->
-<script type="importmap">{"imports": {
-  "./js/audio.js": "./js/audio.js?v=4",
-  "./js/bird.js": "./js/bird.js?v=4",
-  "./js/data.js": "./js/data.js?v=4",
-  "./js/games.js": "./js/games.js?v=4",
-  "./js/isles.js": "./js/isles.js?v=4",
-  "./js/kit.js": "./js/kit.js?v=4",
-  "./js/more.js": "./js/more.js?v=4",
-  "./js/nestart.js": "./js/nestart.js?v=4",
-  "./js/net.js": "./js/net.js?v=4",
-  "./js/play.js": "./js/play.js?v=4",
-  "./js/projects.js": "./js/projects.js?v=4",
-  "./js/rooms.js": "./js/rooms.js?v=4",
-  "./js/ui.js": "./js/ui.js?v=4",
-  "./js/world.js": "./js/world.js?v=4"
-}}</script>
-<script type="module" src="js/main.js?v=4"></script>
+<button id="fresh" hidden>New update! Tap to get it</button>
+<!-- Each version lives in its own folder, so a phone can never mix old and new files. See README for how to publish. -->
+<script>
+const VERSION = 5;
+// Ask the server which version is newest, past every cache. An old page swaps itself for the new one.
+const renew = () => { try { sessionStorage.removeItem('moved'); } catch { } location.replace(location.pathname + '?r=' + Date.now().toString(36) + location.hash); };
+async function checkVersion(first) { try { const n = parseInt(await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()); if (!(n > VERSION)) return; const k = 'tried' + n, t = +sessionStorage.getItem(k) || 0; if (first && t < 3) { sessionStorage.setItem(k, t + 1); renew(); } else document.getElementById('fresh').hidden = false; } catch { } }
+document.getElementById('fresh').onclick = renew; checkVersion(true); setInterval(() => document.hidden || checkVersion(), 240000); document.addEventListener('visibilitychange', () => document.hidden || checkVersion());
+</script>
+<script type="module" src="v5/main.js"></script>
 </body>
 </html>
