@@ -8,8 +8,9 @@ import { ROOMS, ROOM_Y, RECIPES } from './more.js';
 import { ISLES } from './isles.js';
 import { rightOf } from './paths.js';
 import * as frost from './frost.js';
+import * as jungle from './jungle.js';
 
-export const PACKS = { snow: frost };
+export const PACKS = { snow: frost, jungle };
 export const LANDS = Object.fromEntries(Object.entries(PACKS).map(([k, p]) => [k, p.info]));
 export const freshLands = () => ({ st: {}, ch: {}, best: {}, won: {} });
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -32,7 +33,7 @@ export function makeLands(X) {
   // ---------- rides: slides, ropes and rails ----------
   let ride = null;
   // o: { path, wide, min, max, pull, lift, mode, stars, done(stars, seconds) }
-  function go(o) { X.stopAll(); ride = { min: 7, max: 24, pull: 20, wide: 1.2, lift: .05, mode: 'sit', stars: [], ...o, s: 0, v: o.min || 7, o: 0, t: 0, got: 0 }; ride.stars.forEach(q => { q.got = 0; if (q.g) q.g.visible = true; }); me.rail = 1; me.perch = me.goal = null; me.dance = 0; me.mode = ride.mode; step(.001, 0, 1); hiss(.4, 700, { v: .25 }); }
+  function go(o) { X.stopAll(); ride = { min: 7, max: 24, pull: 20, wide: 1.2, lift: .05, mode: 'sit', stars: [], seat: 0, ...o, s: 0, v: o.min || 7, o: 0, t: 0, got: 0 }; ride.stars.forEach(q => { q.got = 0; if (q.g) q.g.visible = true; }); me.rail = 1; me.perch = me.goal = null; me.dance = 0; me.mode = ride.mode; step(.001, 0, 1); hiss(.4, 700, { v: .25 }); }
   function off(end) { const r = ride; ride = null; me.rail = 0; if (!r) return; r.stars.forEach(q => { if (q.g) q.g.visible = true; }); me.noPerch = clock() + 1.2; if (end) { me.mode = me.p.y > X.floor(me.p.x, me.p.z, me.p.y + .5) + 1 ? 'fly' : 'walk'; r.done?.(r.got, r.t); } else { me.mode = 'fly'; me.v.y = 6; } }
   function step(dt, steer, snap) {
     const r = ride; if (!r) return; const a = r.path.at(r.s); r.t += dt; r.v = clamp(r.v + (-a.t.y * r.pull - (r.v - r.min) * .12) * dt, r.min, r.max); r.s += r.v * dt; r.o = clamp(r.o + steer * 5.5 * dt, -r.wide, r.wide);
@@ -42,7 +43,7 @@ export function makeLands(X) {
     if (r.s >= r.path.L) off(1);
   }
 
-  const api = { ...X, X, S, L, V3, near, stamp, done, go, has: (k, id) => !!L.ch[k]?.includes(id), best(id, v, low) { const b = L.best[id]; if (b == null || (low ? v < b : v > b)) { L.best[id] = v; touch(); return b != null; } return false; } };
+  const api = { ...X, X, S, L, V3, near, stamp, done, go, ride: () => ride, has: (k, id) => !!L.ch[k]?.includes(id), best(id, v, low) { const b = L.best[id]; if (b == null || (low ? v < b : v > b)) { L.best[id] = v; touch(); return b != null; } return false; } };
   const packs = Object.entries(PACKS).map(([k, p]) => [k, p.play(api)]);
   let slow = 0; const told = {};
   return {
@@ -57,6 +58,6 @@ export function makeLands(X) {
     },
     // A page in the journal: what there is to do, and riddles for the charms nobody has found yet
     page: () => [h('p.dim', 'Each island has its own things to do. Stamps win something for your nest, then something to wear.'), ...Object.entries(LANDS).flatMap(([k, I]) => { const n = count(k), got = L.ch[k] || []; return [h('h3', I.name), h('p', I.about), bar(n / I.stamps.length * 100), h('p.dim', h('small', `${n} of ${I.stamps.length} stamps. ${n < I.half ? `At ${I.half}: ${RECIPES.find(r => r.id === I.home).name.toLowerCase()}` : n < I.stamps.length ? `At ${I.stamps.length}: ${HATS.find(q => q[0] === I.hat)[1].toLowerCase()}` : 'All done!'}`)),
-      h('div.todo', I.stamps.map(([id, text]) => h('div' + (done(k, id) ? '.ok' : ''), h('i', done(k, id) ? '✓' : ''), text))), h('h3', `${I.charmTitle}: ${got.length} of ${I.charms.length}`), h('div.todo', I.charms.map(([id, name, , , , , hint]) => h('div' + (got.includes(id) ? '.ok' : ''), h('i', got.includes(id) ? '✓' : '?'), got.includes(id) ? name : `“${hint}”`)))]; })],
+      h('div.todo', I.stamps.map(([id, text]) => h('div' + (done(k, id) ? '.ok' : ''), h('i', done(k, id) ? '✓' : ''), text))), h('h3', `${I.charmTitle}: ${got.length} of ${I.charms.length}`), h('div.todo', I.charms.map(([id, name, , , , , hint]) => h('div' + (got.includes(id) ? '.ok' : ''), h('i', got.includes(id) ? '✓' : '?'), got.includes(id) ? name : `“${hint}”`))), ...(packs.find(p => p[0] === k)[1].extra?.() || [])]; })],
   };
 }

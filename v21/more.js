@@ -104,6 +104,8 @@ export const RECIPES = [
   // Not woven: won on the far islands
   { id: 'icelamp', kind: 'home', name: 'Ice lantern', in: {}, prize: 1 },
   { id: 'globe', kind: 'home', name: 'Penguin snow globe', in: {}, prize: 1 },
+  { id: 'totem', kind: 'home', name: 'Feathered totem', in: {}, prize: 1 },
+  { id: 'giggle', kind: 'home', name: 'Toucan giggle box', in: {}, prize: 1 },
   { id: 'chime', kind: 'deco', name: 'Shell wind chime', in: { shell: 4, grass: 3 } },
   { id: 'rugs', kind: 'deco', name: 'Woven rug', in: { grass: 8, petal: 4 } },
   { id: 'hammock', kind: 'deco', name: 'Hammock', in: { vine: 4, twig: 4, moss: 3 } },
@@ -181,6 +183,7 @@ export const INDOOR_FOLK = [
   { id: 'ace', name: 'Ace', sp: 'magpie', in: 'casino', spot: [0, -5.4], likes: 'stone', style: { hat: 'tophat' }, lines: ['Welcome to the Lucky Duck! It is only seeds, and it is only fun.', 'Here is a real tip: the house always wins a little. Stop while you are smiling.', 'The first spin of the wheel is free every day.'] },
   { id: 'freya', name: 'Lady Freya', sp: 'gyrfalcon', in: 'palace', spot: [2.4, -4.6], likes: 'stone', style: { hat: 'crown' }, lines: ['Welcome to the Winter Palace. Wipe your feet, or do not. It is all ice.', 'Eight ice friends hide on this island. Find one, and it gets a place in my hall.', 'My big window is empty. Would you cut a snowflake for it?', 'I am the largest falcon in the world. I also like tea.'] },
   { id: 'yuki', name: 'Yuki', sp: 'tern', in: 'hollow', spot: [3.4, 1.4], likes: 'fish', style: { hat: 'scarf' }, lines: ['I fly from one end of the world to the other, every single year.', 'The nine lanterns sleep. Touch one, and its neighbors wake or doze off too.', 'When all nine shine, the sky comes inside.', 'I have seen the First Flock carved on rocks in four different lands. Always with a star.'] },
+  { id: 'lulu', name: 'Lulu', sp: 'motmot', in: 'canopy', spot: [-2.7, -2.1], likes: 'berry', style: { hat: 'flowers' }, lines: ['Welcome to the Treetop Inn! Mind the edge.', 'You can walk from tree to tree, all four of them. No flying, that is cheating.', 'My tail swings like a clock. That means I have seen you. It also means hello.', 'Hugo comes up for juice every night. He says he is close to something big.'] },
 ];
 
 export const NEW_PROJECTS = [
@@ -215,6 +218,8 @@ export const ROOMS = [
   { id: 'work', name: 'Weavers\' Workshop', need: 'work', door: [8.2, 7.4, 0, 1], w: 6.5, d: 6, h: 5.5, wall: '#f4e3c4', wall2: '#c08a4a', floor: '#c99a5f', spots: [['loom', 'Use the big loom', 0, -2.4]] },
   { id: 'palace', name: 'The Winter Palace', door: [34, -300.6, 0, -1], w: 10.5, d: 9, h: 9, wall: '#b9d4ff', wall2: '#8fa8ec', floor: '#dcecff', spots: [['flake', 'Cut a snowflake', 4, 3.2], ['frozen', 'The frozen door', -5, -7], ['icefolk', 'Ice friends', -8, -.6], ['icefolk', 'Ice friends', 8, -.6]] },
   { id: 'hollow', name: 'The Frozen Hollow', door: [-58.5, -379, -1, 0], round: 1, w: 7.5, d: 7.5, h: 7, wall: '#4f6490', wall2: '#33436b', floor: '#7f95bd', dark: 1, spots: [['lights', 'Touch the lanterns', 0, -.6]] },
+  { id: 'canopy', name: 'The Treetop Inn', door: [-415.7, 27, 1, 0, 15.2], round: 1, w: 6.2, d: 6.2, h: 6, wall: '#f0d9a8', wall2: '#a9774a', floor: '#c99560', spots: [['juice', 'Drink jungle juice', 0, -2.2], ['drums', 'Play the drum', 3, -.8]] },
+  { id: 'vault', name: 'The Lost Vault', lock: 'vault', door: [-336, -47.1, 0, 1], w: 6.4, d: 11, h: 6.5, wall: '#8f866a', wall2: '#5f7f5a', floor: '#6f6a55', dark: 1, spots: [['showpath', 'See the stones again', 0, 7.6], ['altar', 'The altar', 0, -7.4], ['vaultbox', 'Open the chest', -3.9, -6.4]] },
 ];
 ROOMS.forEach((r, i) => { r.x = (i % 6 - 2.5) * 60; r.z = ((i / 6 | 0) - 2) * 60; });
 // Everybody's own birdhouse has a place of its own, worked out from their id so that friends can visit

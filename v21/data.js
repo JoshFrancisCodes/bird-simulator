@@ -113,6 +113,22 @@ export const SPECIES = {
     nest: 'A hollow in the moss, lined with a few feathers', fact: 'It grows white feathers for winter, even on its feet, and brown ones for summer.',
     fly: 11, dive: 1, breath: 8, call: [[320, 420, .1, 'q'], [420, 300, .12, 'q'], [320, 420, .1, 'q']],
     look: { s: 1.15, neck: .04, leg: .14, back: '#ffffff', belly: '#ffffff', head: '#ffffff', wing: '#f6f9fc', tip: '#ffffff', tail: [.3, .3], tailC: '#2b2733', beak: ['cone', '#3a3540', 0, .12], legC: '#ffffff', wingS: [.95, .5] } },
+  hoatzin: { name: 'Hoatzin', latin: 'Opisthocomus hoazin', npc: 1, likes: ['berry'], eggs: ['#f3e3c8', 2],
+    nest: 'A platform of sticks over the water', fact: 'It eats leaves like a cow does, so it smells like one too. Chicks have claws on their wings.',
+    fly: 8, dive: 1, breath: 8, call: [[260, 200, .25, 'q'], [240, 190, .3, 'q']],
+    look: { s: 1.4, neck: .3, leg: .24, back: '#7a4f2e', belly: '#e8c08a', head: '#5cb0e0', wing: '#8d5c33', tip: '#5b3a22', tail: [.9, .5], tailC: '#5b3a22', beak: ['cone', '#5f6a78', 0, .13], legC: '#5b4a4a', headS: .8, chest: '#e8b878', crest: ['mohawk', '#d9803a'], wingS: [1, .5] } },
+  cockrock: { name: 'Andean cock-of-the-rock', latin: 'Rupicola peruvianus', npc: 1, likes: ['berry'], eggs: ['#f3ead8', 2],
+    nest: 'A cup of mud stuck to a rock wall', fact: 'Every morning the males meet at the same spot to dance, bow and squawk.',
+    fly: 11, dive: 1, breath: 8, call: [[500, 380, .15, 'q'], [620, 420, .2, 'q']],
+    look: { s: 1.15, neck: .06, leg: .2, back: '#ff5a2c', belly: '#ff6f3a', head: '#ff5a2c', wing: '#2b2733', tip: '#8f8a9c', tail: [.4, .35], tailC: '#2b2733', beak: ['cone', '#ffb52e', 0, .08], legC: '#ffb52e', crest: ['fan', '#ff5a2c'], wingS: [1, .48] } },
+  harpy: { name: 'Harpy eagle', latin: 'Harpia harpyja', npc: 1, likes: ['fish'], eggs: ['#f6f3ea', 2],
+    nest: 'A giant platform of sticks in the tallest tree', fact: 'One of the strongest eagles alive, with claws as long as a grizzly bear\'s.',
+    fly: 14, dive: 1, breath: 8, call: [[1300, 900, .4, 's'], [1200, 850, .35, 's']],
+    look: { s: 1.85, neck: .1, leg: .3, back: '#4a4d5a', belly: '#ffffff', head: '#b9bcc8', wing: '#4a4d5a', tip: '#2b2d38', tail: [.75, .45], tailC: '#6f7280', beak: ['hook', '#3a3a46', 0, .18], legC: '#ffc93c', chest: '#3a3c48', crest: ['spike', '#8f93a3'], wingS: [1.3, .6] } },
+  motmot: { name: 'Turquoise-browed motmot', latin: 'Eumomota superciliosa', npc: 1, likes: ['bug'], eggs: ['#ffffff', 4],
+    nest: 'A long tunnel in a sandy bank', fact: 'Its tail has two feathers like rackets, and it swings them from side to side.',
+    fly: 11, dive: 1, breath: 8, call: [[330, 320, .2], [330, 310, .3]],
+    look: { s: 1.05, neck: .04, leg: .16, back: '#4fae8a', belly: '#e8a05f', head: '#6fc4a8', wing: '#2fa0d0', tip: '#1f3f5a', tail: [1.1, .16], tailC: '#2fa0d0', beak: ['cone', '#2b2733', 0, .2], legC: '#5b4a4a', patch: [['#4fe0e8', 0, .1, .1, .2, .09, .16], ['#2b2733', 0, -.17, .1, .1, .12, .12]], wingS: [1, .46] } },
   tern: { name: 'Arctic tern', latin: 'Sterna paradisaea', npc: 1, likes: ['fish'], eggs: ['#cfc49a', 2],
     nest: 'A small scrape on a pebbly beach', fact: 'It flies from the Arctic to the Antarctic and back each year, the longest trip of any animal.',
     fly: 16, dive: 1.4, breath: 10, call: [[2400, 1900, .1, 'q'], [2400, 1800, .16, 'q']],
@@ -150,7 +166,7 @@ export const CRESTS = [['own', 'Natural'], ['smooth', 'Smooth'], ['mohawk', 'Moh
 export const HATS = [['none', 'Nothing', 0], ['daisy', 'Daisy', 6], ['bow', 'Bow', 10], ['acorn', 'Acorn cap', 14], ['scarf', 'Scarf', 18], ['glasses', 'Sunglasses', 24], ['crown', 'Tiny crown', 40],
   ['santa', 'Santa hat', 5], ['party', 'Party hat', 8], ['beanie', 'Beanie', 16], ['flowers', 'Flower crown', 22], ['cowboy', 'Cowboy hat', 28], ['phones', 'Headphones', 34], ['wizard', 'Wizard hat', 45], ['pirate', 'Pirate hat', 50], ['halo', 'Halo', 70],
   // Not for sale: woven, won or given
-  ['straw', 'Straw hat', 0], ['leafy', 'Leaf crown', 0], ['shells', 'Shell necklace', 0], ['cape', 'Feather cape', 0], ['chef', 'Chef hat', 0], ['tophat', 'Lucky top hat', 0], ['feelers', 'Bug feelers', 0], ['captain', 'Captain hat', 0], ['icecrown', 'Ice crown', 0]];
+  ['straw', 'Straw hat', 0], ['leafy', 'Leaf crown', 0], ['shells', 'Shell necklace', 0], ['cape', 'Feather cape', 0], ['chef', 'Chef hat', 0], ['tophat', 'Lucky top hat', 0], ['feelers', 'Bug feelers', 0], ['captain', 'Captain hat', 0], ['icecrown', 'Ice crown', 0], ['explorer', 'Explorer hat', 0]];
 // Left behind you as you fly
 export const TRAILS = [['none', 'No trail', 0], ['petal', 'Petals', 20], ['drop', 'Bubbles', 20], ['snow', 'Snowflakes', 25], ['note', 'Music notes', 30], ['heart', 'Hearts', 35], ['star', 'Stardust', 45], ['rainbow', 'Rainbow', 80]];
 
@@ -225,5 +241,8 @@ export const FOLK = [
   { id: 'iris', name: 'Iris', sp: 'peafowl', at: [150, 184, 88], far: 1, likes: 'nectar', lines: ['You found the Cloud Garden! Hardly anyone looks up.', 'Moonstones grow here like daisies. Take one, dear.', 'Jump off the edge and glide. You can reach anywhere from here.'] },
   ...INDOOR_FOLK.map(f => { const R = ROOMS.find(r => r.id === f.in); return { ...f, far: 1, at: [R.x + f.spot[0], R.z + f.spot[1], ROOM_Y] }; }),
   { id: 'waddles', name: 'Captain Waddles', sp: 'emperor', at: [16.5, -309], far: 1, likes: 'fish', style: { hat: 'scarf' }, lines: ['Winter games, every day! Ten things to do, and I judge them all.', 'The Great Slide starts on top of the Frost Spire. The chairlift is right here.', 'On the Mirror Ice, let go and you just keep gliding. Do not forget to twirl!', 'Five ice bottles at the fort. Twenty seconds. My record is five, because I dropped one.', 'I kept an egg warm on my feet for two months. That was my longest event.'] },
+  { id: 'hugo', name: 'Hugo', sp: 'hoatzin', at: [-321, -47], far: 1, likes: 'moss', style: { hat: 'straw' }, lines: ['Explorer Hugo, at your service. Ignore the smell. It is my lunch.', 'Four stone birds. They turn! But which way should they look?', 'There are four clue stones in this jungle. One is up high, one is by the falls, one by each beach.', 'My chicks have little claws on their wings, like the very first birds did.'] },
+  { id: 'paco', name: 'Paco', sp: 'cockrock', at: [-306, -33], far: 1, likes: 'berry', lines: ['I dance here every morning. It is how we do things in my family.', 'Watch. Then do the same. Five moves!', 'Mango before dancing, never after.'] },
+  { id: 'zara', name: 'Zara', sp: 'harpy', at: [-379, -1], far: 1, likes: 'fish', lines: ['Nothing moves in this jungle without me seeing it.', 'The zip line goes from here to the far beach. Hold on, and lean.', 'Yes, my feet are as big as a bear\'s. Thank you for noticing.', 'There is an old stone up here with writing on it. I only look at the view.'] },
   { id: 'juno', name: 'Juno', sp: 'ptarmigan', at: [24, -397], far: 1, hides: 1, likes: 'berry', lines: ['Shh. I am a snowball.', 'I am white in winter and brown in summer. I have never lost at hide and seek.', 'I will be somewhere else tomorrow. You will never guess.'] },
 ];
