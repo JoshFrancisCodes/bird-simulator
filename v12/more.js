@@ -130,6 +130,9 @@ export const RECIPES = [
   { id: 'art', kind: 'home', name: 'Pressed flower picture', in: { petal: 6, twig: 4 } },
   { id: 'bean', kind: 'home', name: 'Fluffy beanbag', in: { fluff: 8, silk: 2 } },
   { id: 'shelf', kind: 'home', name: 'Stone shelf', in: { twig: 6, stone: 3 } },
+  { id: 'glowy', kind: 'home', name: 'String of lights', in: { silk: 3, petal: 3, vine: 2 } },
+  { id: 'tub', kind: 'home', name: 'Bubble bath', in: { clay: 5, shell: 3 } },
+  { id: 'books', kind: 'home', name: 'Little library', in: { twig: 7, petal: 4 } },
   { id: 'music', kind: 'home', name: 'Music box', in: { shell: 4, silk: 2, clay: 2 }, by: 'melody' },
   { id: 'globe', kind: 'home', name: 'Snow globe', in: { clay: 2, stone: 2, fluff: 3 }, by: 'nilak' },
   { id: 'throne', kind: 'home', name: 'Feather throne', in: { twig: 10, fluff: 10, petal: 6 }, by: 'mayor' },
@@ -138,7 +141,7 @@ export const RECIPES = [
   { id: 'pot', kind: 'sell', name: 'Clay pot', in: { clay: 4 }, v: 13 },
   { id: 'blanket', kind: 'sell', name: 'Cloud blanket', in: { fluff: 6, silk: 3 }, v: 26 },
 ];
-export const KINDS = [['deco', 'For your nest'], ['line', 'Nest linings'], ['home', 'For your birdhouse'], ['hat', 'To wear'], ['tool', 'Tools'], ['toy', 'Toys for chicks'], ['sell', 'To sell']];
+export const KINDS = [['deco', 'For your nest'], ['line', 'Nest linings'], ['home', 'Furniture'], ['hat', 'To wear'], ['tool', 'Tools'], ['toy', 'Toys for chicks'], ['sell', 'To sell']];
 export const COLORS_OF = { twig: '#9a6a3d', moss: '#79b74f', fluff: '#f7eef8', grass: '#d9c65a', petal: '#ff8fb8', silk: '#dff0ff', clay: '#c9794f', vine: '#3f9a52', shell: '#ffc4a8', stone: '#9aa3ab', fish: '#ff9a3c', seed: '#e8c98a' };
 
 // Best friends: what five hearts does. Anyone not listed leaves you a parcel of their favourite thing every day.
@@ -201,4 +204,9 @@ export const DEN_DOOR = [-12.3, -26.3];
 const slotOf = pid => [...String(pid || '')].reduce((a, c) => Math.imul(a, 31) + c.charCodeAt(0) >>> 0, 7) % 48;
 export const denOf = pid => { const k = slotOf(pid); return { id: 'den', k, name: 'Birdhouse', need: 'houses', x: (k % 8 - 3.5) * 50, z: [-250, -210, -170, 170, 210, 250][k / 8 | 0], w: 6.5, d: 6.5, h: 5.5, wall: '#fff1dc', wall2: '#e0a96a', floor: '#d9b07c', spots: [['den', 'Decorate', 0, 1.5]] }; };
 export const DEN_SPOTS = [['Back left', -4.6, -4.4], ['Back middle', 0, -4.8], ['Back right', 4.6, -4.4], ['Left', -4.9, 0], ['Right', 4.9, 0], ['Front left', -4.6, 4.4], ['Front right', 4.6, 4.4], ['Middle', 0, -.9]];
+// A nest that is Roomy or bigger has a room inside. It has a place of its own too, worked out from the owner's id, or from the shared nest's id.
+export const nookOf = (key, size) => { const k = [...String(key || '')].reduce((a, c) => Math.imul(a, 33) + c.charCodeAt(0) >>> 0, 11) % 128, w = [5.8, 5.8, 5.8, 6.9, 8.2][size]; return { id: 'nook', k, x: (k % 16 - 7.5) * 40, z: [-420, -380, -340, -300, 300, 340, 380, 420][k / 16 | 0], round: 1, w, d: w, h: [5, 5, 5, 5.6, 6.6][size], size, wall: '#a9794a', wall2: '#7d5530', floor: '#c79a63', spots: [['nook', 'Decorate', 0, .6]] }; };
+// Places for furniture around the wall, then in the middle. A place keeps its number when the nest grows.
+export const nookSpots = size => { const w = nookOf('', size).w, r = w - 1.6, at = (t, deg) => [t, Math.sin(deg / 57.3) * r, -Math.cos(deg / 57.3) * r], a = size < 3 ? [54, 104] : [42, 83, 124]; return [at('Back', 0), at('Back left', -a[0]), at('Back right', a[0]), at('Left', -a[1]), at('Right', a[1]), ...(size > 2 ? [at('Front left', -a[2]), at('Front right', a[2]), ['Middle', 0, -.9]] : []), ...(size > 3 ? [['Left of the middle', -3.2, -.4], ['Right of the middle', 3.2, -.4]] : [])]; };
+export const NOOK_WALLS = ['#a9794a', '#d9b07c', '#ffd1e3', '#c9e8ff', '#d4f0c4', '#e2d4fa', '#ffe9a8', '#5a5a8a'];
 export const DEN_WALLS = ['#fff1dc', '#ffd1e3', '#c9e8ff', '#d4f0c4', '#e2d4fa', '#ffe9a8', '#ffb8a0', '#5a5a8a'], DEN_FLOORS = ['#d9b07c', '#a9744a', '#f4ead8', '#9fd6c4', '#ff9ac0', '#6f6a92'];

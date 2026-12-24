@@ -120,5 +120,5 @@ summary{color:var(--soft);font-size:15px;min-height:36px;display:flex;align-item
 #dance{right:88px;bottom:72px}.air #dance{visibility:hidden}
 #brow{display:none;position:absolute;inset:0 0 auto;height:72px;background:linear-gradient(currentColor,transparent);color:#8fd0f5;pointer-events:none;transition:color .4s}.app #brow{display:block}
 #tint{position:fixed;inset:0 0 auto;height:12px;z-index:99;background-color:#8fd0f5;pointer-events:none;-webkit-background-clip:text;background-clip:text}
-@media(orientation:portrait){#sheet[data-page=family]{max-height:50%}}
+@media(orientation:portrait){#sheet[data-page=family],#sheet[data-page=nook]{max-height:50%}}
 body:has(#sheet:not([hidden])) #acts{visibility:hidden}
