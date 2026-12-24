@@ -1,6 +1,7 @@
 :root{color-scheme:light;--ink:#3b1f3f;--soft:#7a6180;--paper:#fff;--tint:#f6eef7;--hot:#ff5470;--sun:#ffc93c;--t:max(10px,env(safe-area-inset-top));--b:max(14px,env(safe-area-inset-bottom));--l:max(12px,env(safe-area-inset-left));--r:max(12px,env(safe-area-inset-right))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0}
+/* Never make html or body position:fixed. An iPhone then takes the color behind the clock from them once and keeps it. #tint is the one fixed thing at the top. */
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}body{position:relative}
 body{background:#8fd0f5;color:var(--ink);font:500 16px/1.4 Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 [hidden]{display:none!important}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -118,6 +119,6 @@ summary{color:var(--soft);font-size:15px;min-height:36px;display:flex;align-item
 @media(orientation:landscape) and (max-height:560px){#acts,#fan{right:calc(var(--r) + 184px)}#acts{bottom:calc(var(--b) + 8px);width:min(330px,42vw)}#brow{display:none!important}}
 #dance{right:88px;bottom:72px}.air #dance{visibility:hidden}
 #brow{display:none;position:absolute;inset:0 0 auto;height:72px;background:linear-gradient(currentColor,transparent);color:#8fd0f5;pointer-events:none;transition:color .4s}.app #brow{display:block}
-#tint{position:fixed;inset:0 0 auto;height:12px;pointer-events:none;-webkit-background-clip:text;background-clip:text}
+#tint{position:fixed;inset:0 0 auto;height:12px;z-index:99;background-color:#8fd0f5;pointer-events:none;-webkit-background-clip:text;background-clip:text}
 @media(orientation:portrait){#sheet[data-page=family]{max-height:50%}}
 body:has(#sheet:not([hidden])) #acts{visibility:hidden}
