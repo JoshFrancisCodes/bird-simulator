@@ -8,6 +8,7 @@ import * as mesa from './mesa.js';
 import * as sea from './sea.js';
 import * as islets2 from './islets.js';
 import * as sky2 from './sky.js';
+import { buildRink } from './hockey.js';
 
 const near = (x, z, a, b) => Math.hypot(x - a, z - b), bump = (x, z, a, b, r) => Math.exp(-((x - a) ** 2 + (z - b) ** 2) / (2 * r * r));
 // Each island: centre, radius, ground shape (x and z measured from the centre) and ground colours
@@ -33,7 +34,7 @@ export const PLACES = [
   ['palace', 'Winter Palace', 34, -302], ['spring', 'Hot Spring', -50, -335], ['hollow', 'Frozen Hollow', -60, -379], ['fort', 'Snowball Fort', -12, -282], ['village', 'Treetop Village', -414, 27, 16], ['birds', 'The Four Stone Birds', -336, -47], ['paco', 'Paco\'s Dance Floor', -306, -33],
   ['dig', 'Digby\'s Dig', 292, -88], ['cave', 'Painted Cave', 338, -60], ['bazaar', 'The Bazaar', 372, -42], ['fire', 'Story Fire', 300, 18],
   ['cabin', 'The Captain\'s Cabin', 194, -79, -10], ['bottle', 'Bottle Island', -190, -165], ['castle', 'Sandcastle Island', 165, -215], ['seal', 'Sleepy Seal Island', -215, 175], ['drums', 'Coconut Island', 190, 215], ['crab', 'Crab Island', -15, -222], ['xmark', 'X Island', 212, 40], ['nap', 'Hammock Island', -222, -40], ['skip', 'Skipping Stone Island', 60, 226],
-  ['ccastle', 'The Cloud Castle', 150, 218, 100], ['sheepcloud', 'The Sheep Cloud', 116, 184, 96], ['oldgate', 'The Oldest Door', 174, 206, 109],
+  ['rink', 'Ice Hockey Rink', 102, -345], ['ccastle', 'The Cloud Castle', 150, 218, 100], ['sheepcloud', 'The Sheep Cloud', 116, 184, 96], ['oldgate', 'The Oldest Door', 174, 206, 109],
 ].map(([id, name, x, z, y]) => ({ id, name, x, z, y }));
 // Golden feathers: [x, z, height above ground, or fixed height with true]
 export const GOLD = [[0, -34, 36.2, 1], [-84, -80, 2], [50, 28, -4.6, 1], [-41, 46, 1], [122, -108, 1], [38, 78, 3.4], [-26, 96, 3.4], [64, -104, 1], [-104, 48, 11.4], [95, -66, 1], [-120, -20, 1], [20, 118, 1], [80, 76, 6], [-8, -301, 1],
@@ -111,7 +112,7 @@ function ship(w) {
 function islets(w) { const g = group(w, 0, 0, 999), m = new Mesher(), land = new Mesher(), r = rng(66); for (const [x, z, R] of ISLETS) { const n = 24, geo = new THREE.PlaneGeometry(R * 4.4, R * 4.4, n, n).rotateX(-Math.PI / 2), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { p.setX(i, p.getX(i) + x); p.setZ(i, p.getZ(i) + z); p.setY(i, height(p.getX(i), p.getZ(i))); } const f = geo.toNonIndexed(); f.computeVertexNormals(); land.add(f, '#4d9a95', { top: '#ffe9a8', m: new THREE.Matrix4() }); land.add(G.disc, '#8fce62', { at: [x, height(x, z) - .22, z], s: [R * .42, .5, R * .42] }); palm(m, w, x + R * .16, z, .9 + r() * .3, r); } put(g, land, SOFT); put(g, m); }
 
 // Built one by one after the game has started, so that loading stays quick: first the islands, then what lies between them
-export const MORE = [sea.build, islets2.build, sky2.build];
+export const MORE = [sea.build, islets2.build, sky2.build, buildRink];
 export function buildIsle(w, k) {
   const I = ISLES[k], g = group(w, I.x, I.z, 470), m = new Mesher(), T = new Mesher(), r = rng(300 + k), pts = [], X = I.x, Z = I.z; ground(I, g);
   if (I.id === 'snow') {

@@ -15,8 +15,8 @@ const LAKE = [32, 20, 15.5], PALACE = [34, 49], SPRING = [-50, 10], FORT = [-12,
 const NOOKS = [[24, -52], [-66, -8], [60, -28], [-38, 60], [50, 30], [2, -30], [-20, 72], [8, 4]];
 
 export const info = {
-  name: 'Frostfeather', about: 'The winter games island. Slide, skate, throw snowballs, then warm up in the hot spring.', half: 5, home: 'icelamp', hat: 'icecrown', glow: '#1c4a66',
-  stamps: [['slide', 'Ride the Great Slide'], ['star', 'Catch 12 stars in one slide'], ['skate', 'Do a twirl on the Mirror Ice'], ['lift', 'Take the chairlift to the top'], ['soak', 'Warm up in the hot spring'], ['ball', 'Knock down five ice bottles in 20 seconds'], ['lights', 'Wake the lights in the Frozen Hollow'], ['hole', 'Catch a fish through the ice'], ['juno', 'Find Juno, who hides somewhere new every day'], ['flake', 'Cut a snowflake for the palace window'], ['charms', 'Find all eight ice friends']],
+  name: 'Frostfeather', about: 'The winter games island. Slide, skate, play ice hockey, throw snowballs, then warm up in the hot spring.', half: 5, home: 'icelamp', hat: 'icecrown', glow: '#1c4a66',
+  stamps: [['slide', 'Ride the Great Slide'], ['star', 'Catch 12 stars in one slide'], ['skate', 'Do a twirl on the Mirror Ice'], ['lift', 'Take the chairlift to the top'], ['soak', 'Warm up in the hot spring'], ['ball', 'Knock down five ice bottles in 20 seconds'], ['lights', 'Wake the lights in the Frozen Hollow'], ['hole', 'Catch a fish through the ice'], ['juno', 'Find Juno, who hides somewhere new every day'], ['flake', 'Cut a snowflake for the palace window'], ['goal', 'Score a goal in ice hockey'], ['gloves', 'Win a hockey scuffle'], ['charms', 'Find all eight ice friends']],
   charmTitle: 'Ice friends', charmWord: 'ice friends',
   // id, name, x, z, y (left out: on the ground), room, riddle
   charms: [['fox', 'Ice fox', 34, -296.4, 25.1, '', 'I can see the whole lake from the tallest roof.'], ['hare', 'Ice hare', -3.4, 2.6, 0, 'igloo', 'It smells of cocoa in here, and the walls are round.'], ['seal', 'Ice seal', 78, -303, -7, '', 'I swim under the cold sea, east of the palace.'], ['bear', 'Ice bear', -4.6, -4.4, 0, 'hollow', 'I sleep in the dark, behind the crystals.'],
@@ -106,7 +106,7 @@ export function play(L) {
   const seat = l => l.filter(q => ![...friends.values()].some(f => f.p.distanceTo(q) < .8)).sort((a, b) => D(a.x - P.x, a.z - P.z) - D(b.x - P.x, b.z - P.z))[0];
 
   return {
-    slick: onIce,
+    slick: onIce, extra: () => [L.X.hockey?.record()].filter(Boolean),
     DO: {
       lights: () => { if (S.daily.lights?.d === today()) return toast('The lights are awake. They go back to sleep at midnight'); games.lanterns(today(), () => { if (!L.X.play.once('lights')) return; stamp('snow', 'lights'); earn(12, 2); toast('The lights are awake! 12 seeds', 4000); sfx.good(); touch(); L.X.play.setRoom(L.X.play.room.R); }); },
       flake: () => games.snowflake(S.lands.flake || [], l => { S.lands.flake = l; stamp('snow', 'flake'); touch(); sfx.ring(); toast('Your snowflake is up in the big window'); L.X.play.setRoom(L.X.play.room.R); }),
