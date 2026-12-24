@@ -101,6 +101,9 @@ export const TREATS = [
 
 // Woven and built things. kind: deco (nest), line (nest lining), hat, tool, home (birdhouse), toy (chicks), sell. by: the neighbour who teaches it.
 export const RECIPES = [
+  // Not woven: won on the far islands
+  { id: 'icelamp', kind: 'home', name: 'Ice lantern', in: {}, prize: 1 },
+  { id: 'globe', kind: 'home', name: 'Penguin snow globe', in: {}, prize: 1 },
   { id: 'chime', kind: 'deco', name: 'Shell wind chime', in: { shell: 4, grass: 3 } },
   { id: 'rugs', kind: 'deco', name: 'Woven rug', in: { grass: 8, petal: 4 } },
   { id: 'hammock', kind: 'deco', name: 'Hammock', in: { vine: 4, twig: 4, moss: 3 } },
@@ -176,6 +179,8 @@ export const INDOOR_FOLK = [
   { id: 'wick', name: 'Keeper Wick', sp: 'puffin', in: 'light', spot: [2, -2.4], likes: 'fish', style: { hat: 'beanie' }, lines: ['I keep the light on so everyone gets home.', 'Look through the big glass. You can see all the islands.', 'On clear nights I wave at the moon.'] },
   { id: 'nilak', name: 'Nilak', sp: 'penguin', in: 'igloo', spot: [0, -2.6], likes: 'fish', style: { hat: 'scarf' }, lines: ['Warmest place on the island. It is made of snow!', 'Cocoa? I only spill a little.', 'Percy and Pebbles argue. I just listen.'] },
   { id: 'ace', name: 'Ace', sp: 'magpie', in: 'casino', spot: [0, -5.4], likes: 'stone', style: { hat: 'tophat' }, lines: ['Welcome to the Lucky Duck! It is only seeds, and it is only fun.', 'Here is a real tip: the house always wins a little. Stop while you are smiling.', 'The first spin of the wheel is free every day.'] },
+  { id: 'freya', name: 'Lady Freya', sp: 'gyrfalcon', in: 'palace', spot: [2.4, -4.6], likes: 'stone', style: { hat: 'crown' }, lines: ['Welcome to the Winter Palace. Wipe your feet, or do not. It is all ice.', 'Eight ice friends hide on this island. Find one, and it gets a place in my hall.', 'My big window is empty. Would you cut a snowflake for it?', 'I am the largest falcon in the world. I also like tea.'] },
+  { id: 'yuki', name: 'Yuki', sp: 'tern', in: 'hollow', spot: [3.4, 1.4], likes: 'fish', style: { hat: 'scarf' }, lines: ['I fly from one end of the world to the other, every single year.', 'The nine lanterns sleep. Touch one, and its neighbors wake or doze off too.', 'When all nine shine, the sky comes inside.', 'I have seen the First Flock carved on rocks in four different lands. Always with a star.'] },
 ];
 
 export const NEW_PROJECTS = [
@@ -208,6 +213,8 @@ export const ROOMS = [
   { id: 'tower', name: 'Tower Cellar', door: [-104, 51.4, 0, 1], w: 6.5, d: 6.5, h: 5, wall: '#8f8799', wall2: '#5f586b', floor: '#7f788c', dark: 1, spots: [['stash', 'Search the old barrels', 3.4, -3], ['hints', 'Read the wall', -4.6, 0]] },
   { id: 'casino', name: 'The Lucky Duck', need: 'casino', door: [21.2, -38.4, -.6, .8], w: 9, d: 8, h: 6.5, wall: '#8a2f4f', wall2: '#5a1f3a', floor: '#c94a5f', spots: [['slots', 'Play the slots', -6.4, -2], ['race', 'Beetle races', 5.6, -2.6], ['eggs', 'Egg shuffle', 5.2, 3.4], ['spin', 'Prize wheel', -5.4, 3.8]] },
   { id: 'work', name: 'Weavers\' Workshop', need: 'work', door: [8.2, 7.4, 0, 1], w: 6.5, d: 6, h: 5.5, wall: '#f4e3c4', wall2: '#c08a4a', floor: '#c99a5f', spots: [['loom', 'Use the big loom', 0, -2.4]] },
+  { id: 'palace', name: 'The Winter Palace', door: [34, -300.6, 0, -1], w: 10.5, d: 9, h: 9, wall: '#b9d4ff', wall2: '#8fa8ec', floor: '#dcecff', spots: [['flake', 'Cut a snowflake', 4, 3.2], ['frozen', 'The frozen door', -5, -7], ['icefolk', 'Ice friends', -8, -.6], ['icefolk', 'Ice friends', 8, -.6]] },
+  { id: 'hollow', name: 'The Frozen Hollow', door: [-58.5, -379, -1, 0], round: 1, w: 7.5, d: 7.5, h: 7, wall: '#4f6490', wall2: '#33436b', floor: '#7f95bd', dark: 1, spots: [['lights', 'Touch the lanterns', 0, -.6]] },
 ];
 ROOMS.forEach((r, i) => { r.x = (i % 6 - 2.5) * 60; r.z = ((i / 6 | 0) - 2) * 60; });
 // Everybody's own birdhouse has a place of its own, worked out from their id so that friends can visit

@@ -101,6 +101,22 @@ export const SPECIES = {
     nest: 'A ring of pebbles, some of them stolen from next door', fact: 'It cannot fly, but it is a rocket underwater.',
     fly: 8, dive: 2.6, breath: 40, call: [[400, 300, .2, 'q'], [420, 280, .3, 'q']],
     look: { s: 1.3, neck: .1, leg: .12, back: '#1d1f2a', belly: '#ffffff', head: '#1a1b25', wing: '#1f212c', tip: '#15161f', tail: [.3, .3], tailC: '#15161f', beak: ['cone', '#3a2a28', 0, .18], legC: '#f0a090', web: 1, ring: '#ffffff', wingS: [.7, .3] } },
+  emperor: { name: 'Emperor penguin', latin: 'Aptenodytes forsteri', npc: 1, likes: ['fish'], eggs: ['#e6ebe0', 1],
+    nest: 'No nest at all. Dad keeps the egg warm on his feet', fact: 'The biggest penguin of all. It can dive deeper than 500 meters.',
+    fly: 8, dive: 3, breath: 60, call: [[300, 220, .3, 'q'], [320, 210, .4, 'q']],
+    look: { s: 1.85, neck: .16, leg: .1, back: '#3f4658', belly: '#fff9e6', head: '#1a1b25', wing: '#333a4b', tip: '#1f2430', tail: [.25, .25], tailC: '#1f2430', beak: ['cone', '#e8875a', 0, .22], legC: '#2b2733', web: 1, chest: '#ffe9b0', patch: [['#ffb52e', .13, 0, .02, .05, .09, .07], ['#ffb52e', -.13, 0, .02, .05, .09, .07]], wingS: [.75, .3] } },
+  gyrfalcon: { name: 'Gyrfalcon', latin: 'Falco rusticolus', npc: 1, likes: ['fish'], eggs: ['#e0b890', 4],
+    nest: 'A bare cliff ledge, sometimes used for thousands of years', fact: 'The largest falcon in the world, and white as snow in the far north.',
+    fly: 17, dive: 1, breath: 8, call: [[900, 700, .12, 'q'], [900, 700, .12, 'q'], [950, 650, .2, 'q']],
+    look: { s: 1.5, neck: .1, leg: .22, back: '#f4f7fb', belly: '#ffffff', head: '#ffffff', wing: '#e6ecf4', tip: '#59617a', tail: [.6, .3], tailC: '#dfe6f0', beak: ['hook', '#8a93a8', 0, .16], legC: '#f0c24a', wingS: [1.25, .5] } },
+  ptarmigan: { name: 'Willow ptarmigan', latin: 'Lagopus lagopus', npc: 1, likes: ['berry'], eggs: ['#e8c9a0', 8],
+    nest: 'A hollow in the moss, lined with a few feathers', fact: 'It grows white feathers for winter, even on its feet, and brown ones for summer.',
+    fly: 11, dive: 1, breath: 8, call: [[320, 420, .1, 'q'], [420, 300, .12, 'q'], [320, 420, .1, 'q']],
+    look: { s: 1.15, neck: .04, leg: .14, back: '#ffffff', belly: '#ffffff', head: '#ffffff', wing: '#f6f9fc', tip: '#ffffff', tail: [.3, .3], tailC: '#2b2733', beak: ['cone', '#3a3540', 0, .12], legC: '#ffffff', wingS: [.95, .5] } },
+  tern: { name: 'Arctic tern', latin: 'Sterna paradisaea', npc: 1, likes: ['fish'], eggs: ['#cfc49a', 2],
+    nest: 'A small scrape on a pebbly beach', fact: 'It flies from the Arctic to the Antarctic and back each year, the longest trip of any animal.',
+    fly: 16, dive: 1.4, breath: 10, call: [[2400, 1900, .1, 'q'], [2400, 1800, .16, 'q']],
+    look: { s: 1.05, neck: .05, leg: .12, back: '#c9d3df', belly: '#f2f5f9', head: '#22232c', wing: '#d5dde7', tip: '#8a94a5', tail: [.75, .2], tailC: '#ffffff', beak: ['cone', '#e5382f', 0, .22], legC: '#e5382f', web: 1, wingS: [1.35, .36] } },
 };
 
 export const FOOD = {
@@ -134,7 +150,7 @@ export const CRESTS = [['own', 'Natural'], ['smooth', 'Smooth'], ['mohawk', 'Moh
 export const HATS = [['none', 'Nothing', 0], ['daisy', 'Daisy', 6], ['bow', 'Bow', 10], ['acorn', 'Acorn cap', 14], ['scarf', 'Scarf', 18], ['glasses', 'Sunglasses', 24], ['crown', 'Tiny crown', 40],
   ['santa', 'Santa hat', 5], ['party', 'Party hat', 8], ['beanie', 'Beanie', 16], ['flowers', 'Flower crown', 22], ['cowboy', 'Cowboy hat', 28], ['phones', 'Headphones', 34], ['wizard', 'Wizard hat', 45], ['pirate', 'Pirate hat', 50], ['halo', 'Halo', 70],
   // Not for sale: woven, won or given
-  ['straw', 'Straw hat', 0], ['leafy', 'Leaf crown', 0], ['shells', 'Shell necklace', 0], ['cape', 'Feather cape', 0], ['chef', 'Chef hat', 0], ['tophat', 'Lucky top hat', 0], ['feelers', 'Bug feelers', 0], ['captain', 'Captain hat', 0]];
+  ['straw', 'Straw hat', 0], ['leafy', 'Leaf crown', 0], ['shells', 'Shell necklace', 0], ['cape', 'Feather cape', 0], ['chef', 'Chef hat', 0], ['tophat', 'Lucky top hat', 0], ['feelers', 'Bug feelers', 0], ['captain', 'Captain hat', 0], ['icecrown', 'Ice crown', 0]];
 // Left behind you as you fly
 export const TRAILS = [['none', 'No trail', 0], ['petal', 'Petals', 20], ['drop', 'Bubbles', 20], ['snow', 'Snowflakes', 25], ['note', 'Music notes', 30], ['heart', 'Hearts', 35], ['star', 'Stardust', 45], ['rainbow', 'Rainbow', 80]];
 
@@ -208,4 +224,6 @@ export const FOLK = [
   { id: 'jet', name: 'Jet', sp: 'magpie', at: [6, 336], far: 1, shop: 1, likes: 'stone', style: { hat: 'glasses' }, lines: ['Better prices than Jasper! They are the same prices.', 'Sunglasses are a lifestyle.', 'Buy a map, find a treasure, buy a hat. That is the circle of life.'] },
   { id: 'iris', name: 'Iris', sp: 'peafowl', at: [150, 184, 88], far: 1, likes: 'nectar', lines: ['You found the Cloud Garden! Hardly anyone looks up.', 'Moonstones grow here like daisies. Take one, dear.', 'Jump off the edge and glide. You can reach anywhere from here.'] },
   ...INDOOR_FOLK.map(f => { const R = ROOMS.find(r => r.id === f.in); return { ...f, far: 1, at: [R.x + f.spot[0], R.z + f.spot[1], ROOM_Y] }; }),
+  { id: 'waddles', name: 'Captain Waddles', sp: 'emperor', at: [16.5, -309], far: 1, likes: 'fish', style: { hat: 'scarf' }, lines: ['Winter games, every day! Ten things to do, and I judge them all.', 'The Great Slide starts on top of the Frost Spire. The chairlift is right here.', 'On the Mirror Ice, let go and you just keep gliding. Do not forget to twirl!', 'Five ice bottles at the fort. Twenty seconds. My record is five, because I dropped one.', 'I kept an egg warm on my feet for two months. That was my longest event.'] },
+  { id: 'juno', name: 'Juno', sp: 'ptarmigan', at: [24, -397], far: 1, hides: 1, likes: 'berry', lines: ['Shh. I am a snowball.', 'I am white in winter and brown in summer. I have never lost at hide and seek.', 'I will be somewhere else tomorrow. You will never guess.'] },
 ];
