@@ -110,6 +110,8 @@ export const RECIPES = [
   { id: 'eggchair', kind: 'home', name: 'Egg chair', in: {}, prize: 1 },
   { id: 'clambed', kind: 'home', name: 'Clam bed', in: {}, prize: 1 },
   { id: 'hammock', kind: 'home', name: 'Island hammock', in: {}, prize: 1 },
+  { id: 'cloudbed', kind: 'home', name: 'Cloud bed', in: {}, prize: 1 },
+  { id: 'starlantern', kind: 'home', name: 'Star lantern', in: {}, prize: 1 },
   { id: 'chime', kind: 'deco', name: 'Shell wind chime', in: { shell: 4, grass: 3 } },
   { id: 'rugs', kind: 'deco', name: 'Woven rug', in: { grass: 8, petal: 4 } },
   { id: 'hammock', kind: 'deco', name: 'Hammock', in: { vine: 4, twig: 4, moss: 3 } },
@@ -190,6 +192,8 @@ export const INDOOR_FOLK = [
   { id: 'lulu', name: 'Lulu', sp: 'motmot', in: 'canopy', spot: [-2.7, -2.1], likes: 'berry', style: { hat: 'flowers' }, lines: ['Welcome to the Treetop Inn! Mind the edge.', 'You can walk from tree to tree, all four of them. No flying, that is cheating.', 'My tail swings like a clock. That means I have seen you. It also means hello.', 'Hugo comes up for juice every night. He says he is close to something big.'] },
   { id: 'saffron', name: 'Madam Saffron', sp: 'pheasant', in: 'tent', spot: [-2.6, -2.7], likes: 'petal', style: { hat: 'shells' }, lines: ['Come in, come in! No seeds here. Seeds are boring. We swap!', 'Three swaps a day. Tomorrow I will want something else. I always do.', 'The carpet outside? It only bites if you wipe your feet on it.', 'A runner once swapped me a story for a drink of water. It was about a star.'] },
   { id: 'skerry', name: 'Skerry', sp: 'petrel', in: 'cabin', spot: [2.6, .2], likes: 'fish', style: { hat: 'captain' }, lines: ['A visitor! Mind the wet floor. It is always wet. We are under the sea.', 'I am the smallest seabird there is, nearly. And I cross whole oceans. Size is not everything.', 'My family has looked after this ship since the night it went down.', 'The bubbles outside are full of good air. Swim into them when your chest gets tight.'] },
+  { id: 'lumi', name: 'Queen Lumi', sp: 'crane', in: 'cloudcastle', spot: [-2.4, -1.4], likes: 'nectar', style: { hat: 'none' }, lines: ['Welcome to my castle. Wipe your feet. Or do not. It is all cloud.', 'People ask where I got my crown. I was born with it, dear.', 'The machine makes the weather. I only make the decisions.', 'Sit on the throne, if you like. Everybody should be Queen for a minute.'] },
+  { id: 'first', name: 'The First Bird', sp: 'archie', in: 'dawn', spot: [1.6, -.4], likes: 'fluff', lines: ['I was here before songs. You should have heard the quiet.', 'I have teeth, and claws on my wings, and a tail like a lizard. And feathers. The feathers were the good idea.', 'Every bird you have ever met is family. Every single one.', 'I could not fly very well, you know. I just kept jumping.'] },
 ];
 
 export const NEW_PROJECTS = [
@@ -230,6 +234,8 @@ export const ROOMS = [
   { id: 'echo', name: 'The Painted Cave', door: [336.6, -60, 1, 0], w: 7.2, d: 7.2, h: 6.4, wall: '#b5684a', wall2: '#a85f42', floor: '#c98a5f', dark: 1, spots: [['paint', 'Look at the paintings', 0, -6]] },
   { id: 'burrow', name: 'Marina\'s Burrow', door: [120, -91.4, 0, 1], round: 1, w: 5.6, d: 5.6, h: 5.4, wall: '#8d6242', wall2: '#6b4630', floor: '#b98a5c', spots: [['shell', 'Listen to the shell', 0, -2.2]] },
   { id: 'cabin', name: 'The Captain\'s Cabin', door: [193.4, -78.6, .76, -.65, -11], w: 6.4, d: 6, h: 5.4, wall: '#a9774a', wall2: '#6b4630', floor: '#8d6242', spots: [['helm', 'Turn the wheel', 0, -2.4], ['shiplog', 'Read the log', -3.2, -1.8], ['niche', 'The little door', 3.6, -4.2]] },
+  { id: 'cloudcastle', name: 'The Cloud Castle', door: [150, 221.9, 0, -1, 100], round: 1, w: 8.4, d: 8.4, h: 8.6, wall: '#cfdcff', wall2: '#f3f6ff', floor: '#f7f9ff', spots: [['throne', 'Sit on the throne', 0, -2.5], ['weather', 'The weather machine', 3.7, -.4]] },
+  { id: 'dawn', name: 'Above Everything', door: [174, 207.4, 0, -1, 109], lock: 'sky', round: 1, w: 7.4, d: 7.4, h: 9, wall: '#ffc7a0', wall2: '#ffe3c2', floor: '#fff4e2', spots: [['firstnest', 'The first nest', -1.6, -.6]] },
 ];
 ROOMS.forEach((r, i) => { r.x = (i % 6 - 2.5) * 60; r.z = ((i / 6 | 0) - 2) * 60; });
 // Everybody's own birdhouse has a place of its own, worked out from their id so that friends can visit

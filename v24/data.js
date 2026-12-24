@@ -97,6 +97,11 @@ export const SPECIES = {
     nest: 'A quiet scrape on the ground, hidden by bushes', fact: 'The peacock drops his whole train every year and grows a new one.',
     fly: 12, dive: 1, breath: 12, call: [[700, 1150, .3, 's'], [1150, 700, .4, 's']],
     look: { s: 1.45, neck: .42, leg: .5, back: '#1f8f7a', belly: '#1b5fc4', head: '#1a58c2', wing: '#c8b590', tip: '#7a5a3a', tail: [.8, .5], tailC: '#2a8f5a', train: 1, beak: ['cone', '#b9b0a4', 0, .2], legC: '#a89a8c', headS: .8, chest: '#1a5bc6', crest: ['fan', '#2f7fe0'], ring: '#ffffff', wingS: [1.2, .56] } },
+  // The First Bird: opens for whoever finishes the story of the broken star
+  archie: { name: 'Archaeopteryx', latin: 'Archaeopteryx lithographica', cost: 1e9, story: 1, likes: ['bug', 'worm'], eggs: ['#e9dcc0', 4],
+    nest: 'Nobody knows. It was 150 million years ago', fact: 'One of the first birds of all. It had feathers and wings, but also teeth, claws on its wings, and a long bony tail.',
+    fly: 13, run: 7.5, dive: 1, breath: 12, call: [[420, 900, .22, 's'], [900, 380, .4, 's']],
+    look: { s: 1.25, neck: .16, leg: .46, back: '#2c4a5e', belly: '#d9b98a', head: '#8a4a30', wing: '#1f3546', tip: '#0f1b26', tail: [1.35, .42], tailC: '#26455a', beak: ['cone', '#4a3a34', 0, .3], legC: '#c9a06a', crest: ['mohawk', '#e0803c'], collar: '#e0a04a', claw: 1, wingS: [1.25, .6] } },
   penguin: { name: 'Adélie penguin', latin: 'Pygoscelis adeliae', npc: 1, likes: ['fish'], eggs: ['#f3f1e6', 2],
     nest: 'A ring of pebbles, some of them stolen from next door', fact: 'It cannot fly, but it is a rocket underwater.',
     fly: 8, dive: 2.6, breath: 40, call: [[400, 300, .2, 'q'], [420, 280, .3, 'q']],
@@ -153,6 +158,14 @@ export const SPECIES = {
     nest: 'A tiny dip in the ground, very far north', fact: 'It runs after every wave as it slides back, and runs away again when the next one comes.',
     fly: 14, run: 8, dive: 1, breath: 8, call: [[2400, 2700, .09], [2500, 2800, .09]],
     look: { s: .76, neck: 0, leg: .26, back: '#b9b4b0', belly: '#ffffff', head: '#cfcac6', wing: '#9a9590', tip: '#2f2c33', tail: [.34, .35], tailC: '#5a565c', beak: ['cone', '#1c1b22', 0, .3], legC: '#1c1b22', wingS: [1, .42] } },
+  swift: { name: 'Common swift', latin: 'Apus apus', npc: 1, likes: ['bug'], eggs: ['#ffffff', 2],
+    nest: 'A crack high up under a roof', fact: 'It can stay in the air for ten months without landing once. It even sleeps up there.',
+    fly: 20, dive: 1, breath: 10, call: [[3200, 2700, .4, 's'], [3300, 2600, .4, 's']],
+    look: { s: .82, neck: -.04, leg: .1, back: '#4a3f3a', belly: '#4f443e', head: '#463b37', wing: '#3f3531', tip: '#2b2422', tail: [.55, .3], tailC: '#352c29', beak: ['stub', '#1c1816', 0, .08], legC: '#2b2422', patch: [['#d9cfc4', 0, -.1, .1, .13, .1, .14]], wingS: [1.5, .36] } },
+  crane: { name: 'Grey crowned crane', latin: 'Balearica regulorum', npc: 1, likes: ['seed', 'bug'], eggs: ['#dcebf0', 3],
+    nest: 'A round platform of trampled reeds in a marsh', fact: 'It is the only kind of crane that can sit in trees, and it dances all year long.',
+    fly: 13, dive: 1, breath: 12, call: [[330, 420, .3, 's'], [420, 330, .4, 's']],
+    look: { s: 1.5, neck: .62, leg: .8, back: '#9aa3b2', belly: '#b9c0cc', head: '#22222a', wing: '#f4f0e6', tip: '#7a4a2e', tail: [.4, .4], tailC: '#7a4a2e', beak: ['cone', '#4a4a54', 0, .26], legC: '#33333c', crest: ['fan', '#ffc93c'], patch: [['#ffffff', .1, .02, .06, .1, .12, .14], ['#ffffff', -.1, .02, .06, .1, .12, .14], ['#e0282c', 0, -.17, .12, .06, .1, .06]], wingS: [1.35, .62] } },
   tern: { name: 'Arctic tern', latin: 'Sterna paradisaea', npc: 1, likes: ['fish'], eggs: ['#cfc49a', 2],
     nest: 'A small scrape on a pebbly beach', fact: 'It flies from the Arctic to the Antarctic and back each year, the longest trip of any animal.',
     fly: 16, dive: 1.4, breath: 10, call: [[2400, 1900, .1, 'q'], [2400, 1800, .16, 'q']],
@@ -190,7 +203,7 @@ export const CRESTS = [['own', 'Natural'], ['smooth', 'Smooth'], ['mohawk', 'Moh
 export const HATS = [['none', 'Nothing', 0], ['daisy', 'Daisy', 6], ['bow', 'Bow', 10], ['acorn', 'Acorn cap', 14], ['scarf', 'Scarf', 18], ['glasses', 'Sunglasses', 24], ['crown', 'Tiny crown', 40],
   ['santa', 'Santa hat', 5], ['party', 'Party hat', 8], ['beanie', 'Beanie', 16], ['flowers', 'Flower crown', 22], ['cowboy', 'Cowboy hat', 28], ['phones', 'Headphones', 34], ['wizard', 'Wizard hat', 45], ['pirate', 'Pirate hat', 50], ['halo', 'Halo', 70],
   // Not for sale: woven, won or given
-  ['straw', 'Straw hat', 0], ['leafy', 'Leaf crown', 0], ['shells', 'Shell necklace', 0], ['cape', 'Feather cape', 0], ['chef', 'Chef hat', 0], ['tophat', 'Lucky top hat', 0], ['feelers', 'Bug feelers', 0], ['captain', 'Captain hat', 0], ['icecrown', 'Ice crown', 0], ['explorer', 'Explorer hat', 0], ['goggles', 'Desert goggles', 0], ['mask', 'Diving mask', 0], ['coconut', 'Coconut hat', 0]];
+  ['straw', 'Straw hat', 0], ['leafy', 'Leaf crown', 0], ['shells', 'Shell necklace', 0], ['cape', 'Feather cape', 0], ['chef', 'Chef hat', 0], ['tophat', 'Lucky top hat', 0], ['feelers', 'Bug feelers', 0], ['captain', 'Captain hat', 0], ['icecrown', 'Ice crown', 0], ['explorer', 'Explorer hat', 0], ['goggles', 'Desert goggles', 0], ['mask', 'Diving mask', 0], ['coconut', 'Coconut hat', 0], ['cloudhat', 'Little cloud', 0]];
 // Left behind you as you fly
 export const TRAILS = [['none', 'No trail', 0], ['petal', 'Petals', 20], ['drop', 'Bubbles', 20], ['snow', 'Snowflakes', 25], ['note', 'Music notes', 30], ['heart', 'Hearts', 35], ['star', 'Stardust', 45], ['rainbow', 'Rainbow', 80]];
 
@@ -272,5 +285,6 @@ export const FOLK = [
   { id: 'nandi', name: 'Nandi', sp: 'ostrich', at: [406.6, -68], far: 1, likes: 'seed', lines: ['Cannot fly. Never needed to. Have you seen these legs?', 'I do not put my head in the sand! I am turning my eggs. That story makes me so cross.', 'Dusty says he is the fastest here. I let him say it.'] },
   { id: 'tamar', name: 'Old Tamar', sp: 'secretary', at: [298.4, 15.4], far: 1, likes: 'bug', style: { hat: 'scarf' }, lines: ['Sit. The fire is warm, and I have time.', 'Every story I tell was told to me by somebody who is gone now. That is how they stay.', 'One new story a day. If I told them all at once, what would we do tomorrow?', 'A dust devil lives on this island. It is friendly. It just does not know its own strength.'] },
   { id: 'sandy', name: 'Sandy', sp: 'sanderling', at: [167, -212.6], far: 1, likes: 'worm', style: { hat: 'straw' }, lines: ['Here comes a wave! Run! Now it is going! Run after it! This is my whole day.', 'The tide took my castle again. Good. Now I can build a better one.', 'There are eight little islands like this one, all around. Every one of them has something. I counted.'] },
+  { id: 'nimbus', name: 'Nimbus', sp: 'swift', at: [119, 181, 96], far: 1, likes: 'bug', lines: ['I am a swift. We never land. Clouds do not count.', 'Six sheep. I count them every night, and then I fall asleep, so I have never got past four.', 'They are not real sheep. They are weather with faces. Please do not tell them.', 'Jump on the coloured clouds, one after the other. Do not stop. Do not look down. It is brilliant.'] },
   { id: 'juno', name: 'Juno', sp: 'ptarmigan', at: [24, -397], far: 1, hides: 1, likes: 'berry', lines: ['Shh. I am a snowball.', 'I am white in winter and brown in summer. I have never lost at hide and seek.', 'I will be somewhere else tomorrow. You will never guess.'] },
 ];
