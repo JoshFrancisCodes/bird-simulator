@@ -149,6 +149,7 @@ export class Bird {
     else if (s.speed > .3) { const p = t * Math.min(15, 7 + s.speed * 1.6); y = Math.abs(sin(p)) * .1; legSwing = sin(p) * .7; hz = sin(p * 2) * .06; }
     else { y = sin(t * 2.2 + this.ph) * .012; hy = Math.sin(t * .7 + this.ph) > .6 ? sin(t * 1.3 + this.ph) * .7 : 0; if (this.sp === 'flamingo' && !s.dance) lift = 1; }
     if (s.mode === 'sit') { y = -this.leg - .1; tilt = -.1; hx = .05; }
+    if (s.lean) { roll = s.lean; hz = 0; hy = s.lean * -1.6; hx = .12; }
     if (s.sing > 0) { hx = -.35 + sin(t * 30) * .06; }
     if (s.dance > 0) {
       const p = t * PI * 2 * 1.9, n = s.dance - 1; hx = .3; hy = 0; lift = 0; // 114 beats a minute, in step on every phone

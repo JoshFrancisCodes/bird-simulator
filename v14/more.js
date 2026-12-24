@@ -146,6 +146,7 @@ export const RECIPES = [
   { id: 'fire', kind: 'out', name: 'Campfire', in: { twig: 6, stone: 3 } },
   { id: 'flags', kind: 'out', name: 'Bunting', in: { silk: 2, petal: 6, twig: 2 } },
   { id: 'arch', kind: 'out', name: 'Flower arch', in: { vine: 4, petal: 6 } },
+  { id: 'camera', kind: 'out', name: 'Camera on legs', in: { clay: 2, shell: 2, twig: 3 }, text: 'Take photos together wherever you put it.' },
   { id: 'mat', kind: 'sell', name: 'Grass mat', in: { grass: 5 }, v: 9 },
   { id: 'brace', kind: 'sell', name: 'Friendship bracelet', in: { silk: 2, petal: 3 }, v: 14 },
   { id: 'pot', kind: 'sell', name: 'Clay pot', in: { clay: 4 }, v: 13 },
