@@ -136,12 +136,22 @@ export const RECIPES = [
   { id: 'music', kind: 'home', name: 'Music box', in: { shell: 4, silk: 2, clay: 2 }, by: 'melody' },
   { id: 'globe', kind: 'home', name: 'Snow globe', in: { clay: 2, stone: 2, fluff: 3 }, by: 'nilak' },
   { id: 'throne', kind: 'home', name: 'Feather throne', in: { twig: 10, fluff: 10, petal: 6 }, by: 'mayor' },
+  { id: 'loomy', kind: 'home', name: 'Little loom', in: { twig: 8, silk: 3 }, text: 'Weave wherever you put it.' },
+  { id: 'toybox', kind: 'home', name: 'Toy box', in: { twig: 6, petal: 3 }, text: 'Make toys wherever you put it.' },
+  { id: 'oven', kind: 'home', name: 'Little oven', in: { clay: 6, stone: 3 }, text: 'Bake treats wherever you put it.' },
+  { id: 'mirror', kind: 'home', name: 'Shell mirror', in: { shell: 4, silk: 2 }, text: 'Change your look wherever you put it.' },
+  { id: 'cloth', kind: 'out', name: 'Picnic blanket', in: {} },
+  { id: 'bench', kind: 'out', name: 'Bench for two', in: { twig: 7, fluff: 4 } },
+  { id: 'parasol', kind: 'out', name: 'Parasol', in: { twig: 3, petal: 5, silk: 1 } },
+  { id: 'fire', kind: 'out', name: 'Campfire', in: { twig: 6, stone: 3 } },
+  { id: 'flags', kind: 'out', name: 'Bunting', in: { silk: 2, petal: 6, twig: 2 } },
+  { id: 'arch', kind: 'out', name: 'Flower arch', in: { vine: 4, petal: 6 } },
   { id: 'mat', kind: 'sell', name: 'Grass mat', in: { grass: 5 }, v: 9 },
   { id: 'brace', kind: 'sell', name: 'Friendship bracelet', in: { silk: 2, petal: 3 }, v: 14 },
   { id: 'pot', kind: 'sell', name: 'Clay pot', in: { clay: 4 }, v: 13 },
   { id: 'blanket', kind: 'sell', name: 'Cloud blanket', in: { fluff: 6, silk: 3 }, v: 26 },
 ];
-export const KINDS = [['deco', 'For your nest'], ['line', 'Nest linings'], ['home', 'Furniture'], ['hat', 'To wear'], ['tool', 'Tools'], ['toy', 'Toys for chicks'], ['sell', 'To sell']];
+export const KINDS = [['deco', 'For your nest'], ['line', 'Nest linings'], ['home', 'Furniture'], ['out', 'For outdoors'], ['hat', 'To wear'], ['tool', 'Tools'], ['toy', 'Toys for chicks'], ['sell', 'To sell']];
 export const COLORS_OF = { twig: '#9a6a3d', moss: '#79b74f', fluff: '#f7eef8', grass: '#d9c65a', petal: '#ff8fb8', silk: '#dff0ff', clay: '#c9794f', vine: '#3f9a52', shell: '#ffc4a8', stone: '#9aa3ab', fish: '#ff9a3c', seed: '#e8c98a' };
 
 // Best friends: what five hearts does. Anyone not listed leaves you a parcel of their favourite thing every day.
