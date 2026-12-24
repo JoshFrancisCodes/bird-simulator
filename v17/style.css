@@ -32,7 +32,8 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 #pad{position:absolute;right:var(--r);bottom:var(--b);width:172px;height:172px}
 #pad button{position:absolute;border-radius:50%;display:grid;place-items:center;color:var(--ink);box-shadow:0 4px 0 rgba(59,31,63,.28);background:#fff;width:58px;height:58px;touch-action:none}
 #pad button.on,#pad button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(59,31,63,.28)}
-#flap{right:0;bottom:0;width:96px!important;height:96px!important;background:var(--sun)!important;font-size:15px}#flap svg{width:44px;height:44px;margin-bottom:-14px}#dive{right:104px;bottom:0;background:#5cc8ea!important}#chirp{right:19px;bottom:108px}
+#flap{right:0;bottom:0;width:96px!important;height:96px!important;background:var(--sun)!important;font-size:15px}#flap svg{width:44px;height:44px;margin-bottom:-14px}#dive{right:74px;bottom:106px;background:#5cc8ea!important}#chirp{right:4px;bottom:106px}
+#pick{right:106px;bottom:0;width:92px!important;height:92px!important;background:var(--hot)!important;color:#fff!important;align-content:center;gap:4px}#pick b{font-size:18px;font-weight:600;line-height:1}#pick span{max-width:80px;text-align:center}#pick[hidden]{display:none!important}
 #pad span{font-size:13px;line-height:1}
 #acts{position:absolute;right:var(--r);bottom:calc(var(--b) + 184px);display:flex;flex-direction:column-reverse;gap:8px;align-items:flex-end}
 #acts button,#fan button,.btn{background:var(--hot);color:#fff;border-radius:24px;min-height:48px;padding:0 20px;font-size:17px;box-shadow:0 4px 0 rgba(59,31,63,.28);max-width:240px}
@@ -116,8 +117,8 @@ textarea{font:inherit;font-size:16px;color:var(--ink);width:100%;border-radius:1
 #acts{bottom:calc(var(--b) + 178px);flex-flow:row-reverse wrap-reverse;justify-content:flex-start;align-items:center;width:min(330px,calc(100vw - 24px))}#acts button{max-width:100%}#acts button+button{min-height:42px;padding:0 16px;font-size:15px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tiles button{position:relative;background:var(--tint);border-radius:20px;min-height:88px;display:grid;justify-items:center;align-content:center;gap:6px;font-size:16px}.tiles svg{width:32px;height:32px}.tiles b{position:absolute;top:8px;right:10px;min-width:22px;height:22px;border-radius:11px;background:var(--hot);color:#fff;font-size:14px;line-height:22px;padding:0 6px}
 summary{color:var(--soft);font-size:15px;min-height:36px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}.gem .hearts svg{width:13px;height:13px}
-@media(orientation:landscape) and (max-height:560px){#acts,#fan{right:calc(var(--r) + 184px)}#acts{bottom:calc(var(--b) + 8px);width:min(330px,42vw)}#brow{display:none!important}}
-#dance{right:88px;bottom:72px}.air #dance{visibility:hidden}
+@media(orientation:landscape) and (max-height:560px){#acts,#fan{right:calc(var(--r) + 208px)}#acts{bottom:calc(var(--b) + 8px);width:min(330px,42vw)}#brow{display:none!important}}
+#dance{right:74px;bottom:106px}.air #dance{visibility:hidden}
 #brow{display:none;position:absolute;inset:0 0 auto;height:72px;background:linear-gradient(currentColor,transparent);color:#8fd0f5;pointer-events:none;transition:color .4s}.app #brow{display:block}
 #tint{position:fixed;inset:0 0 auto;height:12px;z-index:99;background-color:#8fd0f5;pointer-events:none;-webkit-background-clip:text;background-clip:text}
 @media(orientation:portrait){#sheet[data-page=family],#sheet[data-page=nook]{max-height:50%}}
@@ -127,3 +128,4 @@ body:has(#sheet:not([hidden])) #acts{visibility:hidden}
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.photos img{width:100%;display:block;border:4px solid #fff;border-radius:8px;box-shadow:0 2px 6px rgba(59,31,63,.25)}
 .thing{flex:none;width:64px;height:64px;border-radius:16px;background:#f4eef8;object-fit:cover}.thing.in{width:38px;height:38px;border-radius:50%;margin:-2px 8px -2px -9px;vertical-align:middle}
 .codebox{width:100%;height:54px;border-radius:18px;border:3px solid var(--tint);padding:0 16px;font:inherit;font-size:20px;letter-spacing:.06em;color:var(--ink);background:#fff}.codebox:focus{border-color:var(--hot);outline:0}
+@media(max-width:350px){#pick{right:102px;width:80px!important;height:80px!important}#pick b{font-size:16px}}
