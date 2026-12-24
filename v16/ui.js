@@ -23,7 +23,7 @@ export function sheet(name, title, draw) { if (openName === name && name) return
 let held = false, late = false;
 addEventListener('pointerdown', () => { held = true; }, true);
 for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => { held = false; if (late) setTimeout(() => { late = false; refresh(); }, 60); }, true);
-export function refresh() { if (!openName || !redraw) return; if (held) { late = true; return; } const b = $('body'), y = b.scrollTop; b.replaceChildren(...[redraw()].flat(9).filter(Boolean)); b.scrollTop = y; }
+export function refresh() { if (!openName || !redraw || $('body').contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return; if (held) { late = true; return; } const b = $('body'), y = b.scrollTop; b.replaceChildren(...[redraw()].flat(9).filter(Boolean)); b.scrollTop = y; }
 export function shut() { openName = ''; redraw = null; $('sheet').hidden = true; }
 export const opened = () => openName;
 
