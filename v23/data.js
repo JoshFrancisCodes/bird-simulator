@@ -145,6 +145,14 @@ export const SPECIES = {
     nest: 'A huge flat nest on top of a thorny tree', fact: 'It hunts on foot, and its kick is stronger than five times its own weight.',
     fly: 13, run: 9, dive: 1, breath: 8, call: [[420, 260, .5, 'q'], [400, 240, .6, 'q']],
     look: { s: 1.45, neck: .34, leg: .95, back: '#a9b0ba', belly: '#d9dee5', head: '#c3cad3', wing: '#a9b0ba', tip: '#23212a', tail: [1.2, .22], tailC: '#8f97a3', beak: ['hook', '#8fa3b5', 0, .17], legC: '#e8a58a', patch: [['#f2683a', 0, .03, .15, .24, .13, .13]], crest: ['plume', '#23212a'], wingS: [1.3, .52] } },
+  petrel: { name: 'European storm petrel', latin: 'Hydrobates pelagicus', npc: 1, likes: ['fish'], eggs: ['#ffffff', 1],
+    nest: 'A crack between rocks, visited only at night', fact: 'No bigger than a sparrow, but it lives out on the open sea, and patters its feet on the water.',
+    fly: 13, dive: 1.4, breath: 20, call: [[700, 760, .5, 'q'], [900, 500, .12]],
+    look: { s: .72, neck: -.02, leg: .2, back: '#2b2a33', belly: '#3a3842', head: '#26252e', wing: '#2b2a33', tip: '#1b1a22', tail: [.45, .4], tailC: '#ffffff', beak: ['hook', '#15141a', 0, .12], legC: '#1b1a22', web: 1, wingS: [1.05, .4] } },
+  sanderling: { name: 'Sanderling', latin: 'Calidris alba', npc: 1, likes: ['worm'], eggs: ['#cfd0a8', 4],
+    nest: 'A tiny dip in the ground, very far north', fact: 'It runs after every wave as it slides back, and runs away again when the next one comes.',
+    fly: 14, run: 8, dive: 1, breath: 8, call: [[2400, 2700, .09], [2500, 2800, .09]],
+    look: { s: .76, neck: 0, leg: .26, back: '#b9b4b0', belly: '#ffffff', head: '#cfcac6', wing: '#9a9590', tip: '#2f2c33', tail: [.34, .35], tailC: '#5a565c', beak: ['cone', '#1c1b22', 0, .3], legC: '#1c1b22', wingS: [1, .42] } },
   tern: { name: 'Arctic tern', latin: 'Sterna paradisaea', npc: 1, likes: ['fish'], eggs: ['#cfc49a', 2],
     nest: 'A small scrape on a pebbly beach', fact: 'It flies from the Arctic to the Antarctic and back each year, the longest trip of any animal.',
     fly: 16, dive: 1.4, breath: 10, call: [[2400, 1900, .1, 'q'], [2400, 1800, .16, 'q']],
@@ -182,7 +190,7 @@ export const CRESTS = [['own', 'Natural'], ['smooth', 'Smooth'], ['mohawk', 'Moh
 export const HATS = [['none', 'Nothing', 0], ['daisy', 'Daisy', 6], ['bow', 'Bow', 10], ['acorn', 'Acorn cap', 14], ['scarf', 'Scarf', 18], ['glasses', 'Sunglasses', 24], ['crown', 'Tiny crown', 40],
   ['santa', 'Santa hat', 5], ['party', 'Party hat', 8], ['beanie', 'Beanie', 16], ['flowers', 'Flower crown', 22], ['cowboy', 'Cowboy hat', 28], ['phones', 'Headphones', 34], ['wizard', 'Wizard hat', 45], ['pirate', 'Pirate hat', 50], ['halo', 'Halo', 70],
   // Not for sale: woven, won or given
-  ['straw', 'Straw hat', 0], ['leafy', 'Leaf crown', 0], ['shells', 'Shell necklace', 0], ['cape', 'Feather cape', 0], ['chef', 'Chef hat', 0], ['tophat', 'Lucky top hat', 0], ['feelers', 'Bug feelers', 0], ['captain', 'Captain hat', 0], ['icecrown', 'Ice crown', 0], ['explorer', 'Explorer hat', 0], ['goggles', 'Desert goggles', 0]];
+  ['straw', 'Straw hat', 0], ['leafy', 'Leaf crown', 0], ['shells', 'Shell necklace', 0], ['cape', 'Feather cape', 0], ['chef', 'Chef hat', 0], ['tophat', 'Lucky top hat', 0], ['feelers', 'Bug feelers', 0], ['captain', 'Captain hat', 0], ['icecrown', 'Ice crown', 0], ['explorer', 'Explorer hat', 0], ['goggles', 'Desert goggles', 0], ['mask', 'Diving mask', 0], ['coconut', 'Coconut hat', 0]];
 // Left behind you as you fly
 export const TRAILS = [['none', 'No trail', 0], ['petal', 'Petals', 20], ['drop', 'Bubbles', 20], ['snow', 'Snowflakes', 25], ['note', 'Music notes', 30], ['heart', 'Hearts', 35], ['star', 'Stardust', 45], ['rainbow', 'Rainbow', 80]];
 
@@ -263,5 +271,6 @@ export const FOLK = [
   { id: 'digby', name: 'Digby', sp: 'burrowowl', at: [303, -80], far: 1, likes: 'bug', style: { hat: 'glasses' }, lines: ['I dig, therefore I am. Dirty, mostly.', 'Somebody very big is buried on this island. Eight bones! Look for bumps in the sand with a bone sticking out.', 'Three are up on top of the mesas. Do not ask me how a dinosaur got up there.', 'Did you know? Birds ARE dinosaurs. Stand up straight. Be proud.'] },
   { id: 'nandi', name: 'Nandi', sp: 'ostrich', at: [406.6, -68], far: 1, likes: 'seed', lines: ['Cannot fly. Never needed to. Have you seen these legs?', 'I do not put my head in the sand! I am turning my eggs. That story makes me so cross.', 'Dusty says he is the fastest here. I let him say it.'] },
   { id: 'tamar', name: 'Old Tamar', sp: 'secretary', at: [298.4, 15.4], far: 1, likes: 'bug', style: { hat: 'scarf' }, lines: ['Sit. The fire is warm, and I have time.', 'Every story I tell was told to me by somebody who is gone now. That is how they stay.', 'One new story a day. If I told them all at once, what would we do tomorrow?', 'A dust devil lives on this island. It is friendly. It just does not know its own strength.'] },
+  { id: 'sandy', name: 'Sandy', sp: 'sanderling', at: [167, -212.6], far: 1, likes: 'worm', style: { hat: 'straw' }, lines: ['Here comes a wave! Run! Now it is going! Run after it! This is my whole day.', 'The tide took my castle again. Good. Now I can build a better one.', 'There are eight little islands like this one, all around. Every one of them has something. I counted.'] },
   { id: 'juno', name: 'Juno', sp: 'ptarmigan', at: [24, -397], far: 1, hides: 1, likes: 'berry', lines: ['Shh. I am a snowball.', 'I am white in winter and brown in summer. I have never lost at hide and seek.', 'I will be somewhere else tomorrow. You will never guess.'] },
 ];

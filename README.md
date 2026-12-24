@@ -4,19 +4,19 @@ A multiplayer 3D bird simulator that runs in a phone browser. No accounts and no
 
 Play: https://joshfranciscodes.github.io/bird-simulator/
 
-- `v22/data.js` has the bird species, food, stones, jobs, hats, dances and townsfolk. Start here to change or add things.
-- `v22/world.js` builds the home island, `v22/isles.js` everything around it (islands, landmarks, treasure spots), `v22/projects.js` the town hall projects, and `v22/nestart.js` the nests. `v22/bird.js` builds and animates the birds.
-- `v22/main.js` is the game itself: flying, nests, jobs and panels.
-- `v22/more.js` lists the fish, critters, shells, crops, recipes, rooms and friendship rewards. `v22/rooms.js` builds the insides of buildings, `v22/play.js` runs everything you can do (fishing, collecting, weaving, gardening, town projects, friendships), and `v22/games.js` has the mini-games.
-- `v22/placed.js` is everything birds put down in the world, and `v22/kin.js` is grown-up chicks coming to visit.
-- `v22/dates.js` has the things two birds do together: picnics, snuggling, duets and photos.
-- `v22/hunt.js` is hide and seek.
-- `v22/lands.js` keeps the far islands' stamps, hidden charms and rides (`paths.js` bends the rides). Each island has its own file, like `frost.js`, `jungle.js` and `mesa.js`. `tales.js` has the stories, where a rare thing from one place opens something in another.
-- `v22/tricks.js` is the flying tricks on the Flap button.
-- `v22/pics.js` makes the little pictures in lists, from the real models.
-- `v22/drawn.js` builds nest rooms from a design. `node tools/room.mjs design.json` locks a design into `rooms/` and prints the code that opens it. New rooms need only a push, not a new version. Designs themselves stay out of this repository.
-- `v22/net.js` is multiplayer. Everyone with the same flock code shares an encrypted channel over two free public MQTT relays (EMQX and HiveMQ), and phones switch to a direct WebRTC link when they can.
-- The code lives in a folder named after its version. When publishing, rename that folder to the next number (`v23`), change it in `index.html` (`VERSION` and the two paths), in `inviteUrl` in `main.js` and here, and write the number in `version.txt`. Old pages see the new number and update themselves. Check in the Actions tab that the newest commit was the one deployed: two pushes close together can make GitHub skip the second. The `js` folder only catches phones that still hold a page from before version 5. Keep existing item ids, tree positions and save fields unchanged, because saved games depend on them.
+- `v23/data.js` has the bird species, food, stones, jobs, hats, dances and townsfolk. Start here to change or add things.
+- `v23/world.js` builds the home island, `v23/isles.js` everything around it (islands, landmarks, treasure spots), `v23/projects.js` the town hall projects, and `v23/nestart.js` the nests. `v23/bird.js` builds and animates the birds.
+- `v23/main.js` is the game itself: flying, nests, jobs and panels.
+- `v23/more.js` lists the fish, critters, shells, crops, recipes, rooms and friendship rewards. `v23/rooms.js` builds the insides of buildings, `v23/play.js` runs everything you can do (fishing, collecting, weaving, gardening, town projects, friendships), and `v23/games.js` has the mini-games.
+- `v23/placed.js` is everything birds put down in the world, and `v23/kin.js` is grown-up chicks coming to visit.
+- `v23/dates.js` has the things two birds do together: picnics, snuggling, duets and photos.
+- `v23/hunt.js` is hide and seek.
+- `v23/lands.js` keeps the far islands' stamps, hidden charms and rides (`paths.js` bends the rides). Each island has its own file, like `frost.js`, `jungle.js`, `mesa.js`, `sea.js` (the wreck and Marina's Rock) and `islets.js` (the eight little islands). `tales.js` has the stories, where a rare thing from one place opens something in another.
+- `v23/tricks.js` is the flying tricks on the Flap button.
+- `v23/pics.js` makes the little pictures in lists, from the real models.
+- `v23/drawn.js` builds nest rooms from a design. `node tools/room.mjs design.json` locks a design into `rooms/` and prints the code that opens it. New rooms need only a push, not a new version. Designs themselves stay out of this repository.
+- `v23/net.js` is multiplayer. Everyone with the same flock code shares an encrypted channel over two free public MQTT relays (EMQX and HiveMQ), and phones switch to a direct WebRTC link when they can.
+- The code lives in a folder named after its version. When publishing, rename that folder to the next number (`v24`), change it in `index.html` (`VERSION` and the two paths), in `inviteUrl` in `main.js` and here, and write the number in `version.txt`. Old pages see the new number and update themselves. Check in the Actions tab that the newest commit was the one deployed: two pushes close together can make GitHub skip the second. The `js` folder only catches phones that still hold a page from before version 5. Keep existing item ids, tree positions and save fields unchanged, because saved games depend on them.
 - Progress is saved in each phone's browser.
 
 To run it locally: `python3 -m http.server`, then open http://localhost:8000.

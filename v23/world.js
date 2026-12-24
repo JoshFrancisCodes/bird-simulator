@@ -1,6 +1,6 @@
 import { THREE, Mesher, G, FLAT, TREE, PROP, stick, rng, hash, noise, lerp, clamp, smooth, label } from './kit.js';
 import { FOOD, STUFF } from './data.js';
-import { ISLES, isleHeight, buildFar, buildIsle, strayItems } from './isles.js';
+import { ISLES, MORE, isleHeight, buildFar, buildIsle, strayItems } from './isles.js';
 import { PROJECT_ART } from './projects.js';
 
 export const SIZE = 560, HOME = 210, OAK = [0, -34], PARLOUR = [-19, -17], STUMP = [10, -19.5], RING = [21, -7], DAY = 600;
@@ -55,7 +55,8 @@ export class World {
   }
   perch(x, y, z, yaw) { const p = { x, y, z, yaw, i: this.perches.length }; this.perches.push(p); return p; }
   addItems(l) { this.items.push(...l); this.onItems?.(l); }
-  nextIsle() { if (this.isles < ISLES.length) buildIsle(this, this.isles++); return this.isles < ISLES.length; }
+  get whole() { return this.isles >= ISLES.length + MORE.length; }
+  nextIsle() { const k = this.isles; if (this.whole) return false; this.isles++; if (k < ISLES.length) buildIsle(this, k); else MORE[k - ISLES.length](this); return !this.whole; }
   tree(ms, leaf, x, z, kind, s, r) {
     const y = height(x, z), H = ({ oak: 7.5, birch: 9, cherry: 5.8, pine: 12 })[kind] * s, bark = { oak: '#7a5238', birch: '#efe9df', cherry: '#5d3c3a', pine: '#6d4a36' }[kind], tr = { oak: .55, birch: .3, cherry: .45, pine: .42 }[kind] * s;
     const lx = (r() - .5) * s, lz = (r() - .5) * s; stick(ms, [x, y - .6, z], [x + lx, y + H, z + lz], tr, bark, G.taper);

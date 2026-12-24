@@ -108,6 +108,8 @@ export const RECIPES = [
   { id: 'giggle', kind: 'home', name: 'Toucan giggle box', in: {}, prize: 1 },
   { id: 'dino', kind: 'home', name: 'Little dinosaur', in: {}, prize: 1 },
   { id: 'eggchair', kind: 'home', name: 'Egg chair', in: {}, prize: 1 },
+  { id: 'clambed', kind: 'home', name: 'Clam bed', in: {}, prize: 1 },
+  { id: 'hammock', kind: 'home', name: 'Island hammock', in: {}, prize: 1 },
   { id: 'chime', kind: 'deco', name: 'Shell wind chime', in: { shell: 4, grass: 3 } },
   { id: 'rugs', kind: 'deco', name: 'Woven rug', in: { grass: 8, petal: 4 } },
   { id: 'hammock', kind: 'deco', name: 'Hammock', in: { vine: 4, twig: 4, moss: 3 } },
@@ -187,6 +189,7 @@ export const INDOOR_FOLK = [
   { id: 'yuki', name: 'Yuki', sp: 'tern', in: 'hollow', spot: [3.4, 1.4], likes: 'fish', style: { hat: 'scarf' }, lines: ['I fly from one end of the world to the other, every single year.', 'The nine lanterns sleep. Touch one, and its neighbors wake or doze off too.', 'When all nine shine, the sky comes inside.', 'I have seen the First Flock carved on rocks in four different lands. Always with a star.'] },
   { id: 'lulu', name: 'Lulu', sp: 'motmot', in: 'canopy', spot: [-2.7, -2.1], likes: 'berry', style: { hat: 'flowers' }, lines: ['Welcome to the Treetop Inn! Mind the edge.', 'You can walk from tree to tree, all four of them. No flying, that is cheating.', 'My tail swings like a clock. That means I have seen you. It also means hello.', 'Hugo comes up for juice every night. He says he is close to something big.'] },
   { id: 'saffron', name: 'Madam Saffron', sp: 'pheasant', in: 'tent', spot: [-2.6, -2.7], likes: 'petal', style: { hat: 'shells' }, lines: ['Come in, come in! No seeds here. Seeds are boring. We swap!', 'Three swaps a day. Tomorrow I will want something else. I always do.', 'The carpet outside? It only bites if you wipe your feet on it.', 'A runner once swapped me a story for a drink of water. It was about a star.'] },
+  { id: 'skerry', name: 'Skerry', sp: 'petrel', in: 'cabin', spot: [2.6, .2], likes: 'fish', style: { hat: 'captain' }, lines: ['A visitor! Mind the wet floor. It is always wet. We are under the sea.', 'I am the smallest seabird there is, nearly. And I cross whole oceans. Size is not everything.', 'My family has looked after this ship since the night it went down.', 'The bubbles outside are full of good air. Swim into them when your chest gets tight.'] },
 ];
 
 export const NEW_PROJECTS = [
@@ -225,6 +228,8 @@ export const ROOMS = [
   { id: 'vault', name: 'The Lost Vault', lock: 'vault', door: [-336, -47.1, 0, 1], w: 6.4, d: 11, h: 6.5, wall: '#8f866a', wall2: '#5f7f5a', floor: '#6f6a55', dark: 1, spots: [['showpath', 'See the stones again', 0, 7.6], ['altar', 'The altar', 0, -7.4], ['vaultbox', 'Open the chest', -3.9, -6.4]] },
   { id: 'tent', name: 'Madam Saffron\'s Tent', door: [372, -40.1, 0, 1], round: 1, w: 6.6, d: 6.6, h: 6.4, wall: '#d96a52', wall2: '#a8325f', floor: '#e0b070', spots: [['trade', 'See today\'s swaps', 0, -2.2]] },
   { id: 'echo', name: 'The Painted Cave', door: [336.6, -60, 1, 0], w: 7.2, d: 7.2, h: 6.4, wall: '#b5684a', wall2: '#a85f42', floor: '#c98a5f', dark: 1, spots: [['paint', 'Look at the paintings', 0, -6]] },
+  { id: 'burrow', name: 'Marina\'s Burrow', door: [120, -91.4, 0, 1], round: 1, w: 5.6, d: 5.6, h: 5.4, wall: '#8d6242', wall2: '#6b4630', floor: '#b98a5c', spots: [['shell', 'Listen to the shell', 0, -2.2]] },
+  { id: 'cabin', name: 'The Captain\'s Cabin', door: [193.4, -78.6, .76, -.65, -11], w: 6.4, d: 6, h: 5.4, wall: '#a9774a', wall2: '#6b4630', floor: '#8d6242', spots: [['helm', 'Turn the wheel', 0, -2.4], ['shiplog', 'Read the log', -3.2, -1.8], ['niche', 'The little door', 3.6, -4.2]] },
 ];
 ROOMS.forEach((r, i) => { r.x = (i % 6 - 2.5) * 60; r.z = ((i / 6 | 0) - 2) * 60; });
 // Everybody's own birdhouse has a place of its own, worked out from their id so that friends can visit

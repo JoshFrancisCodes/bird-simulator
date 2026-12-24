@@ -1,10 +1,12 @@
 // Everything beyond the home island: heights, scenery, landmarks and hidden things.
-import { THREE, Mesher, G, FLAT, TREE, PROP, stick, rng, hash, noise, lerp, smooth, label } from './kit.js';
+import { THREE, Mesher, G, FLAT, SOFT, TREE, PROP, stick, rng, hash, noise, lerp, smooth, label } from './kit.js';
 import { height, glow } from './world.js';
 import { ROOMS } from './more.js';
 import * as frost from './frost.js';
 import * as jungle from './jungle.js';
 import * as mesa from './mesa.js';
+import * as sea from './sea.js';
+import * as islets2 from './islets.js';
 
 const near = (x, z, a, b) => Math.hypot(x - a, z - b), bump = (x, z, a, b, r) => Math.exp(-((x - a) ** 2 + (z - b) ** 2) / (2 * r * r));
 // Each island: centre, radius, ground shape (x and z measured from the centre) and ground colours
@@ -14,11 +16,11 @@ export const ISLES = [
   { id: 'desert', name: 'Sunstone Mesa', x: 350, z: -30, r: 94, stone: 9, shape: (x, z) => { let h = 3 + Math.sin(x / 9 + z / 14) * .9 + noise(x / 14, z / 14) * .8; for (const [a, b, r, H] of [[-38, -30, 13, 25], [18, -46, 10, 33], [48, 18, 11, 18]]) h += H * smooth(r + 6, r, near(x, z, a, b)); return h - 11.5 * bump(x, z, -10, 26, 8.5); }, paint: (y, ny, v) => y < 1 ? '#f4dca4' : ny < .68 ? ['#c4643e', '#d9794a', '#b45636'][(y / 3 | 0) % 3] : y > 12 ? '#dd8a58' : v > .6 ? '#f0cd85' : '#ecc278' },
   { id: 'harbor', name: 'Old Harbor', x: 15, z: 350, r: 90, stone: 12, shape: (x, z) => lerp(2.9 + noise(x / 24, z / 24) * .5, 11, smooth(20, 11, near(x, z, 54, -30))), paint: (y, ny, v, x, z) => y < .9 ? '#ecd9ab' : ny < .7 ? '#9d95a0' : Math.abs(x) < 3 && z < 44 || Math.abs(z + 8) < 3 && Math.abs(x) < 46 || near(x, z, 0, -8) < 13 ? (v > .5 ? '#cfc4bd' : '#bdb1ad') : v > .6 ? '#8bc862' : '#76b856' },
 ];
-const ISLETS = [[-190, -165, 9], [165, -215, 8], [-215, 175, 10], [190, 215, 9], [-15, -222, 7], [212, 40, 8], [-222, -40, 8], [60, 226, 7]];
+export const ISLETS = [[-190, -165, 9], [165, -215, 8], [-215, 175, 10], [190, 215, 9], [-15, -222, 7], [212, 40, 8], [-222, -40, 8], [60, 226, 7]];
 const isle = I => { const o = { ...I }; return o; };
 export function isleHeight(x, z) {
   let h = -99; for (const I of ISLES) { const dx = x - I.x, dz = z - I.z, d = Math.hypot(dx, dz); if (d > I.r + 34) continue; const a = Math.atan2(dz, dx), w = Math.sin(a * 3 + I.x) * 6 + Math.sin(a * 7) * 3; h = Math.max(h, lerp(I.shape(dx, dz), -11, smooth(I.r - 20, I.r + 16, d + w))); }
-  for (const [a, b, r] of ISLETS) { const d = near(x, z, a, b); if (d < r * 3) h = Math.max(h, 14.5 * Math.exp(-d * d / (r * r * 1.2)) - 11); } return h;
+  for (const [a, b, r] of ISLETS) { const d = near(x, z, a, b); if (d < r * 3) h = Math.max(h, 14.5 * Math.exp(-((d / (r * 1.3)) ** 4)) - 11); } return h;
 }
 export const isleAt = (x, z) => ISLES.find(I => near(x, z, I.x, I.z) < I.r + 22);
 
@@ -29,6 +31,7 @@ export const PLACES = [
   ['square', 'Harbor Square', 15, 342], ['mill', 'The Windmill', -34, 366], ['light', 'The Lighthouse', 69, 320], ['pier', 'Long Pier', 15, 430], ['cloud', 'Cloud Garden', 150, 175, 88], ['ship', 'The Sunken Star', 188, -78, -9],
   ['palace', 'Winter Palace', 34, -302], ['spring', 'Hot Spring', -50, -335], ['hollow', 'Frozen Hollow', -60, -379], ['fort', 'Snowball Fort', -12, -282], ['village', 'Treetop Village', -414, 27, 16], ['birds', 'The Four Stone Birds', -336, -47], ['paco', 'Paco\'s Dance Floor', -306, -33],
   ['dig', 'Digby\'s Dig', 292, -88], ['cave', 'Painted Cave', 338, -60], ['bazaar', 'The Bazaar', 372, -42], ['fire', 'Story Fire', 300, 18],
+  ['cabin', 'The Captain\'s Cabin', 194, -79, -10], ['bottle', 'Bottle Island', -190, -165], ['castle', 'Sandcastle Island', 165, -215], ['seal', 'Sleepy Seal Island', -215, 175], ['drums', 'Coconut Island', 190, 215], ['crab', 'Crab Island', -15, -222], ['xmark', 'X Island', 212, 40], ['nap', 'Hammock Island', -222, -40], ['skip', 'Skipping Stone Island', 60, 226],
 ].map(([id, name, x, z, y]) => ({ id, name, x, z, y }));
 // Golden feathers: [x, z, height above ground, or fixed height with true]
 export const GOLD = [[0, -34, 36.2, 1], [-84, -80, 2], [50, 28, -4.6, 1], [-41, 46, 1], [122, -108, 1], [38, 78, 3.4], [-26, 96, 3.4], [64, -104, 1], [-104, 48, 11.4], [95, -66, 1], [-120, -20, 1], [20, 118, 1], [80, 76, 6], [-8, -301, 1],
@@ -46,7 +49,7 @@ export function buildFar(world) { // called once at the start: cheap things only
   const inn = new THREE.Mesh(new THREE.PlaneGeometry(2200, 2200).rotateX(-Math.PI / 2), sea.material); inn.position.y = -13.6; world.scene.add(inn);
   home(world); sky(world); ship(world); islets(world);
 }
-const group = (world, x, z, reach) => { const g = new THREE.Group(); g.userData = { x, z, reach }; world.scene.add(g); world.zones.push(g); return g; };
+export const group = (world, x, z, reach) => { const g = new THREE.Group(); g.userData = { x, z, reach }; world.scene.add(g); world.zones.push(g); return g; };
 export const put = (g, m, mat = PROP) => { if (!m.p.length) return; const o = m.mesh(mat); o.receiveShadow = true; g.add(o); return o; };
 
 function ground(I, g) {
@@ -103,9 +106,10 @@ function ship(w) {
   add(G.tube, '#6b4630', [0, 6, -1], [.3, 9, .3]); add(G.tube, '#6b4630', [0, 8, -1], [.16, 6, .16], [0, 0, 1.57]); add(G.box, '#d8d0bd', [.4, 6.4, -.8], [4, 2.6, .08], [.1, 0, .1]); add(G.box, '#ffcf4d', [0, 3.6, -9.6], [.4, .4, 2.6], [-.5, 0, 0]);
   for (let i = 0; i < 90; i++) { const a = r() * 6.3, d = 6 + r() * 30, x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d, c = ['#ff7f9f', '#ff9f5a', '#c78bff', '#ffd45e', '#5fe0c8'][i % 5], s = .6 + r() * 1.1; if (i % 3 === 0) for (let k = 0; k < 5; k++) stick(m, [x, y, z], [x + Math.cos(k * 1.3) * s, y + s * 1.7, z + Math.sin(k * 1.3) * s], .13 * s, c, G.taper); else if (i % 3 === 1) m.add(G.blob, c, { at: [x, y + .3, z], s: [s, s * .7, s] }); else stick(m, [x, y, z], [x + r() - .5, y + 3 + r() * 3, z + r() - .5], .13, '#3fa36b', G.cone5); } put(g, m);
 }
-function islets(w) { const g = group(w, 0, 0, 999), m = new Mesher(), r = rng(66), t = new THREE.Color(); for (const [x, z, R] of ISLETS) { const n = 14, geo = new THREE.PlaneGeometry(R * 4.4, R * 4.4, n, n).rotateX(-Math.PI / 2), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { p.setX(i, p.getX(i) + x); p.setZ(i, p.getZ(i) + z); p.setY(i, height(p.getX(i), p.getZ(i))); } const f = geo.toNonIndexed(); f.computeVertexNormals(); m.add(f, '#4d9a95', { top: '#ffe9a8', m: new THREE.Matrix4() }); m.add(G.disc, '#8fce62', { at: [x, height(x, z) - .22, z], s: [R * .3, .5, R * .3] }); palm(m, w, x + R * .16, z, .9 + r() * .3, r); } put(g, m); }
+function islets(w) { const g = group(w, 0, 0, 999), m = new Mesher(), land = new Mesher(), r = rng(66); for (const [x, z, R] of ISLETS) { const n = 24, geo = new THREE.PlaneGeometry(R * 4.4, R * 4.4, n, n).rotateX(-Math.PI / 2), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { p.setX(i, p.getX(i) + x); p.setZ(i, p.getZ(i) + z); p.setY(i, height(p.getX(i), p.getZ(i))); } const f = geo.toNonIndexed(); f.computeVertexNormals(); land.add(f, '#4d9a95', { top: '#ffe9a8', m: new THREE.Matrix4() }); land.add(G.disc, '#8fce62', { at: [x, height(x, z) - .22, z], s: [R * .42, .5, R * .42] }); palm(m, w, x + R * .16, z, .9 + r() * .3, r); } put(g, land, SOFT); put(g, m); }
 
-// Built one by one after the game has started, so that loading stays quick
+// Built one by one after the game has started, so that loading stays quick: first the islands, then what lies between them
+export const MORE = [sea.build, islets2.build];
 export function buildIsle(w, k) {
   const I = ISLES[k], g = group(w, I.x, I.z, 470), m = new Mesher(), T = new Mesher(), r = rng(300 + k), pts = [], X = I.x, Z = I.z; ground(I, g);
   if (I.id === 'snow') {
