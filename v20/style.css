@@ -34,6 +34,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 #pad button.on,#pad button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(59,31,63,.28)}
 #flap{right:0;bottom:0;width:96px!important;height:96px!important;background:var(--sun)!important;font-size:15px}#flap svg{width:44px;height:44px;margin-bottom:-14px}#dive{right:74px;bottom:106px;background:#5cc8ea!important}#chirp{right:4px;bottom:106px}
 #pick{right:106px;bottom:0;width:92px!important;height:92px!important;background:var(--hot)!important;color:#fff!important;align-content:center;gap:4px}#pick b{font-size:18px;font-weight:600;line-height:1}#pick span{max-width:80px;text-align:center}#pick[hidden]{display:none!important}
+#flap{transition:background .15s}#flap svg{transition:transform .12s}#flap.trick{background:#ff8fd0!important}
 #pad span{font-size:13px;line-height:1}
 #acts{position:absolute;right:var(--r);bottom:calc(var(--b) + 184px);display:flex;flex-direction:column-reverse;gap:8px;align-items:flex-end}
 #acts button,#fan button,.btn{background:var(--hot);color:#fff;border-radius:24px;min-height:48px;padding:0 20px;font-size:17px;box-shadow:0 4px 0 rgba(59,31,63,.28);max-width:240px}

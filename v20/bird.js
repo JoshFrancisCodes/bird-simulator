@@ -165,6 +165,7 @@ export class Bird {
     this.wings.forEach(({ w, t: tip }, i) => { w.visible = o > .06; w.scale.set((i ? -1 : 1) * o, 1, .4 + o * .6); w.rotation.set(0, (i ? 1 : -1) * (1 - o) * 1.2, (i ? -1 : 1) * wa); tip.rotation.z = wt; });
     this.folds.forEach(f => { f.visible = o < .7; f.scale.setScalar(1 - o * .5); });
     rig.position.y = lerp(rig.position.y, y * this.scale, s.dance ? 1 : b); rig.position.x = sx; if (s.flip) { rig.position.y += sin(s.flip * PI) * (s.flip2 ? 1.6 : .8); rig.rotation.x = -PI * 2 * s.flip * (s.flip2 ? 2 : 1); } else rig.rotation.x = 0; rig.rotation.y = turn; rig.rotation.z = lerp(rig.rotation.z, roll, s.dance ? 1 : b);
+    { const a = s.loop || 0, r = s.rolling || 0, H = (this.leg + .3) * this.scale; rig.position.z = 0; if (a) { rig.rotation.x = -a; rig.position.y += H * (1 - Math.cos(a)); rig.position.z = H * sin(a); } if (r) { rig.rotation.z = r; rig.position.y += H * (1 - Math.cos(r)); rig.position.x += H * sin(r); } else if (this.rolled) rig.rotation.z = roll; this.rolled = !!r; } // tricks turn around the middle of the bird
     body.rotation.x = lerp(body.rotation.x, tilt, s.dance ? 1 : b); head.rotation.x = lerp(head.rotation.x, hx, s.dance || s.sing ? 1 : b); head.rotation.y = lerp(head.rotation.y, hy, damp(8, dt)); head.position.z = .4 + this.L.neck * .12 + hz;
     tail.rotation.x = lerp(tail.rotation.x, air ? 0 : .15, b);
     legs.forEach((l, i) => { l.visible = !(s.mode === 'fly' && s.speed > 2) && s.mode !== 'sit'; l.rotation.x = (i ? -1 : 1) * legSwing + (lift && i ? 1.3 : 0); });
