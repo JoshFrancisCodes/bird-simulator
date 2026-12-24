@@ -1,4 +1,4 @@
-import { THREE, Mesher, G, SOFT, lerp, damp } from './kit.js';
+import { THREE, Mesher, G, SOFT, stick, lerp, damp } from './kit.js';
 import { SPECIES } from './data.js';
 
 const PI = Math.PI, sin = Math.sin;
@@ -33,6 +33,7 @@ function crest(m, type, c, r, y, z) {
   const d = shade(c, -.18), f = (x, yy, zz, rx, rz, w, h, dd, col = c) => m.add(G.ball, col, { at: [x, y + yy, z + zz], rot: [rx, 0, rz], s: [w, h, dd] });
   if (type === 'spike') { m.add(G.cone, c, { at: [0, y + r * 1.15, z - r * .5], rot: [-.65, 0, 0], s: [r * .52, r * 1.5, r * .62] }); }
   if (type === 'plume') for (let i = 0; i < 4; i++) f(0, r * (1.45 - i * .1), r * (.2 - i * .34), -.25 - i * .3, 0, .035, r * .72, .06, i % 2 ? d : c);
+  if (type === 'topknot') { stick(m, [0, y + r * .8, z + r * .3], [0, y + r * 1.6, z + r * .42], r * .075, c, G.tube); for (let i = 0; i < 5; i++) { const t = i / 4; m.add(G.ball, i % 2 ? shade(c, .12) : c, { at: [0, y + r * (1.62 + sin(.5 + t * 2.7) * .42 - t * .12), z + r * (.42 + t * 1)], s: [r * (.12 + t * .13), r * (.17 + t * .15), r * (.2 + t * .08)] }); } }
   if (type === 'mohawk') for (let i = 0; i < 7; i++) { const a = -.7 + i * .38; m.add(G.cone, i % 2 ? d : c, { at: [0, y + Math.cos(a) * r * 1.3, z - sin(a) * r * 1.3], rot: [-a, 0, 0], s: [.05, r * 1.05, .1] }); }
   if (type === 'swoop') for (let i = 0; i < 5; i++) f((i - 1) * .055, r * (1.02 + i * .03), r * (.5 - i * .16), .5 - i * .12, -.75, .06, r * .62, .1, i % 2 ? d : c);
   if (type === 'poof') { f(0, r * 1.25, -.02, 0, 0, r * .85, r * .62, r * .8); f(r * .5, r * 1.02, 0, 0, 0, r * .5, r * .45, r * .5, d); f(-r * .5, r * 1.02, 0, 0, 0, r * .5, r * .45, r * .5, d); f(0, r * 1.6, 0, 0, 0, r * .5, r * .35, r * .48, shade(c, .15)); }
@@ -87,6 +88,7 @@ export class Bird {
     m.add(G.ball, fuzz(shade(bodyC, -.12)), { s: [.35, .34, .56], top: fuzz(bodyC) });
     m.add(G.ball, fuzz(belly), { at: [0, -.045, .1], s: [.325, .33, .48], top: fuzz(shade(belly, .12)) });
     if (L.chest && !chick) m.add(G.ball, L.chest, { at: [0, .02, .3], s: [.31, .31, .33] });
+    if (!chick) for (const [c, x, y, z, a, b, d] of L.marks || []) m.add(G.small, c, { at: [x, y, z], s: [a, b, d] });
     if (!chick) for (const x of [1, -1]) { // folded wings are their own mesh, but the shoulder stays
       m.add(G.ball, fuzz(wingC), { at: [x * .25, .1, .16], s: [.14, .18, .22] });
     }
@@ -103,7 +105,7 @@ export class Bird {
     m = new Mesher(); m.add(G.ball, fuzz(shade(headC, -.08)), { s: [hr, hr * .97, hr], top: fuzz(headC) });
     if (!chick) for (const [c, x, y, z, a, b, d] of L.patch || []) m.add(G.ball, c, { at: [x, y, z], s: [a, b, d] });
     if (L.face && !chick) for (const x of [1, -1]) { m.add(G.ball, shade(L.face, -.3), { at: [x * hr * .36, .02, hr * .62], rot: [0, x * .35, x * -.3], s: [hr * .6, hr * .78, hr * .34] }); m.add(G.ball, L.face, { at: [x * hr * .35, .02, hr * .69], rot: [0, x * .35, x * -.3], s: [hr * .54, hr * .72, hr * .33] }); }
-    const ex = L.face ? hr * .36 : hr * .74, ez = L.face ? hr * .99 : hr * .62, ey = hr * .17, er = chick ? .062 : .056;
+    const ex = L.face ? hr * .36 : L.eye ? hr * .85 : hr * .74, ez = L.face ? hr * .99 : L.eye ? hr * .1 : hr * .62, ey = hr * (L.eye ? .38 : .17), er = chick ? .062 : L.eye ? .078 : .056; // woodcocks have big eyes, far back
     for (const x of [1, -1]) {
       if (L.ring && !chick) m.add(G.small, L.ring, { at: [x * ex * .82, ey, ez * .86], s: er * 1.4 });
       m.add(G.ball, '#17121a', { at: [x * ex, ey, ez], s: er }); m.add(G.small, '#ffffff', { at: [x * (ex + er * .52), ey + er * .5, ez + er * .55], s: er * .34 });
@@ -174,6 +176,7 @@ export class Bird {
     rig.position.y = lerp(rig.position.y, y * this.scale, s.dance ? 1 : b); rig.position.x = sx; if (s.flip) { rig.position.y += sin(s.flip * PI) * (s.flip2 ? 1.6 : .8); rig.rotation.x = -PI * 2 * s.flip * (s.flip2 ? 2 : 1); } else rig.rotation.x = 0; rig.rotation.y = turn; rig.rotation.z = lerp(rig.rotation.z, roll, s.dance ? 1 : b);
     { const a = s.loop || 0, r = s.rolling || 0, H = (this.leg + .3) * this.scale; rig.position.z = 0; if (a) { rig.rotation.x = -a; rig.position.y += H * (1 - Math.cos(a)); rig.position.z = H * sin(a); } if (r) { rig.rotation.z = r; rig.position.y += H * (1 - Math.cos(r)); rig.position.x += H * sin(r); } else if (this.rolled) rig.rotation.z = roll; this.rolled = !!r; } // tricks turn around the middle of the bird
     body.rotation.x = lerp(body.rotation.x, tilt, s.dance ? 1 : b); head.rotation.x = lerp(head.rotation.x, hx, s.dance || s.sing ? 1 : b); head.rotation.y = lerp(head.rotation.y, hy, damp(8, dt)); head.position.z = .4 + this.L.neck * .12 + hz;
+    if (this.L.bob && !air && s.mode !== 'swim' && !s.dance && !s.loop && !s.rolling) { const k = sin(t * 6.5) * (s.speed > .3 ? .11 : sin(t * .35 + this.ph) > .3 ? .07 : 0); rig.position.z = k * this.scale; rig.position.y -= Math.abs(k) * .12; head.position.z -= k; } // the body rocks, the head stays where it is
     tail.rotation.x = lerp(tail.rotation.x, air ? 0 : .15, b);
     legs.forEach((l, i) => { l.visible = !(s.mode === 'fly' && s.speed > 2) && s.mode !== 'sit'; l.rotation.x = (i ? -1 : 1) * legSwing + (lift && i ? 1.3 : 0); });
   }

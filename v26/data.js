@@ -60,6 +60,21 @@ export const SPECIES = {
     nest: 'A tree hollow near water, with a bed of wood dust', fact: 'Its crest shows its mood. Straight up means surprised, relaxed means calm.',
     fly: 15, dive: 1, breath: 12, call: [[2100, 2900, .14], [2900, 2500, .2], [2200, 3100, .22]],
     look: { s: .95, neck: 0, leg: .22, back: '#a9acb3', belly: '#c3c6cc', head: '#fbe07a', wing: '#9599a1', tip: '#ffffff', tail: [1.1, .14], tailC: '#8b8f98', beak: ['hook', '#b9b3ad', 0, .15], legC: '#a08d86', crest: ['plume', '#f9d858'], patch: [['#f4813c', .17, -.07, .02, .07, .08, .09], ['#f4813c', -.17, -.07, .02, .07, .08, .09]], wingS: [1.1, .44] } },
+  quail: { name: 'California quail', latin: 'Callipepla californica', likes: ['seed', 'berry'], eggs: ['#f3e8cf', 5],
+    nest: 'A little dip in the ground, lined with grass and hidden under a bush', fact: 'Its topknot looks like one feather, but it is really six. Families stay together in a group called a covey.',
+    fly: 14, run: 7, dive: 1, breath: 12, call: [[900, 1150, .13, 'q'], [1100, 1500, .2, 'q'], [1150, 800, .24, 'q']],
+    look: { s: 1.02, neck: .02, leg: .24, back: '#7d8795', belly: '#d9b98c', head: '#7a5638', wing: '#8a7a66', tip: '#6a5d50', tail: [.5, .36], tailC: '#77818f', chest: '#8fa0b5', beak: ['stub', '#2a262c', 0, .15], legC: '#4a4650', crest: ['topknot', '#1c1a22'], patch: [['#ffffff', 0, -.07, .045, .262, .21, .235], ['#1e1b20', 0, -.06, .075, .235, .19, .222], ['#ffffff', 0, .105, .085, .22, .035, .185]],
+      marks: [...[-1, 1].flatMap(k => [0, 1, 2, 3].map(i => ['#fff6e2', k * (.29 - i * .012), -.1 + (i % 2) * .07, .2 - i * .15, .03, .018, .085])), ...[-.16, 0, .16].flatMap((x, i) => [.36, .2].map(z => ['#8a5a34', x * (z > .3 ? .8 : 1), z > .3 ? -.24 : -.33, z, .05, .025, .035]))], wingS: [.95, .5] } },
+  woodcock: { name: 'American woodcock', latin: 'Scolopax minor', likes: ['worm', 'bug'], eggs: ['#e3c9a4', 4],
+    nest: 'A shallow cup in dead leaves on the forest floor', fact: 'Its eyes sit so far back that it can see behind itself. It rocks its body back and forth as it walks.',
+    fly: 13, dive: 1, breath: 12, call: [[520, 470, .34, 'q'], [2600, 3300, .1], [3300, 2700, .12]],
+    look: { s: 1.02, neck: -.03, leg: .16, back: '#8f6a48', belly: '#e0a566', head: '#c08d5c', wing: '#9a7450', tip: '#5a4230', tail: [.24, .34], tailC: '#2f2620', beak: ['needle', '#b98f6a', 0, .74], legC: '#d9a48a', headS: 1.08, eye: 1, bob: 1, patch: [['#3a2a20', 0, .19, .06, .15, .115, .042], ['#3a2a20', 0, .185, -.05, .19, .125, .042], ['#3a2a20', 0, .14, -.16, .2, .13, .045]],
+      marks: [...[-1, 0, 1].flatMap(x => [.12, -.08, -.26].map(z => ['#3f2e22', x * .15, .3 - Math.abs(x) * .05 - (z < -.2 ? .06 : 0), z, .06, .03, .07])), ...[-1, 1].map(k => ['#b9b4b2', k * .2, .25, -.05, .03, .04, .34])], wingS: [1.05, .58] } },
+  kestrel: { name: 'American kestrel', latin: 'Falco sparverius', likes: ['bug', 'worm'], eggs: ['#f3dfc6', 5],
+    nest: 'A hole in a tree, or a box that somebody put up', fact: 'The smallest falcon in North America. It can hover in one spot, facing the wind, while it looks for food.',
+    fly: 18, hang: 1, dive: 1.1, breath: 12, call: [[2700, 3100, .08, 's'], [2700, 3100, .08, 's'], [2700, 3100, .08, 's'], [2700, 3000, .1, 's']],
+    look: { s: 1, neck: 0, leg: .22, back: '#c4683a', belly: '#f6dcb8', head: '#7f93ad', wing: '#7488a6', tip: '#23222c', tail: [.95, .3], tailC: '#c4643a', beak: ['hook', '#5f6a78', 0, .15], legC: '#f2b83a', ring: '#f5c23a', headS: 1.06, patch: [['#fbf6ec', .1, -.05, .06, .19, .15, .205], ['#fbf6ec', -.1, -.05, .06, .19, .15, .205], ['#c4683a', 0, .2, -.02, .13, .1, .14], ...[-1, 1].flatMap(k => [['#23222c', k * .165, -.075, .17, .04, .12, .045], ['#23222c', k * .27, -.055, 0, .03, .12, .04]])],
+      marks: [...[-1, 0, 1].flatMap(x => [.12, -.08, -.26].map(z => ['#2a2228', x * .15, .3 - Math.abs(x) * .05 - (z < -.2 ? .06 : 0), z, .075, .025, .022])), ...[-1, 1].flatMap(k => [[.12, -.16, .5], [.2, -.2, .38], [.09, -.28, .38], [.23, -.24, .2], [.12, -.33, .22]].map(([x, y, z]) => ['#3a2c2c', k * x, y, z, .025, .03, .025]))], wingS: [1.3, .42] } },
   // Visiting birds: unlocked with seeds (cost), or only met as neighbors (npc)
   pigeon: { name: 'Rock pigeon', latin: 'Columba livia', cost: 15, likes: ['seed', 'berry'], eggs: ['#ffffff', 2],
     nest: 'A flimsy little platform of twigs on a ledge', fact: 'It can find its way home from more than a thousand kilometers away.',
@@ -203,7 +218,7 @@ export const STONES = [
   { name: 'Moonstone', c: '#cfd8ff', v: 12, w: 0, from: 'the Cloud Garden', note: 'A soft blue light seems to float inside it.' },
 ];
 
-export const CRESTS = [['own', 'Natural'], ['smooth', 'Smooth'], ['mohawk', 'Mohawk'], ['swoop', 'Swoop'], ['poof', 'Poof'], ['curls', 'Curls'], ['fan', 'Peacock fan'], ['tails', 'Pigtails'], ['plume', 'Tall plume']];
+export const CRESTS = [['own', 'Natural'], ['smooth', 'Smooth'], ['mohawk', 'Mohawk'], ['swoop', 'Swoop'], ['poof', 'Poof'], ['curls', 'Curls'], ['fan', 'Peacock fan'], ['tails', 'Pigtails'], ['plume', 'Tall plume'], ['topknot', 'Topknot']];
 export const HATS = [['none', 'Nothing', 0], ['daisy', 'Daisy', 6], ['bow', 'Bow', 10], ['acorn', 'Acorn cap', 14], ['scarf', 'Scarf', 18], ['glasses', 'Sunglasses', 24], ['crown', 'Tiny crown', 40],
   ['santa', 'Santa hat', 5], ['party', 'Party hat', 8], ['beanie', 'Beanie', 16], ['flowers', 'Flower crown', 22], ['cowboy', 'Cowboy hat', 28], ['phones', 'Headphones', 34], ['wizard', 'Wizard hat', 45], ['pirate', 'Pirate hat', 50], ['halo', 'Halo', 70],
   // Not for sale: woven, won or given
