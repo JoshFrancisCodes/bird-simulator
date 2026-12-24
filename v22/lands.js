@@ -9,8 +9,9 @@ import { ISLES } from './isles.js';
 import { rightOf } from './paths.js';
 import * as frost from './frost.js';
 import * as jungle from './jungle.js';
+import * as mesa from './mesa.js';
 
-export const PACKS = { snow: frost, jungle };
+export const PACKS = { snow: frost, jungle, desert: mesa };
 export const LANDS = Object.fromEntries(Object.entries(PACKS).map(([k, p]) => [k, p.info]));
 export const freshLands = () => ({ st: {}, ch: {}, best: {}, won: {} });
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);

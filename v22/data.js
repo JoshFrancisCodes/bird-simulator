@@ -129,6 +129,22 @@ export const SPECIES = {
     nest: 'A long tunnel in a sandy bank', fact: 'Its tail has two feathers like rackets, and it swings them from side to side.',
     fly: 11, dive: 1, breath: 8, call: [[330, 320, .2], [330, 310, .3]],
     look: { s: 1.05, neck: .04, leg: .16, back: '#4fae8a', belly: '#e8a05f', head: '#6fc4a8', wing: '#2fa0d0', tip: '#1f3f5a', tail: [1.1, .16], tailC: '#2fa0d0', beak: ['cone', '#2b2733', 0, .2], legC: '#5b4a4a', patch: [['#4fe0e8', 0, .1, .1, .2, .09, .16], ['#2b2733', 0, -.17, .1, .1, .12, .12]], wingS: [1, .46] } },
+  burrowowl: { name: 'Burrowing owl', latin: 'Athene cunicularia', npc: 1, likes: ['bug'], eggs: ['#ffffff', 7],
+    nest: 'A tunnel in the ground, often dug by somebody else first', fact: 'It lives under the ground, hunts by day, and can hiss just like a rattlesnake.',
+    fly: 11, run: 7, dive: 1, breath: 8, call: [[620, 600, .18], [600, 560, .4]],
+    look: { s: 1, neck: .02, leg: .46, back: '#8d6a47', belly: '#f3e6cc', head: '#8a6744', wing: '#7d5c3c', tip: '#5e442c', tail: [.36, .4], tailC: '#7a5a3a', beak: ['hook', '#e6d6a8', 0, .12], legC: '#d9c9a0', headS: 1.1, brow: '#fffaf0', ring: '#ffd93b', chest: '#a98660', wingS: [.95, .5] } },
+  pheasant: { name: 'Golden pheasant', latin: 'Chrysolophus pictus', npc: 1, likes: ['seed'], eggs: ['#f0e0c4', 8],
+    nest: 'A shallow dip on the ground, under thick bushes', fact: 'He spreads his orange cape over his face like a fan, and peeks over the top.',
+    fly: 9, run: 7, dive: 1, breath: 8, call: [[900, 700, .16, 's'], [950, 680, .24, 's']],
+    look: { s: 1.3, neck: .14, leg: .34, back: '#f0b429', belly: '#d9342b', head: '#ffc93c', wing: '#2f5fa8', tip: '#7a3a2a', tail: [1.7, .2], tailC: '#a9743a', beak: ['cone', '#f0d9a0', 0, .15], legC: '#d9b05a', collar: '#ff8a2a', chest: '#d9342b', crest: ['swoop', '#ffd94a'], wingS: [.95, .5] } },
+  ostrich: { name: 'Common ostrich', latin: 'Struthio camelus', npc: 1, likes: ['seed'], eggs: ['#fbf3df', 7],
+    nest: 'A wide dip in the sand, shared by the whole family', fact: 'The biggest bird alive lays the biggest egg. One weighs as much as two dozen hen eggs.',
+    fly: 6, run: 11, dive: 1, breath: 8, call: [[140, 110, .5], [130, 90, .7]],
+    look: { s: 1.8, neck: 1, leg: 1.1, back: '#3a3035', belly: '#4a3d42', head: '#e8b8a0', wing: '#2b2428', tip: '#ffffff', tail: [.45, .7], tailC: '#ffffff', beak: ['duck', '#d9a07a', 0, .24], legC: '#e0a890', headS: .72, wingS: [.8, .5] } },
+  secretary: { name: 'Secretarybird', latin: 'Sagittarius serpentarius', npc: 1, likes: ['bug'], eggs: ['#f4f7f0', 2],
+    nest: 'A huge flat nest on top of a thorny tree', fact: 'It hunts on foot, and its kick is stronger than five times its own weight.',
+    fly: 13, run: 9, dive: 1, breath: 8, call: [[420, 260, .5, 'q'], [400, 240, .6, 'q']],
+    look: { s: 1.45, neck: .34, leg: .95, back: '#a9b0ba', belly: '#d9dee5', head: '#c3cad3', wing: '#a9b0ba', tip: '#23212a', tail: [1.2, .22], tailC: '#8f97a3', beak: ['hook', '#8fa3b5', 0, .17], legC: '#e8a58a', patch: [['#f2683a', 0, .03, .15, .24, .13, .13]], crest: ['plume', '#23212a'], wingS: [1.3, .52] } },
   tern: { name: 'Arctic tern', latin: 'Sterna paradisaea', npc: 1, likes: ['fish'], eggs: ['#cfc49a', 2],
     nest: 'A small scrape on a pebbly beach', fact: 'It flies from the Arctic to the Antarctic and back each year, the longest trip of any animal.',
     fly: 16, dive: 1.4, breath: 10, call: [[2400, 1900, .1, 'q'], [2400, 1800, .16, 'q']],
@@ -166,7 +182,7 @@ export const CRESTS = [['own', 'Natural'], ['smooth', 'Smooth'], ['mohawk', 'Moh
 export const HATS = [['none', 'Nothing', 0], ['daisy', 'Daisy', 6], ['bow', 'Bow', 10], ['acorn', 'Acorn cap', 14], ['scarf', 'Scarf', 18], ['glasses', 'Sunglasses', 24], ['crown', 'Tiny crown', 40],
   ['santa', 'Santa hat', 5], ['party', 'Party hat', 8], ['beanie', 'Beanie', 16], ['flowers', 'Flower crown', 22], ['cowboy', 'Cowboy hat', 28], ['phones', 'Headphones', 34], ['wizard', 'Wizard hat', 45], ['pirate', 'Pirate hat', 50], ['halo', 'Halo', 70],
   // Not for sale: woven, won or given
-  ['straw', 'Straw hat', 0], ['leafy', 'Leaf crown', 0], ['shells', 'Shell necklace', 0], ['cape', 'Feather cape', 0], ['chef', 'Chef hat', 0], ['tophat', 'Lucky top hat', 0], ['feelers', 'Bug feelers', 0], ['captain', 'Captain hat', 0], ['icecrown', 'Ice crown', 0], ['explorer', 'Explorer hat', 0]];
+  ['straw', 'Straw hat', 0], ['leafy', 'Leaf crown', 0], ['shells', 'Shell necklace', 0], ['cape', 'Feather cape', 0], ['chef', 'Chef hat', 0], ['tophat', 'Lucky top hat', 0], ['feelers', 'Bug feelers', 0], ['captain', 'Captain hat', 0], ['icecrown', 'Ice crown', 0], ['explorer', 'Explorer hat', 0], ['goggles', 'Desert goggles', 0]];
 // Left behind you as you fly
 export const TRAILS = [['none', 'No trail', 0], ['petal', 'Petals', 20], ['drop', 'Bubbles', 20], ['snow', 'Snowflakes', 25], ['note', 'Music notes', 30], ['heart', 'Hearts', 35], ['star', 'Stardust', 45], ['rainbow', 'Rainbow', 80]];
 
@@ -244,5 +260,8 @@ export const FOLK = [
   { id: 'hugo', name: 'Hugo', sp: 'hoatzin', at: [-321, -47], far: 1, likes: 'moss', style: { hat: 'straw' }, lines: ['Explorer Hugo, at your service. Ignore the smell. It is my lunch.', 'Four stone birds. They turn! But which way should they look?', 'There are four clue stones in this jungle. One is up high, one is by the falls, one by each beach.', 'My chicks have little claws on their wings, like the very first birds did.'] },
   { id: 'paco', name: 'Paco', sp: 'cockrock', at: [-306, -33], far: 1, likes: 'berry', lines: ['I dance here every morning. It is how we do things in my family.', 'Watch. Then do the same. Five moves!', 'Mango before dancing, never after.'] },
   { id: 'zara', name: 'Zara', sp: 'harpy', at: [-379, -1], far: 1, likes: 'fish', lines: ['Nothing moves in this jungle without me seeing it.', 'The zip line goes from here to the far beach. Hold on, and lean.', 'Yes, my feet are as big as a bear\'s. Thank you for noticing.', 'There is an old stone up here with writing on it. I only look at the view.'] },
+  { id: 'digby', name: 'Digby', sp: 'burrowowl', at: [303, -80], far: 1, likes: 'bug', style: { hat: 'glasses' }, lines: ['I dig, therefore I am. Dirty, mostly.', 'Somebody very big is buried on this island. Eight bones! Look for bumps in the sand with a bone sticking out.', 'Three are up on top of the mesas. Do not ask me how a dinosaur got up there.', 'Did you know? Birds ARE dinosaurs. Stand up straight. Be proud.'] },
+  { id: 'nandi', name: 'Nandi', sp: 'ostrich', at: [406.6, -68], far: 1, likes: 'seed', lines: ['Cannot fly. Never needed to. Have you seen these legs?', 'I do not put my head in the sand! I am turning my eggs. That story makes me so cross.', 'Dusty says he is the fastest here. I let him say it.'] },
+  { id: 'tamar', name: 'Old Tamar', sp: 'secretary', at: [298.4, 15.4], far: 1, likes: 'bug', style: { hat: 'scarf' }, lines: ['Sit. The fire is warm, and I have time.', 'Every story I tell was told to me by somebody who is gone now. That is how they stay.', 'One new story a day. If I told them all at once, what would we do tomorrow?', 'A dust devil lives on this island. It is friendly. It just does not know its own strength.'] },
   { id: 'juno', name: 'Juno', sp: 'ptarmigan', at: [24, -397], far: 1, hides: 1, likes: 'berry', lines: ['Shh. I am a snowball.', 'I am white in winter and brown in summer. I have never lost at hide and seek.', 'I will be somewhere else tomorrow. You will never guess.'] },
 ];

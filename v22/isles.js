@@ -4,6 +4,7 @@ import { height, glow } from './world.js';
 import { ROOMS } from './more.js';
 import * as frost from './frost.js';
 import * as jungle from './jungle.js';
+import * as mesa from './mesa.js';
 
 const near = (x, z, a, b) => Math.hypot(x - a, z - b), bump = (x, z, a, b, r) => Math.exp(-((x - a) ** 2 + (z - b) ** 2) / (2 * r * r));
 // Each island: centre, radius, ground shape (x and z measured from the centre) and ground colours
@@ -27,10 +28,11 @@ export const PLACES = [
   ['colony', 'Pebble Colony', -8, -315], ['lake', 'Mirror Ice', 32, -325], ['frost', 'Frost Spire', -28, -371], ['arch', 'Ice Arch', 42, -372], ['temple', 'Temple of Wings', -314, 47], ['falls', 'Hidden Falls', -356, -7], ['kapok', 'The Old Kapok', -368, 58], ['sunarch', 'Sunstone Arch', 372, -8], ['oasis', 'Palm Oasis', 340, -4], ['mesa', 'Eagle Mesa', 368, -76], ['ribs', 'Giant\'s Ribs', 322, 18],
   ['square', 'Harbor Square', 15, 342], ['mill', 'The Windmill', -34, 366], ['light', 'The Lighthouse', 69, 320], ['pier', 'Long Pier', 15, 430], ['cloud', 'Cloud Garden', 150, 175, 88], ['ship', 'The Sunken Star', 188, -78, -9],
   ['palace', 'Winter Palace', 34, -302], ['spring', 'Hot Spring', -50, -335], ['hollow', 'Frozen Hollow', -60, -379], ['fort', 'Snowball Fort', -12, -282], ['village', 'Treetop Village', -414, 27, 16], ['birds', 'The Four Stone Birds', -336, -47], ['paco', 'Paco\'s Dance Floor', -306, -33],
+  ['dig', 'Digby\'s Dig', 292, -88], ['cave', 'Painted Cave', 338, -60], ['bazaar', 'The Bazaar', 372, -42], ['fire', 'Story Fire', 300, 18],
 ].map(([id, name, x, z, y]) => ({ id, name, x, z, y }));
 // Golden feathers: [x, z, height above ground, or fixed height with true]
 export const GOLD = [[0, -34, 36.2, 1], [-84, -80, 2], [50, 28, -4.6, 1], [-41, 46, 1], [122, -108, 1], [38, 78, 3.4], [-26, 96, 3.4], [64, -104, 1], [-104, 48, 11.4], [95, -66, 1], [-120, -20, 1], [20, 118, 1], [80, 76, 6], [-8, -301, 1],
-  [-28, -372, 2], [42, -372, 9.4], [66, -330, 1], [-314, 47, 11.6], [-386, -11, 2], [-356, -7, -3, 1], [-395, 60, 1], [368, -76, 2], [312, -60, 2], [372, -8, 12.4], [402, -40, 1], [340, -4, -4, 1], [15, 342, 20.8, 1], [69, 320, 26], [15, 441, 2.6, 1], [-40, 330, 1], [150, 175, 96, 1], [178, 196, 104, 1], [188, -78, -7.5, 1], [-190, -165, 4.4], [212, 40, 4.4], [165, -215, 4.4], [-81.4, -291.6, 4.75, 1], [-12, -276, 1], [-412, 55, 20.8, 1], [-336, -48.6, 9.2, 1]].map(([x, z, h, abs], i) => ({ i, x, z, y: abs ? h : height(x, z) + h }));
+  [-28, -372, 2], [42, -372, 9.4], [66, -330, 1], [-314, 47, 11.6], [-386, -11, 2], [-356, -7, -3, 1], [-395, 60, 1], [368, -76, 2], [312, -60, 2], [372, -8, 12.4], [402, -40, 1], [340, -4, -4, 1], [15, 342, 20.8, 1], [69, 320, 26], [15, 441, 2.6, 1], [-40, 330, 1], [150, 175, 96, 1], [178, 196, 104, 1], [188, -78, -7.5, 1], [-190, -165, 4.4], [212, 40, 4.4], [165, -215, 4.4], [-81.4, -291.6, 4.75, 1], [-12, -276, 1], [-412, 55, 20.8, 1], [-336, -48.6, 9.2, 1], [292, -88, 11.5], [298, 26, 2]].map(([x, z, h, abs], i) => ({ i, x, z, y: abs ? h : height(x, z) + h }));
 export const CHESTS = [[-90, -70], [38, 74], [-104, 45], [-22, 92], [120, -106], [-14, -320], [-26, -392], [-314, 38, 4], [-386, 2], [372, -20], [308, -58], [15, 348], [66, 326], [158, 170, 88.1], [184, -74, -10.7]].map(([x, z, y], i) => ({ i, x, z, y: y ?? height(x, z) }));
 
 // Boxes you can stand on: x, z, half width, half depth, bottom, top
@@ -145,7 +147,7 @@ export function buildIsle(w, k) {
   const items = [], mix = { snow: 'fish fluff twig stone seed', jungle: 'berry bug nectar worm moss twig stone', desert: 'seed bug berry stone twig', harbor: 'seed worm twig moss fluff stone berry' }[I.id].split(' '), q = rng(700 + k); let id = 6000 + k * 200, n = 0, t = 0;
   while (n < 78 && t++ < 3000) { const type = mix[n % mix.length], a = q() * 6.283, d = Math.sqrt(q()) * (I.r + (type === 'fish' ? 24 : -8)), x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d; let y = height(x, z), u = 0; if (type === 'fish') { if (y > -2.5) continue; y = lerp(-1, y + .7, q()); u = 1; } else if (y < 1.2 || y > 34 || SOLIDS.some(s => Math.abs(x - s[0]) < s[2] + 1 && Math.abs(z - s[1]) < s[3] + 1)) continue; if (type === 'bug') y += 1.6 + q() * 4; if (type === 'nectar') y += .3; if (type === 'berry') y += .15; items.push({ id: id++, type, x, y, z, u, ph: q() * 6.3, taken: 0, special: type === 'stone' && n % 2 ? I.stone : -1 }); n++; }
   // Newer buildings go up last, so that everything lying about keeps its place
-  ({ snow: frost, jungle })[I.id]?.build(w, I, g); w.addItems(items.filter(i => i.u || !SOLIDS.some(s => i.y < s[5] && i.y > s[4] - 1 && Math.abs(i.x - s[0]) < s[2] && Math.abs(i.z - s[1]) < s[3])));
+  ({ snow: frost, jungle, desert: mesa })[I.id]?.build(w, I, g); w.addItems(items.filter(i => i.u || !SOLIDS.some(s => i.y < s[5] && i.y > s[4] - 1 && Math.abs(i.x - s[0]) < s[2] && Math.abs(i.z - s[1]) < s[3])));
 }
 function beam(g, w, x, y, z) { const b = new THREE.Group(), geo = new THREE.ConeGeometry(5, 60, 12, 1, true).translate(0, -30, 0).rotateX(-1.57); for (const k of [0, Math.PI]) { const o = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#fff3b8', transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); o.rotation.y = k; b.add(o); } b.position.set(x, y, z); g.add(b); w.movers.push(t => { b.visible = w.night > .1; b.rotation.y = t * .5; b.children.forEach(o => { o.material.opacity = .16 * w.night; }); }); }
 // Reef and sky treats belong to no island
