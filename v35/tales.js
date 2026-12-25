@@ -121,15 +121,18 @@ export function makeTales(X) {
     if (s.give) { sfx.ring(); toast(`You got: ${RARE[s.give][0]}`, 3500); } if (step(t)) { earn(4, 2); if (!s.give) toast('New clue in your journal'); }
     else { earn(t.seeds, 10); if (t.home && !S.homeware.includes(t.home)) S.homeware.push(t.home); sfx.good(); burst('star', X.headOf(me), 30, { spread: 2, up: 5 }); setTimeout(() => toast(`${t.name}: finished! ${t.seeds} seeds${t.home ? ` and ${RECIPES.find(r => r.id === t.home).name.toLowerCase()} for your nest` : ''}`, 6000), s.give ? 2500 : 0); } touch();
   }
+  // What a neighbor has said so far, story by story: unfinished ones first. fresh: nobody has said anything newer in that story
+  const told = f => TALES.map(t => { const said = t.steps.slice(0, at(t)).filter(s => s.talk), s = said.filter(s => s.talk === f.id).pop(); return s && { say: s.say, open: !!step(t), fresh: !!step(t) && s === said.at(-1) }; }).filter(Boolean).sort((a, b) => b.fresh - a.fresh || b.open - a.open);
+  const quote = t => { const s = t.steps.slice(0, at(t)).filter(s => s.talk).pop(); return s && h('p.quote', h('b', folk.find(f => f.id === s.talk).name), ` “${s.say}”`); }, again = t => { const s = t.steps.slice(0, at(t)).filter(s => s.read).pop(); return s && h('button.btn.small.alt', { onclick: () => letter(s) }, 'Read the message again'); };
   const letter = s => sheet('letter', s.head || 'A message from the First Flock', () => s.read.map(l => h('p', { style: { fontSize: '18px', lineHeight: '1.45' } }, s.head ? l : `“${l}”`)));
   // Where the next step is, for the arrow
   function where(s) { const door = id => { const d = play.doorAt(ROOMS.find(r => r.id === id)); return V3(d[0], (d[4] > 0 ? d[4] : Math.max(0, ground(d[0], d[1]))) + 3, d[1]); }; if (s.use === 'circle') return V3(38, ground(38, 78) + 3, 78); if (s.use === 'skydoor') return door('dawn'); if (s.talk) { const f = folk.find(f => f.id === s.talk); return f.in ? door(f.in) : X.headOf(f).add(V3(0, .8, 0)); } if (s.do === 'birds') return V3(-336, ground(-336, -47) + 4, -47); if (s.do === 'light' || s.use === 'paint') return door('echo'); if (s.do === 'raced') return V3(382, ground(382, 16) + 4, 16); if (s.do === 'bones' && world.dunes?.bones) { const b = world.dunes.bones.filter(b => !S.lands.bones[b.id]).sort((a, b) => a.p.distanceTo(me.p) - b.p.distanceTo(me.p))[0]; if (b) return b.p.clone().add(V3(0, 2, 0)); } if (s.use === 'fire') return V3(300, ground(300, 18) + 3, 18); if (s.do === 'wheel' || s.use === 'niche') return door('cabin'); if (s.use === 'dino' || s.do === 'bones') return V3(292, ground(292, -88) + 5, -88); if (s.find) { const q = lie.find(q => q.s === s); return q.room ? door(q.room) : q.p.clone().add(V3(0, 1.5, 0)); } return s.use === 'frozen' ? door('palace') : s.use === 'altar' ? door('vault') : V3(-50, ground(-50, -335) + 3, -335); }
   // One floating mark for each neighbor who has something to say
   const marks = new Map(), markFor = f => { if (!marks.has(f)) { const o = X.label('!', { bg: '#ffc93c', color: '#3b1f3f' }); scene.add(o); marks.set(f, o); } return marks.get(f); }; let list = [], slow = 9;
   return {
-    has, step, at, lie, next, where,
+    has, step, at, lie, next, where, told,
     // What somebody says when a story has reached them
-    talk(f) { const t = TALES.find(t => ready(t) && step(t)?.talk === f.id && (!step(t).take || has(step(t).take))); if (!t) return null; const s = step(t); next(t); return s.say; },
+    talk(f) { const t = TALES.find(t => ready(t) && step(t)?.talk === f.id && (!step(t).take || has(step(t).take))); if (!t) return told(f).find(q => q.fresh)?.say || null; const s = step(t); next(t); return s.say; },
     // Something can be used here: a button for it, if you have what it takes
     use(id, add, pr = .05) { for (const t of TALES) { const s = step(t); if (ready(t) && s?.use === id && (!s.take || has(s.take))) { add(s.text, () => { next(t); burst('snow', me.p, 20, { spread: 2, up: 3 }); if (s.read) { letter(s); X.redo?.(); } else if (s.say && !s.take) sheet('letter', 'Old writing', () => h('p', { style: { fontSize: '19px' } }, s.say)); else if (s.say) toast(s.say, 5000); }, pr); return true; } } return false; },
     // Something happened in the world. If a story was waiting for it, or gets there later, it moves on.
@@ -143,9 +146,9 @@ export function makeTales(X) {
     page() {
       const held = Object.keys(RARE).filter(has), on = TALES.filter(t => at(t) && step(t)), fresh = TALES.filter(t => !at(t) && ready(t)), old = TALES.filter(t => !step(t)), far = s => h('button.btn.small.alt', { onclick: () => { X.lead(s.talk ? folk.find(f => f.id === s.talk).name : 'The next clue', () => where(s)); X.shut(); toast('Follow the yellow arrow', 3000); } }, 'Show me where');
       return [h('p.dim', 'Rare things from one place open something in another. Look for neighbors with a yellow mark.'), held.length > 0 && h('div.gems', held.map(id => h('div.gem', h('i', { style: { background: `linear-gradient(135deg,#fff8,transparent 55%),${RARE[id][1]}` } }), RARE[id][0], h('small', RARE[id][2])))),
-        ...on.map(t => h('div.card', h('b', t.name), h('small', t.part), h('p', step(t).clue), h('div.wrap', far(step(t))), h('small.did', t.steps.slice(0, at(t)).map(s => s.did).join(' ')))),
+        ...on.map(t => h('div.card', h('b', t.name), h('small', t.part), h('p', step(t).clue), h('div.wrap', far(step(t)), again(t)), quote(t), h('small.did', t.steps.slice(0, at(t)).map(s => s.did).join(' ')))),
         fresh.length > 0 && h('h3', 'Rumors'), ...fresh.map(t => h('div.card', h('b', t.name), h('small', t.part), h('p', t.steps[0].clue), h('div.wrap', far(t.steps[0])))),
-        old.length > 0 && h('h3', 'Finished'), ...old.map(t => h('div.card', h('b', `✓ ${t.name}`), t.more && h('p', t.more), h('small.did', t.steps.map(s => s.did).join(' ')), t.steps.some(s => s.read) && h('div.wrap', h('button.btn.small.alt', { onclick: () => letter(t.steps.find(s => s.read)) }, 'Read the message again'))))];
+        old.length > 0 && h('h3', 'Finished'), ...old.map(t => h('div.card', h('b', `✓ ${t.name}`), t.more && h('p', t.more), h('small.did', t.steps.map(s => s.did).join(' ')), quote(t), again(t) && h('div.wrap', again(t))))];
     },
   };
 }
