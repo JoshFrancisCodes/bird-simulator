@@ -7,7 +7,7 @@ import { h, toast } from './ui.js';
 import { hiss, tone, sfx } from './audio.js';
 
 const FAR = 36, BACK = 22, SIDE = 20, WIDE = 84, HIGH = 112, MOST = 2.2, TAU = Math.PI * 2, NAMES = { loop: 'Loop the loop', roll: 'Barrel roll', dive: 'Power dive', big: 'Rocket loop', twirl: 'Twirl', spin: 'Spin jump', bounce: 'Dive bounce', leap: 'Dolphin leap', skip: 'Water bounce', skim: 'Skim', swift: 'Speed swim', gap: 'Tight gap' };
-export const MOVES = [['dive', 'Hold Flap and drag it down. Diving builds up speed'], ['bounce', 'Dive at the ground, and pull back up just as you hit it (or tap Flap). The better the timing, the bigger the speed boost'], ['skip', 'The same on water: pull up just as you hit it'], ['skim', 'Come out of a dive just above the water, and slide along it'], ['swift', 'Keep diving into the water to shoot along below it'], ['leap', 'Swim up fast and burst out of the water'], ['gap', 'Fly or swim fast through a tight gap'], ['roll', 'Hold Flap and drag it far to the side'], ['loop', 'Hold Flap and drag it up, really high'], ['big', 'Do a power dive, then a loop'], ['twirl', 'Spin the stick around and around'], ['spin', 'Tap Flap while you twirl']].map(([k, t]) => [k, NAMES[k], t]);
+export const MOVES = [['dive', 'Hold Flap and drag it down. Diving builds up speed'], ['bounce', 'Dive at the ground, and pull back up just as you hit it (or tap Flap). The better the timing, the bigger the speed boost'], ['skip', 'The same on water: pull up just before you hit it'], ['skim', 'Come out of a dive just above the water, and slide along it'], ['swift', 'Keep diving into the water to shoot along below it'], ['leap', 'Dive into the water, then pull up. You swoop down, around and out again'], ['gap', 'Fly or swim fast through a tight gap'], ['roll', 'Hold Flap and drag it far to the side'], ['loop', 'Hold Flap and drag it up, really high'], ['big', 'Do a power dive, then a loop'], ['twirl', 'Spin the stick around and around'], ['spin', 'Tap Flap while you twirl']].map(([k, t]) => [k, NAMES[k], t]);
 
 export function makeTricks(X) {
   const { S, me, friends, burst, earn, touch, btn } = X; let from = null, pull = null, bend = 0, armed = true, t = 0, kind = null, side = 0, V = 0, last = 0, air = 0, lastAt = -9, chain = 0, blow = 0;
@@ -36,15 +36,15 @@ export function makeTricks(X) {
   function contact(on) { const now = clock(); if (now - slam < .6 || X.still()) return; slam = now; hold = me.zip; slamOn = on; }
   function bounce(late) { const best = late < .17, water = slamOn === 'water'; me.zip = Math.max(me.zip, hold); boost(best ? .5 : late < .35 ? .22 : 0, best ? 'Perfect!' : late < .35 ? 'Nice!' : '', best); slam = -9; if (me.mode === 'under') me.p.y = .1; if (water) { sfx.splash(); burst('drop', me.p, 16, { up: 5, fall: 9, spread: 1.4 }); } go(); bounced = water ? 'skip' : 'bounce'; if (best) tone(784, 1568, .25, { v: .18 }); return hop('bounce', 9.5 + me.zip * 3.4); }
   // Flap was tapped, or pulled up out of a dive: does a twirl or a hard landing turn that into something bigger?
-  function leap() {
+  function leap(soon) {
       if (X.still() || me.room) return false; if (kind && kind !== 'bounce') return false; if (me.twirl > 0) return hop('spin', 14); const late = clock() - slam;
-      if (late < .5 && (me.mode !== 'under' || late < .35)) return bounce(late);
+      if (late < .5 && (me.mode !== 'under' || soon || late < .1)) return bounce(soon ? 0 : late); // once you are under water it is too late: your speed carries you down
       if (me.mode === 'fly' && !me.goal && me.v.y < -9) { const g = X.ground(me.p.x, me.p.z), h = me.p.y - Math.max(0, g); if (h < -me.v.y * .13) { contact(g < -.12 ? 'water' : 'land'); me.p.y -= h * .8; return bounce(0); } } // a touch early counts too
       return false;
     }
   function aim(dx, dy) { // where the thumb has dragged the button to
     // Pulling back up out of a dive, right when you hit something, bounces you off it. The thumb then starts over from where it is
-    low = Math.max(low, dy); if (low > FAR && low - dy > 16) { low = dy; pulled = clock(); if (leap()) { pulled = -9; from.y += dy; dy = low = 0; } }
+    low = Math.max(low, dy); if (low > FAR && low - dy > 18) { low = dy; const wet = me.mode === 'under'; if (!wet) pulled = clock(); if (wet || leap()) { pulled = -9; from.y += dy; dy = low = 0; } }
     const d = Math.hypot(dx, dy), was = pull, across = Math.abs(dx) > Math.abs(dy) * 1.1, side = pull === 'left' || pull === 'right', wide = Math.min(WIDE, Math.max(44, (dx > 0 ? innerWidth - from.x : from.x) - 7)); // near the edge of the screen there is less room to drag
     if (across && Math.abs(dx) > (side ? SIDE - 6 : SIDE)) pull = dx > 0 ? 'right' : 'left'; else if (!across && d > (pull && !side ? BACK : dy > 0 ? FAR + 6 : FAR)) pull = dy < 0 ? 'up' : 'down'; else pull = null;
     bend = pull ? clamp((Math.abs(dx) - SIDE + 8) / (wide * .8 - SIDE + 8), 0, 1) * (dx > 0 ? 1 : -1) : 0; if (Math.abs(dx) < wide * .7 && dy > -HIGH * .7) armed = true;
@@ -65,7 +65,7 @@ export function makeTricks(X) {
     // Runs before normal flying. 'loop' means the whole movement is taken care of here.
     step(dt, sx = 0, sy = 0) {
       whirl(dt, sx, sy); if (me.mode === 'fly') fell = me.v.y; else { if (me.mode === 'walk' && fell < -10) { contact('land'); hiss(.2, 160, { v: .4 }); tone(90, 45, .2, { v: .4 }); burst('puff', me.p, 12, { spread: 2.2, size: .5, up: .8 }); } fell = 0; } if (me.mode === 'under' && me.p.y < -2.2) deep = clock();
-      if (slam - pulled < .2 && slam >= pulled && clock() - slam < .2 && from) { pulled = -9; if (leap()) { from.y += low; low = 0; pull = null; bend = 0; me.flap = true; } }
+      if (slam - pulled < .25 && slam >= pulled && clock() - slam < .2 && from) { pulled = -9; if (leap(1)) { from.y += low; low = 0; pull = null; bend = 0; me.flap = true; } }
       if (me.mode !== 'fly' || me.p.y > .3) skimT = 0; const turned = pull === 'left' || pull === 'right';
       if (me.mode === 'under' && !me.rail && !X.still()) { // speed lasts under water too
         if (kind) end(); me.trick = 0; air = 0; me.zip = Math.max(0, me.zip - dt * (Math.hypot(sx, sy) < .15 && !pull && !me.flap ? 1 : .13) * (.6 + me.zip * .6)); if (me.zip > .3) { if ((swift += dt) > 1 && swift - dt <= 1) did('swift'); if ((blow -= dt) < 0) { blow = .06; burst('drop', me.p, 1, { size: .16, spread: .7, up: .4, life: .9 }); } } else swift = 0; return pull === 'down' ? 'down' : turned ? 'carve' : null;
