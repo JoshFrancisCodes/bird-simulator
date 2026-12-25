@@ -2,6 +2,7 @@
 import { THREE, Mesher, G, FLAT, SOFT, TREE, PROP, stick, rng, hash, noise, lerp, smooth, label } from './kit.js';
 import { height, glow } from './world.js';
 import { ROOMS } from './more.js';
+import { islandCannon } from './cannons.js';
 import * as frost from './frost.js';
 import * as jungle from './jungle.js';
 import * as mesa from './mesa.js';
@@ -114,7 +115,7 @@ function islets(w) { const g = group(w, 0, 0, 999), m = new Mesher(), land = new
 // Built one by one after the game has started, so that loading stays quick: first the islands, then what lies between them
 export const MORE = [sea.build, islets2.build, sky2.build, buildRink];
 export function buildIsle(w, k) {
-  const I = ISLES[k], g = group(w, I.x, I.z, 470), m = new Mesher(), T = new Mesher(), r = rng(300 + k), pts = [], X = I.x, Z = I.z; ground(I, g);
+  const I = ISLES[k], g = group(w, I.x, I.z, 470), m = new Mesher(), T = new Mesher(), r = rng(300 + k), pts = [], X = I.x, Z = I.z; ground(I, g); islandCannon(m, g, w, I.id);
   if (I.id === 'snow') {
     scatter(I, r, 34, 8, (x, z, y) => y < 20 && near(x, z, 32, 20) > 20 && near(x, z, -8, 30) > 16 && near(x, z, 42, -27) > 9, (x, z) => pine(T, w, x, z, .75 + r() * .5, r));
     m.add(G.disc, '#bfe9f7', { at: [X + 32, 1.72, Z + 20], s: [16, .12, 16] }); for (let i = 0; i < 12; i++) m.add(G.box, '#e6f8ff', { at: [X + 32 + (r() - .5) * 22, 1.79, Z + 20 + (r() - .5) * 22], rot: [0, r() * 3, 0], s: [3 + r() * 4, .02, .09] });
