@@ -39,7 +39,8 @@ export function makeTricks(X) {
       if (kind === 'loop') { const w = TAU / (1.05 + me.zip * .15); t += dt * w; if (t >= TAU) { me.v.set(Math.sin(me.yaw) * V, 1, Math.cos(me.yaw) * V); end(1); return null; } me.loop = t; me.v.set(Math.sin(me.yaw) * V * Math.cos(t), V * Math.sin(t), Math.cos(me.yaw) * V * Math.cos(t)); return 'loop'; }
       return down ? 'down' : kind === 'roll' ? 'roll' : (pull === 'left' || pull === 'right') ? 'carve' : null;
     },
-    carve: () => pull === 'right' ? -bend : bend, // how hard to turn: a little drag is a little turn hit: () => { if (kind) end(); },
+    carve: () => pull === 'right' ? -bend : bend, // how hard to turn: a little drag is a little turn
+    hit: () => { if (kind) end(); },
     // A friend's tricks, seen from here
     seen(f, k) { if (k && k !== f.trickN) { f.trickT = 0; f.trickK = k === 1 ? 'loop' : k === 4 ? 'dive' : 'roll'; f.trickAt = clock(); } if (k || f.trickN !== 4) f.trickS = k || f.trickS; f.trickN = k; },
     look(f, dt) { if (f.trickT == null || f.trickS === 4) return {}; f.trickT += dt / (f.trickS === 1 ? 1.1 : .65); if (f.trickT >= 1) { f.trickT = null; return {}; } return f.trickS === 1 ? { loop: f.trickT * TAU } : { rolling: (f.trickS === 2 ? -1 : 1) * TAU * f.trickT }; },
