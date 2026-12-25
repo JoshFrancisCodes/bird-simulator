@@ -186,7 +186,7 @@ export class World {
     const n = this.night = smooth(.7, .77, p) * (1 - smooth(.95, 1, p)); this.skyU.night.value = n; this.skyU.sc.value.copy(this.sun.color);
     const a = n > .5 ? Math.PI * lerp(.25, .75, (p - .72) / .28) : Math.PI * clamp(.1 + p / .72 * .8, .1, .9), dir = tmpV.set(Math.cos(a), Math.sin(a) * .9 + .12, .45).normalize(); this.skyU.sun.value.copy(dir);
     this.sun.position.copy(me).addScaledVector(dir, 80); this.sun.target.position.copy(me); this.dome.position.copy(cam.position);
-    const under = cam.position.y < .05, f = this.scene.fog; if (under) { f.color.set('#1f8fae').lerp(tmpC.set('#0b3350'), n * .7); f.near = 1; f.far = 34; } else { f.color.copy(this.skyU.b.value); f.near = 110; f.far = 520; }
+    const under = cam.position.y < .05, f = this.scene.fog; if (under) { f.color.set('#1f8fae').lerp(tmpC.set('#0b3350'), n * .7); f.near = 4; f.far = 72; } else { f.color.copy(this.skyU.b.value); f.near = 110; f.far = 520; }
     this.dome.visible = !under; this.scene.background = under ? f.color : null; this.under = under;
     this.clouds.rotation.y = T * .0025 % 6.2832; this.gulls.forEach((g, k) => { const c = k < 8 ? 1 : -1, s = T * .16 * c + (k % 8) * .11, R = k < 8 ? 46 : 78, w = Math.sin(T * 7 + k); g.position.set(Math.cos(s) * R + (k < 8 ? 10 : -20), 34 + (k % 8 % 3) * 2 + c * 5, Math.sin(s) * R + (k % 2) * 3); g.rotation.y = -s + (c > 0 ? 0 : Math.PI); g.scale.y = 1.3 + w * 2.4; });
     this.builds[1].children.forEach(o => { if (o.isPoints) o.material.opacity = .35 + n * .65; });
