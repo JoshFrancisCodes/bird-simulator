@@ -71,6 +71,7 @@ export function makeReef(X) {
     if (!free() || !cells.size) return; const cx = Math.floor(p.x / 5), cz = Math.floor(p.z / 5);
     for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const [x, y, z, r] of cells.get((cx + i) * 4096 + cz + j) || []) {
       n.set(p.x - x, p.y + .35 - y, p.z - z); const d = n.length(), R = r + .42; if (d >= R || d < .001) continue; n.divideScalar(d); p.addScaledVector(n, R - d); const l = v.length(), hit = -v.dot(n); if (hit <= 0) continue; v.addScaledVector(n, hit);
+      if (l > 1.5 && hit / l > .7) me.yaw += (n.x * Math.cos(me.yaw) - n.z * Math.sin(me.yaw) >= 0 ? 1 : -1) * .05; // straight into it: turn aside instead of standing still
       if (l > 6) { const k = hit / l, to = Math.atan2(v.x, v.z); if (D(v.x, v.z) > 1 && k < .8) me.yaw += angle(to - me.yaw) * .35; if (X.clock - bump > .35 && k > .3) { bump = X.clock; me.zip *= 1 - k * .6; hiss(.12, 200, { v: .3 * k }); tone(110, 60, .12, { v: .25 * k }); burst('puff', p, 4, { size: .3 }); } }
     }
   }
@@ -86,10 +87,16 @@ export function makeReef(X) {
     const record = !best || s < best; if (record) S.runs[R.id] = s; const pay = (best ? 0 : 15) + (play.once('run', 8) ? 4 : 0) + (best && record ? 5 : 0); if (pay) earn(pay, 2); touch(); burst('star', me.p, 20, { spread: 3, up: 4 }); [0, 4, 7, 12].forEach((k, i) => tone(523 * 2 ** (k / 12), 523 * 2 ** (k / 12), .3, { t: i * .09, v: .18 }));
     toast(`${R.name}: ${s} seconds, ${got} of ${all} gaps.${record && best ? ' A new best!' : record ? '' : ` Your best is ${best}`}${pay ? ` ${pay} seeds` : ''}`, 5000);
   }
+  // Fly at an opening and it helps a little: you drift toward its middle
+  function guide(p, dt) {
+    const v = me.v, l = v.length(); if (l < 8) return; let best = null, near = 17;
+    for (const R of live) { if (D(p.x - R.g.userData.x, p.z - R.g.userData.z) > 125) continue; for (const q of R.gates) { const dx = q.p.x - p.x, dy = q.p.y - .3 - p.y, dz = q.p.z - p.z, to = (dx * v.x + dy * v.y + dz * v.z) / l; if (to < .5 || to > near) continue; const across = Math.abs(v.x * q.fx + v.z * q.fz) / l, ex = dx - v.x / l * to, ey = dy - v.y / l * to, ez = dz - v.z / l * to; if (across < .5 || D(ex, ey, ez) > q.r + 1.5) continue; near = to; best = [ex, ey, ez]; } }
+    if (best) { const k = 1 - Math.exp(-3 * dt); p.x += best[0] * k; p.y += best[1] * k; p.z += best[2] * k; }
+  }
   function tick(dt) {
     if (live.length < RUNS.length && (wait -= dt) < 0) { wait = 1.5; live.push(build(world, RUNS[live.length], live.length)); }
     const p = me.p; if (free() && was.distanceTo(p) < 6) for (const R of live) { if (D(p.x - R.g.userData.x, p.z - R.g.userData.z) > 125) continue; R.gates.forEach((q, i) => { const a = (was.x - q.p.x) * q.fx + (was.z - q.p.z) * q.fz, b = (p.x - q.p.x) * q.fx + (p.z - q.p.z) * q.fz; if (a * b > 0 || a === b) return; const k = a / (a - b); if (D(lerp(was.x, p.x, k) - q.p.x, lerp(was.y, p.y, k) + .3 - q.p.y, lerp(was.z, p.z, k) - q.p.z) < q.r) pass(R, q, i); }); }
-    was.copy(p); if (run && (X.clock - run.t > 90 || !free() || D(p.x - run.R.g.userData.x, p.z - run.R.g.userData.z) > 135)) run = null;
+    if (free() && (me.mode === 'under' || me.mode === 'fly') && !me.dive) guide(p, dt); was.copy(p); if (run && (X.clock - run.t > 90 || !free() || D(p.x - run.R.g.userData.x, p.z - run.R.g.userData.z) > 135)) run = null;
   }
   const nearest = () => RUNS.flatMap(R => [spot(R, 2, 2), spot(R, 204, 2)]).sort((a, b) => D(a.x - me.p.x, a.z - me.p.z) - D(b.x - me.p.x, b.z - me.p.z))[0];
   const page = () => [h('h3', 'Sea runs'), h('p.dim', 'Four rows of arches and caves in the sea around the home island. Go from one end to the other through as many gaps as you can. The little lights show the way.'), ...RUNS.map(R => h('div.row', h('div', R.name), h('b', S.runs[R.id] ? `${S.runs[R.id]} s` : 'Not yet'))), h('div.row', h('div', 'All four in one go', h('small', 'Fly from the end of one straight into the next')), h('b', S.runs.all ? `${S.runs.all} s` : 'Not yet'))];
