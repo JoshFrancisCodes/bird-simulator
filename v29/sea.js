@@ -93,7 +93,7 @@ export function play(L) {
     acts(add) {
       if (!here() || !land()?.whale) return; const l = land(); if (dive) return add('Stop the dive', () => stop(), 3);
       if (near(l.turtle.home, 5.5) && P.y > -4 && P.y < 3) add('Ride Sheldon the turtle', ride, .1); for (const c of l.clams) if (near(c.p, 2.7) && P.y < c.p.y + 3.4) add('Take the pearl', () => clam(c), .1);
-      if (near(l.door, 3.6) && P.y < BED + 4.5) add('Swim inside', () => { L.X.play.enter(ROOMS.find(r => r.id === 'cabin')); stamp('sea', 'cabin'); toast('There is air in here! You can breathe', 3500); }, .05); if (near(l.start, 5) && P.y < l.start.y + 5) add('Dive the rings', () => { dive = { i: 0, t: 0, dry: 0 }; toast('Dive under and swim through every ring. They give you air!', 4000); }, .1);
+      if (near(l.door, 3.6) && P.y < BED + 4.5 && !L.X.play.door()) add('Swim inside', () => { L.X.play.enter(ROOMS.find(r => r.id === 'cabin')); stamp('sea', 'cabin'); toast('There is air in here! You can breathe', 3500); }, .05); if (near(l.start, 5) && P.y < l.start.y + 5) add('Dive the rings', () => { dive = { i: 0, t: 0, dry: 0 }; toast('Dive under and swim through every ring. They give you air!', 4000); }, .1);
     },
     tick(dt, t) {
       const l = land(), c = L.X.clock, R = me.room === 'cabin' && L.X.play.room; if (R?.helm && R.spin) R.helm.rotation.z += ((R.aim || 0) - R.helm.rotation.z) * Math.min(1, dt * 4);

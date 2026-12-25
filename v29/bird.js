@@ -153,7 +153,7 @@ export class Bird {
     if (air) {
       this.ph += dt * (s.mode === 'under' ? 9 : hov ? 46 : s.flap ? 17 : s.speed > 4 ? 3 : 11) / Math.sqrt(this.scale);
       const amp = s.mode === 'under' ? .5 : hov ? .7 : s.flap ? .85 : s.speed > 4 ? .1 : .6;
-      wa = sin(this.ph) * amp + .12; wt = sin(this.ph - .9) * amp * .7; tilt = Math.max(-.7, Math.min(1, -s.vy * .055)); roll = s.bank || 0; hx = -tilt * .6; y = -this.leg * .6 + sin(this.ph) * -.04;
+      wa = sin(this.ph) * amp + .12; wt = sin(this.ph - .9) * amp * .7; tilt = Math.max(-.7, Math.min(1, -s.vy * .055)); roll = s.bank || 0; hy = roll * -.4; hx = -tilt * .6; y = -this.leg * .6 + sin(this.ph) * -.04;
       if (s.vy < -9) { want = .45; wa = .5; wt = .2; }
     } else if (s.mode === 'swim') { y = -this.leg - .2 + sin(t * 2 + this.ph) * .035; tilt = -.05; hx = 0; legSwing = sin(t * 9) * .4; }
     else if (s.speed > .3) { const p = t * Math.min(15, 7 + s.speed * 1.6); y = Math.abs(sin(p)) * .1; legSwing = sin(p) * .7; hz = sin(p * 2) * .06; }
