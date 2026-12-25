@@ -6,7 +6,7 @@ import { design, load, tidy, CODE } from './drawn.js';
 import { FISH, BUGS, SHELLS, MATS, CROPS, TREATS, RECIPES, KINDS, PERKS, ROOMS, ROOM_Y, DEN_DOOR, denOf, DEN_SPOTS, DEN_WALLS, DEN_FLOORS, nookOf, nookSpots, NOOK_WALLS } from './more.js';
 import { spotsOf, buildRoom, giftAt, fishShape, bugShape, shellShape } from './rooms.js';
 import { ISLES, PLACES, GOLD, isleAt } from './isles.js';
-import { OAK } from './world.js';
+import { OAK, SIZE } from './world.js';
 import { freshLands } from './lands.js';
 import { $, h, hearts, bar, toast, sheet, refresh, shut, opened, mark } from './ui.js';
 import { tone, hiss, sfx, call } from './audio.js';
@@ -211,7 +211,15 @@ export function makePlay(X) {
   function launch() { if (clock() < fwT) return; if (S.seeds < 4) return toast('You need 4 seeds'); fwT = clock() + .6; S.seeds -= 4; const p = V3(-21 + (Math.random() - .5) * 26, ground(-21, -31) + 26 + Math.random() * 12, -31 + (Math.random() - .5) * 26); X.boom(p, fw.c, fw.s); net.send({ k: 'boom', p: p.toArray().map(v => +v.toFixed(1)), c: fw.c, s: fw.s }, { sure: true }); touch(); }
   const cannon = () => sheet('cannon', 'Where to?', () => [h('p', 'Hold on to your feathers.'), h('div.wrap', [...ISLES.map(I => [I.name, I.x + 12, I.z + 12, 16]), ['Cloud Garden', 156, 176, 4, 88], ['Straight up!', 21, -20, 118]].map(([t, x, z, up, y]) => h('button.btn.small', { onclick: () => { shut(); fire(V3(x, (y ?? Math.max(0, ground(x, z))) + up, z)); } }, t)))]);
   function fire(to) { me.p.set(21, ground(21, -27) + 2.6, -27); me.mode = 'fly'; me.perch = me.goal = null; const a = Math.atan2(to.x - 21, to.z + 27); if (world.cannon) world.cannon.rotation.set(.7, a, 0, 'YXZ'); me.yaw = a; X.view(a); me.shot = { t: -1.8, T: clamp(flat(to, me.p) / 75, 1.8, 6), from: me.p.clone(), to }; toast('3… 2… 1…', 1700); for (const i of [0, 1, 2]) tone(440, 440, .15, { t: i * .6, v: .3 }); }
-  function shotStep(dt) { const q = me.shot; const was = q.t; q.t += dt; if (q.t < 0) { me.p.copy(q.from); me.v.set(0, 0, 0); return; } if (was < 0) { tone(120, 35, .6, { v: .7 }); hiss(.6, 400, { v: .6 }); burst('puff', q.from, 22, { size: 1, spread: 2, up: 3 }); burst('star', q.from, 14, { spread: 2, up: 6 }); } const k = Math.min(1, q.t / q.T), far = flat(q.from, q.to), o = me.p.clone(); me.p.lerpVectors(q.from, q.to, k); me.p.y = Math.min(124, me.p.y + Math.sin(k * Math.PI) * Math.min(70, far * .25)); me.v.copy(me.p).sub(o).divideScalar(Math.max(dt, .001)).clampLength(0, 40); if (Math.random() < .4) burst('puff', me.p, 1, { size: .5, up: .2 }); if (k >= 1) { me.shot = null; me.v.clampLength(0, 9); me.v.y = 0; me.noPerch = clock() + 1; } }
+  // The cannon aims at the place you picked. Lean on the stick to bend the flight, or flap to take over
+  function shotStep(dt, sx, sy) {
+    const q = me.shot, was = q.t, p = me.p; q.t += dt; if (q.t < 0) { p.copy(q.from); me.v.set(0, 0, 0); return; }
+    if (was < 0) { tone(120, 35, .6, { v: .7 }); hiss(.6, 400, { v: .6 }); burst('puff', q.from, 22, { size: 1, spread: 2, up: 3 }); burst('star', q.from, 14, { spread: 2, up: 6 }); toast('Lean to steer, or flap to take over', 2200); }
+    const k = Math.min(1, q.t / q.T), far = flat(q.from, q.to), up = far < 20, o = p.clone(); if (Math.abs(sx) > .15) me.yaw -= sx * (up ? 2 : 1.25) * dt; const v = far / q.T * clamp(1 + sy * .35, .6, 1.35) + (up ? Math.max(0, Math.hypot(sx, sy) - .15) * 16 : 0), n = Math.min(dt, q.t); p.x += Math.sin(me.yaw) * v * n; p.z += Math.cos(me.yaw) * v * n;
+    const r = Math.hypot(p.x, p.z), m = SIZE - 75; if (r > m) { p.x *= m / r; p.z *= m / r; } p.y = Math.min(124, q.from.y + (q.to.y - q.from.y) * k + Math.sin(k * Math.PI) * Math.min(70, far * .25)); p.y = Math.max(p.y, ground(p.x, p.z) + 2, 2);
+    me.v.copy(p).sub(o).divideScalar(Math.max(dt, .001)).clampLength(0, 40); me.bank = clamp(-sx, -1, 1) * .7; if (Math.random() < .4) burst('puff', p, 1, { size: .5, up: .2 }); if (k >= 1) bail(1);
+  }
+  function bail(end) { if (!me.shot || !end && me.shot.t < .5) return; me.shot = null; me.zip = 1.2; me.v.clampLength(0, 26); if (end) me.v.y = 0; me.noPerch = clock() + 1; }
   const onSwing = () => me.mode === 'perch' && me.perch?.swing != null, onWheel = () => me.mode === 'perch' && me.perch?.car != null, inBasket = () => me.mode === 'perch' && me.perch?.a !== undefined;
   // Critters and shells close enough to take
   const pickables = P => fishing ? [] : [...crit.map(q => ({ d: q.p.distanceTo(P), max: reach(), n: q.b.name.toLowerCase(), p: q.p, go: () => grab(q) })), ...shell.map(q => ({ d: q.p.distanceTo(P), max: 2.4, n: 'shell', p: q.p, go: () => scoop(q) }))].filter(q => q.d < q.max);
@@ -250,6 +258,6 @@ export function makePlay(X) {
   function msg(f, m) { const P = Array.isArray(m.p) && m.p.length === 3 && m.p.every(Number.isFinite) && V3(...m.p.map(v => clamp(v, -560, 560)));
     if (m.k === 'note' && f.room === me.room && me.room) { const n = clamp((m.v ?? m.n) | 0, 0, 11); n < 8 ? games.pling(n, .22) : games.thump(n - 8, .7); burst('note', X.headOf(f), 1); } if (m.k === 'bell') { bong(); toast(`${f.name} rang the Harbor bell`); } if (m.k === 'lamp' && P) lamp(P); if (m.k === 'conf' && P && P.distanceTo(me.p) < 90) confetti(P); if (m.k === 'swing' && world.swings[m.i]) { world.swings[m.i].amp = clamp(+m.a || .42, .42, 1.25); swingT = clock(); } }
 
-  return { wear, perk, buff, have, use, add, nameOf, setRoom, roomAt, keyOf, enter, leave, get room() { return room; }, doorAt, outdoorActs, pickables, indoorActs, tick, msg, merge, claim, greet, favors, sizeK, journal, weaving, whereAll, needsAll, shotStep, garden, resize, bye, get pal() { return pal; },
+  return { wear, perk, buff, have, use, add, nameOf, setRoom, roomAt, keyOf, enter, leave, get room() { return room; }, doorAt, outdoorActs, pickables, indoorActs, tick, msg, merge, claim, greet, favors, sizeK, journal, weaving, whereAll, needsAll, shotStep, bail, fire, garden, resize, bye, get pal() { return pal; },
     busy: () => fishing ? [{ t: fishing.phase === 'bite' ? 'PULL!' : 'Pull', go: pull, pr: 0 }] : null, nookFor, guest, treat, once: (k, n) => daily(k, n), left, mayPlace: () => room?.R.id === 'nook' && room.R.owner !== S.pid && nookIn(room.R).help === false ? 'Only the owner decorates in here' : '', extra: () => ({ plots: S.plots, den: S.den, nook: { ...S.nook, gifts: S.presents.length }, sz: sizeK(me) }), get crit() { return crit; }, get shell() { return shell; }, get fishing() { return fishing; }, cast, land, DO, bite, seaAt };
 }
