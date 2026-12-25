@@ -11,7 +11,7 @@
 <meta property="og:title" content="Featherwick"><meta property="og:description" content="Come and be a bird with me!"><meta property="og:image" content="https://joshfranciscodes.github.io/bird-simulator/share.png">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="v30/style.css">
+<link rel="stylesheet" href="v31/style.css">
 </head>
 <body class="intro">
 <canvas id="view" aria-label="The island"></canvas>
@@ -53,12 +53,12 @@
 <button id="fresh" hidden>New update! Tap to get it</button>
 <!-- Each version lives in its own folder, so a phone can never mix old and new files. See README for how to publish. -->
 <script>
-const VERSION = 30;
+const VERSION = 31;
 // Ask the server which version is newest, past every cache. An old page swaps itself for the new one.
 const renew = () => { try { sessionStorage.removeItem('moved'); } catch { } location.replace(location.pathname + '?r=' + Date.now().toString(36) + location.hash); };
 async function checkVersion(first) { try { const n = parseInt(await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()); if (!(n > VERSION)) return; const k = 'tried' + n, t = +sessionStorage.getItem(k) || 0; if (first && t < 3) { sessionStorage.setItem(k, t + 1); renew(); } else document.getElementById('fresh').hidden = false; } catch { } }
 document.getElementById('fresh').onclick = renew; checkVersion(true); setInterval(() => document.hidden || checkVersion(), 240000); document.addEventListener('visibilitychange', () => document.hidden || checkVersion());
 </script>
-<script type="module" src="v30/main.js"></script>
+<script type="module" src="v31/main.js"></script>
 </body>
 </html>
