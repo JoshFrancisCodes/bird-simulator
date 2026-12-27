@@ -5,11 +5,12 @@ import { FISH, BUGS, SHELLS, MATS, CROPS, TREATS, RECIPES, ROOMS, ROOM_Y, DEN_DO
 import { HOME, fishShape, bugShape, shellShape } from './rooms.js';
 import { addSolid, dropSolid } from './isles.js';
 import { towel } from './beach.js';
+import { COZY, WALL, CEIL, SMALL, LIE } from './cozy.js';
 import { homeAt } from './towers.js';
 import { h, sheet, shut, refresh, toast } from './ui.js';
 import { sfx } from './audio.js';
 
-export const MOST = 30, INHOME = 40; // each bird can have this many things out, and this many more in a home of their own
+export const MOST = 30, INHOME = 70; // each bird can have this many things out, and this many more in a home of their own
 const flat = p => p.y < 131 && !!homeAt(p.x, p.y, p.z);
 const bright = ['#ff5470', '#ffc93c', '#5cc8ea', '#8fd06a', '#b48bff', '#ff9ad5'], V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -24,7 +25,7 @@ const OUT = {
   camera(q) { for (let i = 0; i < 3; i++) stick(q.m, [Math.cos(i * 2.094 + .5) * .5, -.2, Math.sin(i * 2.094 + .5) * .5], [0, 1.2, 0], .05, '#8d5c33', G.tube); q.m.add(G.box, '#5cc8ea', { at: [0, 1.4, 0], s: [.62, .42, .36] }); q.m.add(G.box, '#ffffff', { at: [0, 1.4, 0], s: [.64, .12, .38] }); q.m.add(G.disc, '#3b2a3f', { at: [0, 1.4, .24], rot: [1.57, 0, 0], s: [.16, .16, .16] }); q.m.add(G.disc, '#aee3f7', { at: [0, 1.4, .33], rot: [1.57, 0, 0], s: [.11, .03, .11] }); q.m.add(G.box, '#ffc93c', { at: [.18, 1.67, 0], s: [.14, .12, .14] }); q.uses.push(['photo', 'Take a photo', 0, 2.6]); },
   arch(q) { for (let i = 0; i < 16; i++) { const a = i / 15 * Math.PI, x = Math.cos(a) * 1.7, y = i === 0 || i === 15 ? 0 : 1.6 + Math.sin(a) * 1.6; if (i < 15) { const b = (i + 1) / 15 * Math.PI, Y = i === 14 ? -.3 : 1.6 + Math.sin(b) * 1.6; stick(q.m, [x, i ? y : -.3, 0], [Math.cos(b) * 1.7, Y, 0], .08, '#8d5c33', G.tube); } } for (let i = 0; i < 54; i++) { const f = i / 53, n = 5.3 + 1.6 * 2, d = f * n; let x, y; if (d < 1.6) { x = 1.7; y = d; } else if (d > n - 1.6) { x = -1.7; y = n - d; } else { const a = (d - 1.6) / (n - 3.2) * Math.PI; x = Math.cos(a) * 1.7; y = 1.6 + Math.sin(a) * 1.6; } const k = i * 2.4; q.m.add(G.small, i % 3 ? '#4aa34d' : ['#ff8fb8', '#ffffff', '#ffd84d'][i / 3 % 3 | 0], { at: [x + Math.cos(k) * .14, y, Math.sin(k) * .18], rot: [k, k, 0], s: i % 3 ? [.24, .06, .14] : [.17, .13, .17] }); } q.perch(0, 3.3, 0); },
 };
-const TURNED = { glowy: 1 }, FLAT = { rug: 1, waverug: 1, bed: 1, towel: 1, towelb: 1, towelc: 1 }, COLOR = Object.fromEntries(CROPS.map(c => [c.id, c.c]));
+const TURNED = { glowy: 1 }, FLAT = { ...LIE, rug: 1, waverug: 1, bed: 1, towel: 1, towelb: 1, towelc: 1 }, COLOR = Object.fromEntries(CROPS.map(c => [c.id, c.c]));
 const CROP = {
   carrot(m, c) { m.add(G.cone, c, { at: [0, .1, .05], rot: [1.57, 0, 0], s: [.11, .5, .11] }); for (let i = 0; i < 3; i++) m.add(G.small, '#4d9e45', { at: [(i - 1) * .06, .12, -.28], rot: [0, (i - 1) * .4, 0], s: [.03, .03, .14] }); },
   corn(m, c) { m.add(G.ball, c, { at: [0, .12, 0], s: [.11, .11, .32], top: '#fff0a8' }); for (const k of [-1, 1]) m.add(G.small, '#6fae4a', { at: [k * .09, .08, -.14], rot: [0, k * .3, 0], s: [.05, .07, .22] }); },
@@ -49,7 +50,7 @@ const NAME = { h: id => rec(id)?.name, f: id => FOOD[id]?.name, c: id => by(CROP
 export const nameOfThing = k => typeof k === 'string' && k[1] === ':' && Object.hasOwn(NAME, k[0]) && NAME[k[0]](k.slice(2)) || '';
 export const edible = k => /^[fct]:/.test(k);
 const r2 = v => Math.round(v * 100) / 100, fin = (v, a, b) => Number.isFinite(+v) ? clamp(+v, a, b) : 0;
-export const cleanPlaced = l => (n => (Array.isArray(l) ? l : []).slice(0, MOST + INHOME).filter(p => p && typeof p.u === 'string' && p.u.length < 12 && nameOfThing(p.k)).map(p => ({ u: p.u, k: p.k, x: r2(fin(p.x, -560, 2300)), y: r2(fin(p.y, -12, 160)), z: r2(fin(p.z, -760, 760)), r: p.k[0] === 'p' ? r2(fin(p.r, 0, 8)) : fin(p.r, 0, 7) | 0 })).filter(p => flat(p) ? n[1]++ < INHOME : n[0]++ < MOST))([0, 0]);
+export const cleanPlaced = l => (n => (Array.isArray(l) ? l : []).slice(0, MOST + INHOME).filter(p => p && typeof p.u === 'string' && p.u.length < 12 && nameOfThing(p.k)).map(p => ({ u: p.u, k: p.k, x: r2(fin(p.x, -560, 2300)), y: r2(fin(p.y, -12, 160)), z: r2(fin(p.z, -760, 760)), r: p.k[0] === 'p' || p.k[0] === 'h' && WALL[p.k.slice(2)] ? r2(fin(p.r, 0, 8)) : fin(p.r, 0, 7) | 0 })).filter(p => flat(p) ? n[1]++ < INHOME : n[0]++ < MOST))([0, 0]);
 
 export function makePlaced(X) {
   const { S, me, scene, world, net, friends, play, floor, ground, touch, burst, art, stoneMesh } = X; S.placed = cleanPlaced(S.placed);
@@ -65,7 +66,7 @@ export function makePlaced(X) {
     const id = k.slice(2), g = new THREE.Group(), q = { m: new Mesher(), g, R: { x: 0, z: 0, w: 3.08, d: 3.08, h: 4 }, solids: [], perches: [], lamps: [], moves: [], uses: [], up, r: Math.random, perch(x, y, z, yaw = 0) { q.perches.push([x, y, z, yaw]); } }; let off = 0;
     const one = (geo, s) => { const o = new THREE.Mesh(geo, SOFT); o.userData.shared = 1; o.castShadow = true; o.scale.setScalar(s); g.add(o); };
     if (k[0] === 'h') {
-      if (OUT[id]) OUT[id](q); else { off = TURNED[id] ? 0 : 3; HOME[id](q, 0, -3); q.solids = q.solids.map(([x, z, a, b, c, d]) => [x, z + off, a, b, c - ROOM_Y, d - ROOM_Y]); q.perches = q.perches.map(([x, y, z, w]) => [x, y, z + off, w]); q.uses = q.uses.map(([k2, t, x, z]) => [k2, t, x, z + off]); }
+      if (OUT[id]) OUT[id](q); else if (COZY[id]) COZY[id](q); else { off = TURNED[id] ? 0 : 3; HOME[id](q, 0, -3); q.solids = q.solids.map(([x, z, a, b, c, d]) => [x, z + off, a, b, c - ROOM_Y, d - ROOM_Y]); q.perches = q.perches.map(([x, y, z, w]) => [x, y, z + off, w]); q.uses = q.uses.map(([k2, t, x, z]) => [k2, t, x, z + off]); }
       if (id === 'glowy') for (const z of [-3, 3]) { stick(q.m, [0, -.4, z], [0, 3.1, z], .08, '#8d5c33', G.tube); q.m.add(G.small, '#ffc93c', { at: [0, 3.2, z], s: .13 }); }
       if (id === 'art') for (const x of [-.6, .6]) stick(q.m, [x, -.2, -2.7], [x * .3, 3, -3.05], .06, '#8d5c33', G.tube);
     } else if (k[0] === 'f') one(art[id], 1.25); else if (k[0] === 'm') one(art[id], 1.25); else if (k[0] === 's') one(stoneMesh[id], 1.2);
@@ -77,10 +78,10 @@ export function makePlaced(X) {
     else if (k[0] === 'p') { const y = hung ? 0 : .62; q.m.add(G.box, '#ffffff', { at: [0, y, 0], s: [1.36, 1.06, .07] }); q.m.add(G.box, '#c98f57', { at: [0, y, -.03], s: [1.46, 1.16, .06] }); if (!hung) stick(q.m, [0, 0, -.45], [0, 1, -.06], .04, '#8d5c33', G.tube); const img = X.picture(id, owner), mat = new THREE.MeshBasicMaterial({ color: img ? '#ffffff' : '#e6dbe8' }), o = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .9), mat); o.position.set(0, y, .045); g.add(o); q.mat = mat; if (img) { const i = new Image(); i.onload = () => { const t = new THREE.Texture(i); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; mat.map = t; mat.needsUpdate = true; }; i.src = img; } }
     if (q.m.p.length) { const o = q.m.mesh(SOFT); o.receiveShadow = true; g.add(o); }
     if (q.lamps.length) g.add(X.glow(q.lamps));
-    if (off) { const i = new THREE.Group(); i.add(...g.children); i.position.z = off; g.add(i); }
-    return Object.assign(q, { big: k[0] === 'h' });
+    if (k[0] === 'h' && CEIL[id]) { const i = new THREE.Group(); i.add(...g.children); i.position.y = .2; g.add(i); } if (off) { const i = new THREE.Group(); i.add(...g.children); i.position.z = off; g.add(i); }
+    return Object.assign(q, { big: k[0] === 'h' && !SMALL[id] });
   }
-  const hungAt = p => { if (p.k[0] !== 'p') return false; if (p.y > 131) return p.y > ROOM_Y + 1.2; const f = homeAt(p.x, p.y, p.z); return !!f && p.y - floor(p.x, p.z, p.y) > 1.2; }, clean = q => { if (q.mat) { q.mat.map?.dispose(); q.mat.dispose(); } };
+  const onWall = k => k[0] === 'p' || k[0] === 'h' && WALL[k.slice(2)], hungAt = p => { if (p.k[0] !== 'p') return false; if (p.y > 131) return p.y > ROOM_Y + 1.2; const f = homeAt(p.x, p.y, p.z); return !!f && p.y - floor(p.x, p.z, p.y) > 1.2; }, clean = q => { if (q.mat) { q.mat.map?.dispose(); q.mat.dispose(); } };
   const turnOf = r => r * Math.PI / 4, spin = (x, z, a) => [x * Math.cos(a) + z * Math.sin(a), -x * Math.sin(a) + z * Math.cos(a)];
   function lean(g, k, x, y, z) { if (y > 131 || !FLAT[k.slice(2)] || Math.abs(ground(x, z) - y) > .2) return; const n = V3(ground(x - .8, z) - ground(x + .8, z), 1.6, ground(x, z - .8) - ground(x, z + .8)).normalize(); g.quaternion.premultiply(new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), n)); g.position.y += .03; }
   function show(p, key, owner) {
@@ -148,13 +149,13 @@ export function makePlaced(X) {
     if (!hold) return; const { q, k, ring } = hold, home = !play.room && homeAt(me.p.x, me.p.y, me.p.z), d = q.big ? home ? 2.1 : 2.7 : 1.35, inside = !!play.room; let x = me.p.x + Math.sin(me.yaw) * d, z = me.p.z + Math.cos(me.yaw) * d;
     if (inside) { const R = play.room.R, m = q.big ? .9 : .4, dx = x - R.x, dz = z - R.z; if (R.round) { const l = Math.hypot(dx, dz), w = R.w - m; if (l > w) { x = R.x + dx / l * w; z = R.z + dz / l * w; } } else { x = R.x + clamp(dx, m - R.w, R.w - m); z = R.z + clamp(dz, m - R.d, R.d - m); } }
     if (home) { const m = q.big ? .95 : .5; x = clamp(x, home.x - 6 + m, home.x + 6 - m); z = clamp(z, home.z - 5 + m, home.z + 7.5 - m * .7); }
-    let y = floor(x, z, me.p.y + (q.big ? .1 : .4)), turn = hold.r;
-    if (k[0] === 'p') { const R = home ? { x: home.x, z: home.z, w: 5.76, d: 5, h: home.h } : play.room?.R, a = R && (R.round ? Math.atan2(x - R.x, z - R.z) : Math.abs(x - R.x) / R.w > Math.abs(z - R.z) / R.d ? Math.sign(x - R.x) * Math.PI / 2 : z > R.z ? 0 : Math.PI), off = R && (R.round ? R.w - Math.hypot(x - R.x, z - R.z) : Math.min(R.w - Math.abs(x - R.x), R.d - Math.abs(z - R.z))), wall = off < 1.5 && !(home && z > home.z + 1); if (wall) { const w = R.w - .32; if (R.round) { x = R.x + Math.sin(a) * w; z = R.z + Math.cos(a) * w; } else if (Math.abs(Math.sin(a)) > .5) x = R.x + Math.sign(x - R.x) * (R.w - .1); else z = R.z + Math.sign(z - R.z) * (R.d - .1); { const Y = home ? home.y : ROOM_Y; y = Y + clamp(me.p.y - Y + 1.7, 1.7, R.h - 1); } turn = ((a + Math.PI) / (Math.PI / 4)) % 8; } if (hold.wall !== wall) { hold.wall = wall; drop(q.g); clean(q); hold.q = build(k, undefined, null, wall); scene.add(hold.q.g); } hold.turn = turn; }
+    let y = floor(x, z, me.p.y + (q.big ? .1 : k[0] === 'h' ? 1.3 : .4)), turn = hold.r, off = ''; if (k[0] === 'h' && CEIL[k.slice(2)]) { if (home) y = home.y + home.h - .2; else off = 'This hangs from the ceiling of a tower home'; }
+    if (onWall(k)) { const R = home ? { x: home.x, z: home.z, w: 5.76, d: 5, h: home.h } : play.room?.R, a = R && (R.round ? Math.atan2(x - R.x, z - R.z) : Math.abs(x - R.x) / R.w > Math.abs(z - R.z) / R.d ? Math.sign(x - R.x) * Math.PI / 2 : z > R.z ? 0 : Math.PI), gap = R && (R.round ? R.w - Math.hypot(x - R.x, z - R.z) : Math.min(R.w - Math.abs(x - R.x), R.d - Math.abs(z - R.z))), wall = gap < 1.5 && !(home && z > home.z + 1); if (wall) { const w = R.w - .32; if (R.round) { x = R.x + Math.sin(a) * w; z = R.z + Math.cos(a) * w; } else if (Math.abs(Math.sin(a)) > .5) x = R.x + Math.sign(x - R.x) * (R.w - .1); else z = R.z + Math.sign(z - R.z) * (R.d - .1); { const Y = home ? home.y : ROOM_Y; y = Y + clamp(me.p.y - Y + 1.7, 1.7, R.h - 1); } turn = ((a + Math.PI) / (Math.PI / 4)) % 8; } if (!wall && k[0] === 'h') off = 'Walk up to a wall to hang this'; if (k[0] === 'p' && hold.wall !== wall) { hold.wall = wall; drop(q.g); clean(q); hold.q = build(k, undefined, null, wall); scene.add(hold.q.g); } hold.turn = turn; }
     const door = home ? Math.hypot(x - home.x - 3.2, z - home.z + 4.6) < (q.big ? 1.9 : 1) || q.big && Math.abs(x - home.x) < 1.6 && Math.abs(z - home.z - 5.2) < 1.1 : inside ? Math.hypot(x - play.room.R.x, z - play.room.R.z - play.room.R.d) < 2.2 : [...ROOMS.map(R => R.door), DEN_DOOR].some(D => D && Math.hypot(x - D[0], z - D[1]) < (q.big ? 4 : 1.5));
-    hold.no = play.mayPlace() || X.may({ x, y: y + .2, z }) || (!inside && y < .05 ? 'That would float away' : door ? 'That would block the door' : ''); hold.at = [x, y, z]; const g = hold.q.g; g.rotation.set(0, turnOf(turn), 0); g.position.set(x, y + .06, z); lean(g, k, x, y, z); ring.position.set(x, y + .08, z); ring.material.color.set(hold.no ? '#ff5470' : '#8fe06a');
+    hold.no = off || play.mayPlace() || X.may({ x, y: y > me.p.y + 2.5 ? y - .4 : y + .2, z }) || (!inside && y < .05 ? 'That would float away' : door ? 'That would block the door' : ''); hold.at = [x, y, z]; const g = hold.q.g; g.rotation.set(0, turnOf(turn), 0); g.position.set(x, y + .06, z); lean(g, k, x, y, z); ring.position.set(x, y + .08, z); ring.material.color.set(hold.no ? '#ff5470' : '#8fe06a');
   }
   function put() {
-    aim(); if (hold.no) return toast(hold.no); const { k, at, r, p } = hold, n = { u: p?.u || Math.random().toString(36).slice(2, 9), k, x: r2(at[0]), y: r2(at[1]), z: r2(at[2]), r: k[0] === 'p' ? r2(hold.turn) : r };
+    aim(); if (hold.no) return toast(hold.no); const { k, at, r, p } = hold, n = { u: p?.u || Math.random().toString(36).slice(2, 9), k, x: r2(at[0]), y: r2(at[1]), z: r2(at[2]), r: onWall(k) ? r2(hold.turn) : r };
     if (p) { letGo(); const i = S.placed.findIndex(x => x.u === p.u); if (i >= 0) S.placed[i] = n; } else { if (count(k) < 1 || full(n)) return letGo(); S.placed.push(n); if (!once(k)) change(k, -1); if (once(k) || count(k) < 1 || full(n)) letGo(); }
     sfx.land(); burst(k[0] === 'h' ? 'puff' : 'star', V3(...at), 9, { size: .4 }); tell(); if (!S.showed) { S.showed = 1; toast('Your whole flock can see it. Menu, then Decorate, to move it or put it away', 6000); }
   }
