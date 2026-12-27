@@ -287,6 +287,22 @@ export const DANCES = [
   { name: 'Bob', note: 'Pigeons and grebes bob to say hello.' }, { name: 'Twirl', note: 'Cranes leap and spin together.' },
   { name: 'Moonwalk', note: 'The red-capped manakin really slides backwards.' }, { name: 'Shimmy', note: 'Riflebirds flash their wings.' },
   { name: 'Headbang', note: 'Cockatoos can keep a beat.' },
+  // From here on you learn them by doing something (dances.js). Phones send each other the place in this list: only add at the end.
+  { id: 'strut', name: 'Strut', note: 'Sage-grouse puff up their chests and strut at sunrise.', how: 'Beat Dusty in a foot race on Sunstone Mesa', who: 'dusty' },
+  { id: 'wobble', name: 'Wobble', note: 'Woodcocks rock back and forth with every step.', how: 'On Flash\'s photo ride, take a picture of the woodcock doing its wobble', who: 'flash' },
+  { id: 'feet', name: 'Fancy feet', note: 'Blue-footed boobies show off one foot, then the other.', how: 'Ride a wave at Waikīkī all the way to the beach', who: 'nalu' },
+  { id: 'moli', name: 'Mōlī dance', note: 'Laysan albatrosses bow, clap their bills and point at the sky.', how: 'Dance next to Kaʻena on Oʻahu for ten seconds', who: 'hula' },
+  { id: 'ballet', name: 'Ballerina', note: 'Parotias spread their feathers into a skirt and twirl.', how: 'Copy all of Paco\'s dance in the jungle', who: 'paco' },
+  { id: 'rush', name: 'Water run', note: 'Western grebes stand up tall and run across a lake together.', how: 'Do a water bounce: dive at the water and pull up just before you hit it' },
+  { id: 'flip', name: 'Somersault', note: 'Roller pigeons tumble backwards through the air.', how: 'Do four flying tricks in a row, one right after the other' },
+  { id: 'flap', name: 'Penguin party', note: 'Adélie penguins point at the sky and beat their wings.', how: 'Score a goal in ice hockey on Frostfeather', who: 'honk' },
+  { id: 'march', name: 'Flamingo march', note: 'Flamingos march in a crowd and flick their heads left and right.', how: 'Dance with two other birds at once for ten seconds. Friends and townsfolk both count', who: 'mayor' },
+  { id: 'mirror', name: 'Mirror', note: 'Great crested grebes face each other and copy every move.', how: 'Do the same dance as a friend, close together, for ten seconds' },
+  { id: 'snap', name: 'Snap and hop', note: 'The superb bird-of-paradise hops around and snaps its feathers.', how: 'Cook a whole shift at the Hungry Nēnē in Kāneʻohe', who: 'kehau' },
+  { id: 'balloon', name: 'Balloon', note: 'The ʻiwa blows up a red balloon under its beak.', how: 'Tag a whale or a dolphin from the research boat', who: 'kilo' },
+  { id: 'jump', name: 'Jump for joy', note: 'Jackson\'s widowbirds leap out of the tall grass, again and again.', how: 'Bounce on all five bouncy clouds in one go, in the Cloud Garden', who: 'nimbus' },
+  { id: 'tail', name: 'Tail shake', note: 'Mallards shake their tails to say: look at me!', how: 'Work a shift at the Little Wings nursery, by the Grand Oak', who: 'topknot' },
+  { id: 'medley', name: 'Grand medley', note: 'Superb lyrebirds know a different dance for every song.', how: 'Learn twelve of the other special dances' },
 ];
 export const CHIRPS = ['Hi!', 'Follow me!', 'Yes!', 'No!', 'Let\'s dance!', 'Come see my nest!', 'Food over here!', 'Race you!', 'Wait for me!', 'I love you!', 'Look at this!', 'Good night!'];
 
