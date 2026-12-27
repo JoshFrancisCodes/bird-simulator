@@ -69,7 +69,7 @@ export const HISLES = [
   { id: 'molokai', name: 'Molokaʻi', x: 214, z: -104, r: 34, fine: 36, stone: 11, h: molokai, paint: (y, ny, v) => y < 1 ? '#f0d8a0' : ny < .62 ? '#4f8a50' : v > .5 ? '#7cc058' : '#62ad4d', color: '#5fae4d', lei: 'kukui' },
 ].map(I => ({ ...I, x: I.x + HX, z: I.z + HZ, hi: 1 }));
 // Small rocks in the sea: x, z, width, height
-export const HROCKS = [[16, -160, 7, 13], [146, -46, 7, 9], [156, -60, 5, 7], [262, 132, 6, 5]];
+export const HROCKS = [[16, -160, 7, 13], [146, -46, 7, 9], [156, -60, 5, 7], [262, 132, 6, -5.5]];
 export function hiHeight(X, Z) {
   let h = -11; const x = X - HX, z = Z - HZ;
   for (const I of HISLES) { const dx = X - I.x, dz = Z - I.z, d = Math.hypot(dx, dz); if (d > (I.wide || I.r + 34)) continue; if (I.own) { h = Math.max(h, I.h(dx, dz)); continue; } const a = Math.atan2(dz, dx), w = Math.sin(a * 3 + I.r) * 5 + Math.sin(a * 7) * 2.5; h = Math.max(h, lerp(I.h(dx, dz), -11, smooth(I.r - 18, I.r + 16, d + w))); }
