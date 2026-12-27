@@ -149,7 +149,7 @@ export function makeCook(A) {
     flap() { if (!sh) return false; dash(); return true; },
     acts(add) {
       if (!here()) return; if (!sh) { const o = seen && Date.now() - seen.t < 4000 && seen.d; return add(o ? `Join ${friends.get(o.host)?.name || 'the'}'s shift` : 'Work a shift', () => o ? hop(o) : office(), .05); }
-      look(); const c = sel >= 0 && choice(sh, net.id, sel); if (c) add(c[1], press, .01); else if (lz() > 4 && Math.abs(lx()) < 1.7) add('Hang up your apron', quit, 9);
+      look(); const c = sel >= 0 && choice(sh, net.id, sel); if (c) add(c[1], press, .01); if (lz() > 3.9 && Math.abs(lx()) < 1.7) add('Hang up your apron', quit, 9);
     },
     msg(f, m) {
       if (m.k !== 'hi') return; if (m.s === 'ksh') { const d = tidy(m.d, okBird); if (!d || d.host !== f.id) return; if (sh?.id === d.id) follow(d); else { if (seen?.d.id !== d.id || seen.d.host !== d.host || d.t >= seen.d.t - 6) seen = { t: Date.now(), d }; } }
