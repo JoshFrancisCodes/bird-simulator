@@ -40,8 +40,21 @@ function crest(m, type, c, r, y, z) {
   if (type === 'poof') { f(0, r * 1.25, -.02, 0, 0, r * .85, r * .62, r * .8); f(r * .5, r * 1.02, 0, 0, 0, r * .5, r * .45, r * .5, d); f(-r * .5, r * 1.02, 0, 0, 0, r * .5, r * .45, r * .5, d); f(0, r * 1.6, 0, 0, 0, r * .5, r * .35, r * .48, shade(c, .15)); }
   if (type === 'curls') for (let i = 0; i < 11; i++) { const a = i * 2.4, q = Math.sqrt(i / 11); m.add(G.ring, i % 2 ? d : c, { at: [Math.cos(a) * q * r * .95, y + r * (1.12 - q * q * .45), z + sin(a) * q * r * .9 - .03], rot: [1.2 + i, i, 0], s: .062 }); }
   if (type === 'fan') for (let i = -3; i <= 3; i++) { f(i * .1, r * (1.55 - Math.abs(i) * .1), -.05, -.15, -i * .27, .018, r * .62, .02, d); m.add(G.ball, c, { at: [i * .175, y + r * (2.12 - Math.abs(i) * .17), z - .1], s: .055 }); }
+  if (type === 'fern') for (const [k, len] of [[0, 1.5], [-1, 1.15], [1, 1.15]]) for (let i = 0; i < 9; i++) { // three fronds that curl over backwards
+    const t = i / 8, X = k * r * (.22 + t * .5), Y = y + r * (.86 + sin(t * 2.3) * .62 * len), Z = z + r * (.3 - t * len * 1.05), q = r * .4 * (1 - t * .66), C = shade(i % 2 ? c : shade(c, .16), -.05 + t * .22); m.add(G.small, '#a9683a', { at: [X, Y, Z], s: [r * .035, r * .06, r * .1] });
+    for (const s of [1, -1]) m.add(G.small, C, { at: [X + s * q * .75, Y + r * .02, Z - q * .2], rot: [0, s * .5, s * .35], s: [q, r * .05, r * .1] });
+  }
+  if (type === 'streak') for (const k of [-1, 0, 1]) for (let i = 0; i < 6; i++) { const t = i / 5; m.add(G.small, i % 2 ? shade(c, .2) : c, { at: [k * r * (.3 + t * .4), y + r * (.82 + t * (k ? .22 : .5)), z + r * (.25 - t * (k ? 1.5 : 1.9))], rot: [k ? .12 : .26, k * -.2, 0], s: [r * .1 * (1.1 - t * .75), r * .08 * (1.1 - t * .7), r * .3] }); }
   if (type === 'hoop') for (let i = 0; i < 6; i++) { const a = -.75 + i * .36, q = r * (1.75 - Math.abs(i - 2) * .1); f(0, Math.cos(a) * q * .78, -sin(a) * q * .78, -a, 0, .035, r * .62, .085); m.add(G.small, '#1f1c22', { at: [0, y + Math.cos(a) * q * 1.12, z - sin(a) * q * 1.12], s: [.04, .075, .07] }); }
   if (type === 'tails') for (const x of [1, -1]) { m.add(G.ball, shade(c, .3), { at: [x * r * .85, y + r * .75, z - .02], s: .065 }); f(x * r * 1.35, r * .62, -.03, 0, x * 1, .09, r * .62, .1); f(x * r * 1.75, r * .16, -.03, 0, x * .25, .075, r * .42, .08, d); }
+}
+
+// A comet's tail: thin ribbons of light that fade out behind the bird. They wave in pose()
+const GLOW = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false }), RIBS = [[0, 2.7, .15], [-.13, 2.05, .09], [.13, 2.05, .09]], PARTS = 14;
+function comet() {
+  const p = [], c = [], ix = [], a = new THREE.Color('#fff3cf'), b = new THREE.Color('#f08a24'), k = new THREE.Color();
+  for (const [x, len, w] of RIBS) for (const up of [0, 1]) { const at = p.length / 3; for (let i = 0; i <= PARTS; i++) { const t = i / PARTS, q = w * (.35 + Math.sin(Math.min(1, t * 2.2) * PI / 2) * .65) * (1 - t * .75); k.copy(a).lerp(b, Math.min(1, t * 1.25)); for (const s of [-1, 1]) { p.push(x * (1 + t) + (up ? 0 : s * q), up ? s * q * .7 : 0, -t * len); c.push(k.r, k.g, k.b, .95 * (1 - t) ** 1.3); } if (i) { const n = at + i * 2; ix.push(n - 2, n - 1, n, n - 1, n + 1, n); } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setIndex(ix); const o = new THREE.Mesh(g, GLOW); o.frustumCulled = false; o.userData.rest = p.slice(); return o;
 }
 
 function hat(m, h, r, y, z) {
@@ -94,13 +107,13 @@ export class Bird {
     this.leg = L.leg * (chick ? .6 : 1); const neck = chick ? L.neck * .4 : L.neck;
     const body = this.body = new THREE.Group(); body.position.y = this.leg + .34; rig.add(body);
 
-    let m = new Mesher();
-    m.add(G.ball, fuzz(shade(bodyC, -.12)), { s: [.35, .34, .56], top: fuzz(bodyC) });
-    m.add(G.ball, fuzz(belly), { at: [0, -.045, .1], s: [.325, .33, .48], top: fuzz(shade(belly, .12)) });
-    if (L.chest && !chick) m.add(G.ball, L.chest, { at: [0, .02, .3], s: [.31, .31, .33] });
+    let m = new Mesher(); const W = L.slim && !chick && !st.top ? L.slim : 1; // clothes are cut for the usual width
+    m.add(G.ball, fuzz(shade(bodyC, -.12)), { s: [.35 * W, .34 * W, .56], top: fuzz(bodyC) });
+    m.add(G.ball, fuzz(belly), { at: [0, -.045 * W, .1], s: [.325 * W, .33 * W, .48], top: fuzz(shade(belly, .12)) });
+    if (L.chest && !chick) m.add(G.ball, L.chest, { at: [0, .02, .3], s: [.31 * W, .31 * W, .33] });
     if (!chick) for (const [c, x, y, z, a, b, d] of L.marks || []) m.add(G.small, c, { at: [x, y, z], s: [a, b, d] });
     if (!chick) for (const x of [1, -1]) { // folded wings are their own mesh, but the shoulder stays
-      m.add(G.ball, fuzz(wingC), { at: [x * .25, .1, .16], s: [.14, .18, .22] });
+      m.add(G.ball, fuzz(wingC), { at: [x * .25 * W, .1, .16], s: [.14, .18 * W, .22] });
     }
     if (st.hat === 'shells') for (let i = 0; i < 9; i++) { const a = -1.5 + i * .375; m.add(G.small, ['#ffb0a0', '#fff1e4', '#8fe0d4'][i % 3], { at: [sin(a) * .27, .12 + neck * .3 - Math.cos(a) * .12, .36 + Math.cos(a) * .2], s: i === 4 ? .065 : .045 }); }
     if (st.hat === 'cape') { for (let r = 0; r < 4; r++) for (let i = -2; i < 3; i++) m.add(G.small, ['#c8303f', '#e5483e', '#ff7a4a', '#ffc93c'][r], { at: [i * (.1 + r * .012), .43 - r * .042 - i * i * .032, .2 - r * .19], rot: [-.15, 0, -i * .3], s: [.1, .035, .17] }); m.add(G.ring, '#ffc93c', { at: [0, .22 + neck * .3, .32], rot: [PI / 2 - .6, 0, 0], s: [.23, .23, .12] }); }
@@ -132,7 +145,7 @@ export class Bird {
     const len = chick ? .18 : tl; for (let i = -2; i <= 2; i++) { const a = i * .17 * (ts / .4); m.add(G.ball, i % 2 ? fuzz(shade(tailC, -.12)) : fuzz(tailC), { at: [sin(a) * len * .5, -Math.abs(i) * .008, -Math.cos(a) * len * .5], rot: [0, a, 0], s: [.05 + .06 * ts, .022, len * .6] }); }
     if (this.sp === 'macaw' && !chick) m.add(G.ball, '#2163c9', { at: [0, .02, -.15], s: [.12, .03, .3] });
     if (L.train && !chick) for (let i = -5; i <= 5; i++) for (const [q, y] of [[2.2, 0], [1.5, .05]]) { const a = i * .11 * (q > 2 ? 1 : 1.25), X = sin(a) * q, Z = -Math.cos(a) * q; m.add(G.small, '#2f9f6a', { at: [X * .5, y, Z * .5], rot: [0, a, 0], s: [.045, .015, q * .5] }); m.add(G.small, '#5fbf5a', { at: [X, y + .01, Z], rot: [0, a, 0], s: [.13, .02, .19] }); m.add(G.small, '#e0a23c', { at: [X, y + .025, Z], rot: [0, a, 0], s: [.085, .02, .12] }); m.add(G.small, '#1a3fc0', { at: [X, y + .04, Z + .02], rot: [0, a, 0], s: [.05, .02, .07] }); }
-    this.add(tail, m);
+    this.add(tail, m); if (L.comet && !chick) { this.glow = comet(); this.glow.position.z = -.35; tail.add(this.glow); }
 
     const [span, chord] = L.wingS; this.wings = []; this.folds = [];
     for (const x of [1, -1]) {
@@ -142,7 +155,7 @@ export class Bird {
       if (L.claw && !chick) for (let i = 0; i < 3; i++) a.add(G.cone5, '#f0e2c4', { at: [span * (.42 + i * .05), .02, .1 + i * .015], rot: [1.3, 0, (i - 1) * -.4], s: [.03, .15, .03] });
       if (this.sp === 'macaw') a.add(G.ball, '#e0282c', { at: [span * .26, .02, -chord * .32], s: [span * .3, .04, chord * .16] });
       t.position.x = h; this.add(w, a); this.add(t, b); w.add(t); body.add(w); this.wings.push({ w, t });
-      const f = new THREE.Group(); f.position.set(x * .3, .07, -.04); body.add(f); m = new Mesher();
+      const f = new THREE.Group(); f.position.set(x * .3 * W, .07, -.04); body.add(f); m = new Mesher();
       m.add(G.ball, fuzz(wingC), { rot: [-.12, x * .1, 0], s: [.075, .19, .42] }); m.add(G.ball, fuzz(shade(wingC, .22)), { at: [x * .012, .07, .12], rot: [-.12, x * .1, 0], s: [.076, .11, .24] }); if (!chick) m.add(G.ball, fuzz(tipC), { at: [0, -.06, -.3], rot: [-.1, x * .16, 0], s: [.055, .09, .32] });
       this.add(f, m); this.folds.push(f);
     }
@@ -192,6 +205,7 @@ export class Bird {
     body.rotation.x = lerp(body.rotation.x, tilt, s.dance ? 1 : b); head.rotation.x = lerp(head.rotation.x, hx, s.dance || s.sing ? 1 : b); head.rotation.y = lerp(head.rotation.y, hy, damp(8, dt)); head.position.z = .4 + this.L.neck * .12 + hz;
     if (this.L.bob && !air && s.mode !== 'swim' && !s.dance && !s.loop && !s.rolling) { const k = sin(t * 6.5) * (s.speed > .3 ? .11 : sin(t * .35 + this.ph) > .3 ? .07 : 0); rig.position.z = k * this.scale; rig.position.y -= Math.abs(k) * .12; head.position.z -= k; } // the body rocks, the head stays where it is
     tail.rotation.x = lerp(tail.rotation.x, air ? 0 : .15, b);
+    if (this.glow) { const P = this.glow.geometry.attributes.position, R = this.glow.userData.rest, k = air ? .1 : .16; for (let i = 0; i < P.count; i++) { const z = R[i * 3 + 2]; P.setXYZ(i, R[i * 3] + sin(t * 3.1 + z * 2.1) * k * -z * .5, R[i * 3 + 1] + sin(t * 2.3 + z * 1.7) * k * -z * .5 + (air ? 0 : z * z * .07), z); } P.needsUpdate = true; }
     legs.forEach((l, i) => { l.visible = !(s.mode === 'fly' && s.speed > 2) && s.mode !== 'sit' && s.lie !== 2; l.rotation.x = (i ? -1 : 1) * legSwing + (lift && i ? 1.3 : 0); });
   }
   dispose() { this.root.removeFromParent(); this.root.traverse(o => o.isMesh && o.geometry.dispose()); }

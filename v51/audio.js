@@ -1,4 +1,4 @@
-import { SPECIES } from './data.js';
+import { SPECIES, REAL } from './data.js';
 let ac, out, music = 0, step = 0; export let muted = false;
 export function wakeAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); if (!out) { out = ac.createGain(); out.gain.value = muted ? 0 : .5; out.connect(ac.destination); ambience(); } } catch { } }
 export function mute(v) { muted = v; if (out) out.gain.value = v ? 0 : .5; }
@@ -10,7 +10,7 @@ export const sfx = {
   flap: v => hiss(.13, 480, { v: .16 * v }), splash: () => { hiss(.5, 900, { v: .4, q: .6 }); hiss(.3, 2600, { v: .2, t: .06 }); }, pick: () => { tone(620, 940, .09); tone(940, 1400, .12, { t: .07 }); }, tug: () => tone(210, 330, .12, { type: 'triangle' }), eat: () => { for (const t of [0, .1, .2]) hiss(.06, 1700, { t, v: .28, q: 3 }); },
   good: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .26, { t: i * .09, v: .2, type: 'triangle' })), tap: () => tone(700, 760, .05, { v: .12 }), land: () => hiss(.1, 260, { v: .25 }), love: () => { tone(784, 880, .16, { v: .2 }); tone(1046, 1174, .24, { t: .13, v: .2 }); }, ring: () => { tone(880, 1320, .2, { v: .22 }); tone(1320, 1760, .24, { t: .08, v: .16 }); }, crack: () => { for (const t of [0, .16, .3]) hiss(.05, 3200, { t, v: .4, q: 2 }); },
 };
-function ambience() { setInterval(() => { if (!ready() || document.hidden || Math.random() > .35) return; const k = Object.keys(SPECIES).filter(s => !/duck|mallard|puffin|flamingo|macaw|toucan|barnowl|eagle/.test(s)); call(k[Math.random() * k.length | 0], .1 + Math.random() * .12); }, 1700); }
+function ambience() { setInterval(() => { if (!ready() || document.hidden || Math.random() > .35) return; const k = REAL.filter(s => !/duck|mallard|puffin|flamingo|macaw|toucan|barnowl|eagle/.test(s)); call(k[Math.random() * k.length | 0], .1 + Math.random() * .12); }, 1700); }
 // A little band that plays while anyone near you dances. It follows the shared clock, so phones side by side stay in time.
 const B = [0, 0, 7, 0, 5, 5, 3, 5], M = [12, 0, 15, 17, 0, 19, 17, 15, 12, 0, 10, 12, 0, 15, 0, 0];
 export function dance(on) {

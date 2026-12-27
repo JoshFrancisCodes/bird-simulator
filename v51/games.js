@@ -1,7 +1,7 @@
 // Little games that open over the world: the loom, music, the quiz and the Lucky Duck
 import { h, $, toast } from './ui.js';
 import { tone, hiss, sfx } from './audio.js';
-import { SPECIES } from './data.js';
+import { SPECIES, REAL } from './data.js';
 import { COLORS_OF } from './more.js';
 
 const rnd = n => Math.random() * n | 0, mix = l => { l = [...l]; for (let i = l.length; i-- > 1;) { const j = rnd(i + 1); [l[i], l[j]] = [l[j], l[i]]; } return l; };
@@ -61,8 +61,8 @@ export function show(done) {
 
 // ---------- the library ----------
 const ASK = [
-  () => { const k = mix(Object.keys(SPECIES)).slice(0, 3), a = k[0]; return [`"${SPECIES[a].fact}" Which bird is this about?`, SPECIES[a].name, SPECIES[k[1]].name, SPECIES[k[2]].name]; },
-  () => { const k = mix(Object.keys(SPECIES)).slice(0, 3); return [`Which bird has the science name ${SPECIES[k[0]].latin}?`, ...k.map(x => SPECIES[x].name)]; },
+  () => { const k = mix(REAL).slice(0, 3), a = k[0]; return [`"${SPECIES[a].fact}" Which bird is this about?`, SPECIES[a].name, SPECIES[k[1]].name, SPECIES[k[2]].name]; },
+  () => { const k = mix(REAL).slice(0, 3); return [`Which bird has the science name ${SPECIES[k[0]].latin}?`, ...k.map(x => SPECIES[x].name)]; },
   () => mix([['What do we call a group of crows?', 'A murder', 'A giggle', 'A sandwich'], ['Which bird can fly backwards?', 'Hummingbird', 'Eagle', 'Puffin'], ['What are feathers made of?', 'Keratin, like your nails', 'Wood', 'Tiny bones'], ['Why do flamingos turn pink?', 'From the food they eat', 'Too much sun', 'They are shy'], ['Which bird lays the biggest egg?', 'Ostrich', 'Swan', 'Owl'], ['What is a group of flamingos called?', 'A flamboyance', 'A puddle', 'A pinkie'], ['How far can an owl turn its head?', 'Three quarters of the way round', 'All the way round', 'Not at all'], ['Which bird stores nuts to eat in winter?', 'Blue jay', 'Pelican', 'Penguin']])[0],
 ];
 export function quiz(done) { let n = 0, good = 0; const box = h('div'), next = () => { if (n === 3) { stop = null; closeGame(); return done(good); } const [q, a, ...w] = ASK[(n + rnd(2)) % 3](); n++; box.replaceChildren(h('p', `Question ${n} of 3`), h('p', { style: { fontSize: '19px' } }, q), h('div.wrap', { style: { flexDirection: 'column' } }, mix([a, ...w]).map(t => h('button.chip', { onclick: e => { if (box.done === n) return; box.done = n; const ok = t === a; if (ok) { good++; sfx.good(); } else sfx.tug(); for (const b of e.target.parentNode.children) if (b.textContent === a) b.style.background = '#a9e58f'; if (!ok) e.target.style.background = '#ffc2cb'; later(live, 1300, next); } }, t)))); }; open('Quiz book', [box], () => { }); next(); }
