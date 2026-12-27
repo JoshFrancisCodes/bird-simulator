@@ -95,7 +95,7 @@ export function makeWork(A) {
     acts(add) { if (me.room || P.x < 750) return; if (pond) return pondActs(add); if (herd || tour) return; if (by('kai', 4)) add('Help at the pond', office.pond, .3); if (by('kohola', 4)) add('Count whales', office.whale, .3); if (by('red', 4)) add('Herd chickens', office.hens, .3); },
     tick(dt, t) {
       if (P.x < 750) { if (pond) pondEnd(1); if (herd) henEnd(1); return; } if (!pile) pondBuild(); gates.forEach((s, i) => { s.position.y = lerp(s.position.y, pond?.open[i] ? 1.5 : 0, damp(3, dt)); });
-      if (pond) pondTick(dt, t); henTick(dt, t); whaleTick(dt); if (!tour && !me.room && (seaT -= dt) < 0) { seaT = 7 + R() * 8; if (D(P.x - BOAT[0], P.z - BOAT[1]) < 150) whaleEvent(pick(['jump', 'tail', 'calf', 'roll', 'roll']), dir0 + (R() - .5) * 2.4, 24 + R() * 45); }
+      if (pond) pondTick(dt, t); henTick(dt, t); whaleTick(dt); if (!tour && !me.room && !A.parts.tag?.riding && (seaT -= dt) < 0) { seaT = 7 + R() * 8; if (D(P.x - BOAT[0], P.z - BOAT[1]) < 150) whaleEvent(pick(['jump', 'tail', 'calf', 'roll', 'roll']), dir0 + (R() - .5) * 2.4, 24 + R() * 45); }
     },
   };
 }
