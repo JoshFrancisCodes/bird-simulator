@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.min.js';
 
 const C = c => ({ value: new THREE.Color(c) });
 // Shared by every shader below. world.js sets them once a frame
-export const LOOK = { uT: { value: 0 }, uNight: { value: 0 }, uUnder: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: C('#fff'), uSkyA: C('#4aa8ee'), uSkyB: C('#d3f0ff'), uDay: C('#fff'), uFar: C('#3a9fd0') };
+export const LOOK = { uT: { value: 0 }, uNight: { value: 0 }, uUnder: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: C('#fff'), uSkyA: C('#4aa8ee'), uSkyB: C('#d3f0ff'), uDay: C('#fff'), uFar: C('#3a9fd0'), uHomes: { value: Array.from({ length: 12 }, () => new THREE.Vector4(0, 0, 1e4, 1e4)) } };
 const NOISE = `float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float net(vec2 p,float t){vec2 q=p;q+=vec2(vn(p*.7+t*.25),vn(p.yx*.7-t*.21))*1.6;float a=abs(vn(q+vec2(t*.16,0.))-.5),b=abs(vn(q*1.31+vec2(7.,-t*.19))-.5);return pow(1.-min(a,b)*2.,9.);}
@@ -90,7 +90,8 @@ const GLASS = ['#8fd2ee', '#a9d9e6'].map(c => { const q = new THREE.Color(c); re
 export function dressUp(s, sway) {
   Object.assign(s.uniforms, LOOK); s.vertexShader = 'uniform float uT;varying vec3 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
   ${sway ? 'if(color.g>color.r*1.1||(color.r>.6&&color.g<color.r*.62)){float k=uT*1.5+dot(position.xz,vec2(.33,.27));transformed+=vec3(sin(k),sin(k*1.7+position.y)*.5,cos(k*.83))*.075;}' : ''} vW=(modelMatrix*vec4(transformed,1.)).xyz;`);
-  s.fragmentShader = 'uniform float uNight;uniform vec3 uSkyA,uSkyB;varying vec3 vW;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  s.fragmentShader = 'uniform float uNight;uniform vec3 uSkyA,uSkyB;uniform vec4 uHomes[12];varying vec3 vW;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   if(vW.y<131.&&(${GLASS.map(g => `distance(vColor.rgb,${g})<.02`).join('||')})){ vec3 e=normalize(vW-cameraPosition);float up=clamp(.35-e.y+fract(vW.y*.41)*.3,0.,1.);
-    diffuseColor.rgb=mix(uSkyA,uSkyB,up)*.62; totalEmissiveRadiance+=mix(uSkyA,uSkyB,up)*.2; float on=step(.38,fract(sin(dot(floor(vec3(vW.x*.31,vW.y*.41,vW.z*.31)),vec3(12.9,78.2,37.7)))*4375.85)); totalEmissiveRadiance+=vec3(1.,.62,.24)*uNight*(.12+.8*on); }`);
+    diffuseColor.rgb=mix(uSkyA,uSkyB,up)*.62; totalEmissiveRadiance+=mix(uSkyA,uSkyB,up)*.2; float on=step(.38,fract(sin(dot(floor(vec3(vW.x*.31,vW.y*.41,vW.z*.31)),vec3(12.9,78.2,37.7)))*4375.85)); totalEmissiveRadiance+=vec3(1.,.62,.24)*uNight*(.12+.8*on); }
+  else if(vW.x>1525.&&vW.x<1585.&&vW.z>69.&&vW.z<94.&&vW.y<40.){ vec4 q; for(int i=0;i<12;i++){ q=uHomes[i]; float lit=step(q.w,500.),hi=q.w-1000.*(1.-lit); if(vW.y>q.z&&vW.y<hi&&abs(vW.x-q.x)<5.95&&abs(vW.z-q.y)<5.2){ totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.86,.66)*(.19+uNight*(-.05+.42*lit)); break; } } } // the towers: lamps on, seen from outside too`);
 }
