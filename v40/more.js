@@ -153,6 +153,7 @@ export const RECIPES = [
   { id: 'oven', kind: 'home', name: 'Little oven', in: { clay: 6, stone: 3 }, text: 'Bake treats wherever you put it.' },
   { id: 'mirror', kind: 'home', name: 'Shell mirror', in: { shell: 4, silk: 2 }, text: 'Change your look wherever you put it.' },
   { id: 'cloth', kind: 'out', name: 'Picnic blanket', in: {} },
+  { id: 'towel', kind: 'out', name: 'Coral beach towel', in: {} }, { id: 'towelb', kind: 'out', name: 'Blue beach towel', in: {} }, { id: 'towelc', kind: 'out', name: 'Pineapple beach towel', in: {} },
   { id: 'bench', kind: 'out', name: 'Bench for two', in: { twig: 7, fluff: 4 } },
   { id: 'parasol', kind: 'out', name: 'Parasol', in: { twig: 3, petal: 5, silk: 1 } },
   { id: 'fire', kind: 'out', name: 'Campfire', in: { twig: 6, stone: 3 } },
