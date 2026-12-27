@@ -1,6 +1,7 @@
 import { THREE, Mesher, G, SOFT, stick, lerp, damp } from './kit.js';
 import { SPECIES } from './data.js';
 import { wearOn } from './wear.js';
+import { shoeOf, shoeInto, shoeLeg, bareToes, lamps } from './shoes.js';
 
 const PI = Math.PI, sin = Math.sin;
 const shade = (c, k) => '#' + new THREE.Color(c).lerp(new THREE.Color(k > 0 ? '#ffffff' : '#000000'), Math.abs(k)).getHexString();
@@ -105,7 +106,7 @@ export class Bird {
     const fuzz = c => chick ? shade(own(c), .38) : c;
     const root = this.root = new THREE.Group(), rig = this.rig = new THREE.Group(); root.add(rig);
     this.scale = L.s * (chick ? .5 : 1); rig.scale.setScalar(this.scale);
-    this.leg = L.leg * (chick ? .6 : 1); const neck = this.neck = chick ? L.neck * .4 : L.neck; this.wingK = chick ? .5 : 1; // clothes need both
+    const shod = this.shod = shoeOf(st.feet) ? st.feet : ''; this.leg = shoeLeg(shod, L.leg * (chick ? .6 : 1), chick); const neck = this.neck = chick ? L.neck * .4 : L.neck; this.wingK = chick ? .5 : 1; // clothes need both
     const body = this.body = new THREE.Group(); body.position.y = this.leg + .34; rig.add(body);
 
     let m = new Mesher(); const W = L.slim && !chick && !st.top ? L.slim : 1; // clothes are cut for the usual width
@@ -165,8 +166,8 @@ export class Bird {
     this.legs = [];
     for (const x of [1, -1]) {
       const g = new THREE.Group(); g.position.set(x * .13, this.leg + .1, 0); rig.add(g); m = new Mesher(); const y = this.leg + .1;
-      m.add(G.tube, L.legC, { at: [0, -y / 2, 0], s: [.028, y, .028] });
-      if (L.web) m.add(G.cone, L.legC, { at: [0, -y + .02, .09], rot: [-PI / 2, 0, 0], s: [.12, .24, .02] }); else for (const a of [-.45, 0, .45, PI]) m.add(G.box, L.legC, { at: [sin(a) * .08, -y + .015, Math.cos(a) * .08], rot: [0, a, 0], s: [.032, .03, .17] });
+      const fit = chick ? .72 : 1, up = shod ? bareToes(shod) * fit : 0; m.add(G.tube, L.legC, { at: [0, (-y + (shod ? .03 : 0)) / 2, 0], s: [.028, y - (shod ? .03 : 0), .028] }); if (shod) { const lit = lamps(shod, fit); shoeInto(m, shod, { at: [0, -y, 0], s: fit, side: x, glow: lit ? 1 : 0 }); if (lit) { lit.o.position.y = -y; g.add(lit.o); (this.lit = this.lit || []).push(lit); } }
+      if (shod && !up); else if (L.web) m.add(G.cone, L.legC, { at: [0, -y + .02 + up, .09], rot: [-PI / 2, 0, 0], s: [up ? .085 : .12, .24, .02] }); else for (const a of [-.45, 0, .45, PI]) m.add(G.box, L.legC, { at: [sin(a) * .08, -y + .015 + up, Math.cos(a) * .08], rot: [0, a, 0], s: [.032, .03, .17] });
       this.add(g, m); this.legs.push(g);
     }
     this.open = 0; this.ph = Math.random() * 6; this.height = (this.leg + .34 + hy + hr) * this.scale;
@@ -229,7 +230,8 @@ export class Bird {
     if (this.spin) { const q = this.spin, e = v => v * v * (3 - 2 * v); head.rotation.y = PI * 1.5 * (q < .4 ? e(q / .4) : q < .6 ? 1 : e((1 - q) / .4)); head.rotation.x = -.08; } // a real owl can turn its head three quarters of the way round, and then has to turn it back
     if (this.glow) { const g = this.glee; this.glow.scale.set(1 + g * .9, 1 + g * .6, 1 + g * .3); if (g && !s.dance) head.rotation.z = sin(t * 21) * .13 * g; }
     if (this.glow) { const P = this.glow.geometry.attributes.position, R = this.glow.userData.rest, k = air ? .1 : .16; for (let i = 0; i < P.count; i++) { const z = R[i * 3 + 2]; P.setXYZ(i, R[i * 3] + sin(t * 3.1 + z * 2.1) * k * -z * .5, R[i * 3 + 1] + sin(t * 2.3 + z * 1.7) * k * -z * .5 + (air ? 0 : z * z * .07), z); } P.needsUpdate = true; }
-    legs.forEach((l, i) => { l.visible = !(s.mode === 'fly' && s.speed > 2) && s.mode !== 'sit' && s.lie !== 2; l.rotation.x = feet ? -feet[i] : (i ? -1 : 1) * legSwing + (lift && i ? 1.3 : 0); });
+    legs.forEach((l, i) => { const fast = s.mode === 'fly' && s.speed > 2; l.visible = !(fast && !this.shod) && s.mode !== 'sit' && s.lie !== 2; l.rotation.x = feet ? -feet[i] : fast ? 1.15 + sin(t * 3 + i * 1.7) * .08 : (i ? -1 : 1) * legSwing + (lift && i ? 1.3 : 0); // shoes trail behind in the air, for everybody to see
+      this.lit?.[i].set((i ? -1 : 1) * legSwing > .12 || fast && t * 2 % 2 < 1 === !i); });
   }
   dispose() { this.root.removeFromParent(); this.root.traverse(o => o.isMesh && o.geometry.dispose()); }
 }

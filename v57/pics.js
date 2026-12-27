@@ -5,6 +5,7 @@ import { drawNest } from './nestart.js';
 import { h } from './ui.js';
 import { LIE } from './cozy.js';
 import { garment, leiInto } from './wear.js';
+import { pairInto } from './shoes.js';
 import { COOK_PICS } from './cooklook.js';
 
 const SIZE = 144, V3 = (x, y, z) => new THREE.Vector3(x, y, z), ball = (m, c, x, y, z, s, top) => m.add(G.ball, c, { at: [x, y, z], s, top });
@@ -36,6 +37,7 @@ export function makePics(X) {
     if (SMALL[k]) { const m = new Mesher(); SMALL[k](m); g.add(m.mesh(SOFT)); box.setFromObject(g); }
     else if (kind === 'hat') { const b = new Bird(S.sp, { ...S.style, hat: id }); b.pose({ mode: 'walk', speed: 0, vy: 0 }, 0, 1); g.add(b.root); g.updateMatrixWorld(true); const p = b.head.getWorldPosition(V3()), s = b.scale, low = /cape|shells|scarf/.test(id) ? .75 : .38; box.setFromCenterAndSize(V3(p.x, p.y + (low > .5 ? -.12 : .16) * s, p.z), V3(low * 1.5 * s, low * 1.7 * s, low * 1.5 * s)); from = id === 'cape' ? V3(1.2, .5, -.7) : V3(.75, .2, 1); end = () => b.dispose(); }
     else if (kind === 'top') { const b = new Bird(S.sp, { ...S.style, hat: '', lei: '', top: k.slice(4) }); b.pose({ mode: 'walk', speed: 0, vy: 0 }, 0, 1); g.add(b.root); g.updateMatrixWorld(true); const p = b.body.getWorldPosition(V3()), s = b.scale; box.setFromCenterAndSize(V3(p.x, p.y + .04 * s, p.z), V3(.8 * s, .8 * s, .95 * s)); from = V3(1, .35, .8); end = () => b.dispose(); }
+    else if (kind === 'feet') { const m = new Mesher(); pairInto(m, id); g.add(m.mesh(SOFT)); box.setFromObject(g); from = V3(.8, .62, 1); }
     else if (kind === 'lei') { const m = new Mesher(); leiInto(m, id); g.add(m.mesh(SOFT)); box.setFromObject(g); from = V3(.2, .9, 1); }
     else if (kind === 'deco' || kind === 'line') { const n = { twig: 14, moss: 8, fluff: kind === 'line' ? 0 : 2, lin: kind === 'line' ? id : 'moss', deco: [] }, count = o => { let c = 0; o.traverse(q => { if (q.isMesh) c = Math.max(c, q.geometry.attributes.position.count); }); return c; };
       if (kind === 'line') { drawNest(g, n, 'robin', 0); box.setFromObject(g); from = V3(.3, 1.5, 1); }
