@@ -1,5 +1,6 @@
 import { THREE, Mesher, G, SOFT, stick, lerp, damp } from './kit.js';
 import { SPECIES } from './data.js';
+import { wearOn } from './wear.js';
 
 const PI = Math.PI, sin = Math.sin;
 const shade = (c, k) => '#' + new THREE.Color(c).lerp(new THREE.Color(k > 0 ? '#ffffff' : '#000000'), Math.abs(k)).getHexString();
@@ -70,6 +71,11 @@ function hat(m, h, r, y, z) {
   if (h === 'mask') { m.add(G.ball, '#ff7a3c', { at: [0, r * .2, r * .52], s: [r * .96, r * .52, r * .56] }); m.add(G.ball, '#8fe6ff', { at: [0, r * .22, r * .66], s: [r * .8, r * .38, r * .46], top: '#e6fbff' }); m.add(G.tube, '#ff7a3c', { at: [r * 1.05, r * .75, 0], s: [r * .1, r * 1.7, r * .1] }); m.add(G.tube, '#ffc93c', { at: [r * 1.05, r * 1.65, 0], s: [r * .13, r * .24, r * .13] }); }
   if (h === 'coconut') { m.add(G.ball, '#7a4a2e', { at: [0, y + r * .74, z - .02], s: [r * .92, r * .62, r * .92], top: '#a9713f' }); m.add(G.ring, '#fff6e6', { at: [0, y + r * .62, z - .02], rot: [PI / 2, 0, 0], s: [r * .86, r * .86, r * .22] }); for (let i = 0; i < 3; i++) m.add(G.small, '#4a2c1a', { at: [Math.cos(i * 2.1 + .5) * r * .2, y + r * 1.27, z + sin(i * 2.1 + .5) * r * .2], s: r * .09 }); }
   if (h === 'icecrown') { m.add(G.tube, '#dff6ff', { at: [0, y + r * 1.0, z - .02], s: [r * .62, .09, r * .62] }); for (let i = 0; i < 9; i++) { const a = i * PI * 2 / 9 + PI / 2, t = i % 9 === 0 ? 1.7 : i % 2 ? .8 : 1.15; m.add(G.cone5, i % 2 ? '#8fd8f2' : '#d9c9ff', { at: [Math.cos(a) * r * .58, y + r * 1.0 + .13 * t, z - .02 + sin(a) * r * .58], s: [.06, .3 * t, .06], top: '#ffffff' }); } }
+  if (h === 'shortboard') { for (const x of [1, -1]) { m.add(G.ball, '#1f2a44', { at: [x * r * .5, y + r * .24, z + r * .84], rot: [0, x * .5, 0], s: [r * .44, r * .27, .05], top: '#ff8a4a' }); m.add(G.box, '#ffffff', { at: [x * r * .98, y + r * .26, z + r * .3], s: [.022, .045, r * 1.1] }); } m.add(G.box, '#ffffff', { at: [0, y + r * .38, z + r * .98], s: [r * 1.3, .035, .04] }); m.add(G.ball, '#ffffff', { at: [0, y - r * .02, z + r * .98], s: [.05, .022, .03] }); }
+  if (h === 'ilimahat') { m.add(G.disc, '#d9b878', { at: [0, Y, z - .02], s: [r * 1.55, .04, r * 1.55], top: '#ecd29a' }); m.add(G.tube, '#dfc084', { at: [0, Y + r * .36, z - .02], s: [r * .76, r * .72, r * .76], top: '#f0daa6' }); for (let i = 0; i < 14; i++) { const a = i * .449; m.add(G.small, i % 2 ? '#ffb52e' : '#ffcf4a', { at: [Math.cos(a) * r * .84, Y + r * .16, z - .02 + sin(a) * r * .84], s: r * .19 }); } }
+  if (h === 'suncrown') { m.add(G.tube, '#ffb52e', { at: [0, y + r * .98, z - .02], s: [r * .62, .08, r * .62] }); m.add(G.disc, '#ffd84d', { at: [0, y + r * 1.5, z + r * .4], rot: [1.35, 0, 0], s: [r * .42, .06, r * .42] }); for (let i = 0; i < 12; i++) { const a = i * PI / 6; m.add(G.cone5, i % 2 ? '#ff8a3c' : '#ffc93c', { at: [Math.cos(a) * r * .68, y + r * 1.5 + sin(a) * r * .68, z + r * .42 - sin(a) * r * .16], rot: [0, 0, a - PI / 2], s: [r * .11, r * .44, .03] }); } }
+  if (h === 'lehuacrown') for (let i = 0; i < 9; i++) { const a = i * .698; for (let k = 0; k < 7; k++) stick(m, [Math.cos(a) * r * .74, y + r * .78, z + sin(a) * r * .74], [Math.cos(a) * r * (1.02 + (k % 2) * .16) + Math.cos(k * .9) * r * .22, y + r * (1.02 + (k % 3) * .14), z + sin(a) * r * (1.02 + (k % 2) * .16) + sin(k * .9) * r * .22], .012, k % 2 ? '#ff4a3c' : '#e8283c', G.tube); m.add(G.small, '#5f8f4a', { at: [Math.cos(a) * r * .8, y + r * .72, z + sin(a) * r * .8], rot: [0, -a, .5], s: [r * .26, .03, r * .16] }); }
+  if (h === 'mokicrown') for (let i = 0; i < 16; i++) { const a = i * .3927; m.add(G.small, i % 2 ? '#4f9a4a' : '#8fd06a', { at: [Math.cos(a) * r * .88, y + r * (.84 + (i % 3) * .08), z + sin(a) * r * .88], rot: [0, -a, .7 + (i % 3) * .3], s: [r * .42, .022, r * .12] }); if (i % 2) for (let k = 0; k < 3; k++) m.add(G.small, '#7a55b0', { at: [Math.cos(a) * r * (.94 + k * .05), y + r * (.7 + k * .1), z + sin(a) * r * (.94 + k * .05)], s: .024 }); }
   if (h === 'halo') m.add(G.ring, '#ffe27a', { at: [0, y + r * 1.75, z], rot: [1.45, 0, 0], s: [r * .68, r * .68, r * .4] });
   if (h === 'crown') { m.add(G.tube, '#ffcb2e', { at: [0, y + r * 1.02, z - .02], s: [r * .55, .1, r * .55] }); for (let i = 0; i < 6; i++) { const a = i * PI / 3; m.add(G.cone, '#ffcb2e', { at: [Math.cos(a) * r * .5, y + r * 1.02 + .11, z - .02 + sin(a) * r * .5], s: [.05, .14, .05] }); m.add(G.small, i % 2 ? '#ff4f6e' : '#3fb8ff', { at: [Math.cos(a) * r * .57, y + r * 1.02, z - .02 + sin(a) * r * .57], s: .03 }); } }
 }
@@ -136,6 +142,7 @@ export class Bird {
       m.add(G.ball, fuzz(wingC), { rot: [-.12, x * .1, 0], s: [.075, .19, .42] }); m.add(G.ball, fuzz(shade(wingC, .22)), { at: [x * .012, .07, .12], rot: [-.12, x * .1, 0], s: [.076, .11, .24] }); if (!chick) m.add(G.ball, fuzz(tipC), { at: [0, -.06, -.3], rot: [-.1, x * .16, 0], s: [.055, .09, .32] });
       this.add(f, m); this.folds.push(f);
     }
+    if (!chick && (st.top || st.lei)) wearOn(this, st);
     this.legs = [];
     for (const x of [1, -1]) {
       const g = new THREE.Group(); g.position.set(x * .13, this.leg + .1, 0); rig.add(g); m = new Mesher(); const y = this.leg + .1;

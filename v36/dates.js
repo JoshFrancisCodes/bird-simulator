@@ -71,7 +71,7 @@ export function makeDates(X) {
     if (m.k === 'pic?') { const p = S.photos.find(p => p.id === m.i); if (p) net.send({ k: 'pic', to: f.id, i: p.id, img: p.img }); }
     if (m.k === 'pic' && asked.has(m.i) && typeof m.img === 'string' && PICTURE.test(m.img)) { album.set(m.i, m.img); if (album.size > 40) album.delete(album.keys().next().value); out.redo('p:' + m.i); }
   }
-  function open(f, m) { if (m.k === 'snap' && Array.isArray(m.c) && m.c.length === 4 && m.c.every(Number.isFinite) && Math.hypot(m.c[0] - me.p.x, m.c[2] - me.p.z) < 8 && Math.abs(m.c[1] - me.p.y) < 5) snap(m.c.map(v => clamp(v, -560, 560)), f.name); }
+  function open(f, m) { if (m.k === 'snap' && Array.isArray(m.c) && m.c.length === 4 && m.c.every(Number.isFinite) && Math.hypot(m.c[0] - me.p.x, m.c[2] - me.p.z) < 8 && Math.abs(m.c[1] - me.p.y) < 5) snap(m.c.map(v => clamp(v, -760, 2300)), f.name); }
   function tick(dt) {
     if (ask && clock() > ask.t) ask = null; if (song && !friends.has(song.f)) { const g = song.g; song = null; g.end(); }
     if (shot) { const was = shot.t; shot.t -= dt; if (Math.ceil(shot.t) < Math.ceil(was) && shot.t > 0) sfx.tap(); const [x, , z] = shot.c; if (landed(me) && !me.dance && !me.snug) { me.wantYaw = null; me.yaw += angle(Math.atan2(x - me.p.x, z - me.p.z) - me.yaw) * damp(5, dt); } if (shot.t <= 0) click(); }

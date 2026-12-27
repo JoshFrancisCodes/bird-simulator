@@ -45,7 +45,7 @@ const NAME = { h: id => rec(id)?.name, f: id => FOOD[id]?.name, c: id => by(CROP
 export const nameOfThing = k => typeof k === 'string' && k[1] === ':' && Object.hasOwn(NAME, k[0]) && NAME[k[0]](k.slice(2)) || '';
 export const edible = k => /^[fct]:/.test(k);
 const r2 = v => Math.round(v * 100) / 100, fin = (v, a, b) => Number.isFinite(+v) ? clamp(+v, a, b) : 0;
-export const cleanPlaced = l => (Array.isArray(l) ? l : []).slice(0, MOST).filter(p => p && typeof p.u === 'string' && p.u.length < 12 && nameOfThing(p.k)).map(p => ({ u: p.u, k: p.k, x: r2(fin(p.x, -560, 560)), y: r2(fin(p.y, -12, 160)), z: r2(fin(p.z, -560, 560)), r: p.k[0] === 'p' ? r2(fin(p.r, 0, 8)) : fin(p.r, 0, 7) | 0 }));
+export const cleanPlaced = l => (Array.isArray(l) ? l : []).slice(0, MOST).filter(p => p && typeof p.u === 'string' && p.u.length < 12 && nameOfThing(p.k)).map(p => ({ u: p.u, k: p.k, x: r2(fin(p.x, -560, 2300)), y: r2(fin(p.y, -12, 160)), z: r2(fin(p.z, -760, 760)), r: p.k[0] === 'p' ? r2(fin(p.r, 0, 8)) : fin(p.r, 0, 7) | 0 }));
 
 export function makePlaced(X) {
   const { S, me, scene, world, net, friends, play, floor, ground, touch, burst, art, stoneMesh } = X; S.placed = cleanPlaced(S.placed);

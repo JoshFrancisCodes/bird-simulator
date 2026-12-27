@@ -1,3 +1,4 @@
+import { HI_FISH, HI_BUGS, HI_SHELLS, HI_ROOMS, HI_RECIPES, HI_PERKS } from './hidata.js';
 // Collections, crafting, crops, friendship perks: the lists behind js/play.js
 
 // [id, name, where, rarity 1-5, time ('' any, d day, n night), smallest cm, biggest cm, seeds, body, belly, note]
@@ -238,6 +239,7 @@ export const ROOMS = [
   { id: 'dawn', name: 'Above Everything', door: [174, 207.4, 0, -1, 109], lock: 'sky', round: 1, w: 7.4, d: 7.4, h: 9, wall: '#ffc7a0', wall2: '#ffe3c2', floor: '#fff4e2', spots: [['firstnest', 'The first nest', -1.6, -.6]] },
 ];
 ROOMS.forEach((r, i) => { r.x = (i % 6 - 2.5) * 60; r.z = ((i / 6 | 0) - 2) * 60; });
+ROOMS.push(...HI_ROOMS.map(r => ({ ...r, x: r.at[0], z: r.at[1] }))); FISH.push(...HI_FISH); BUGS.push(...HI_BUGS); SHELLS.push(...HI_SHELLS); RECIPES.push(...HI_RECIPES); Object.assign(PERKS, HI_PERKS);
 // Everybody's own birdhouse has a place of its own, worked out from their id so that friends can visit
 export const DEN_DOOR = [-12.3, -26.3];
 const slotOf = pid => [...String(pid || '')].reduce((a, c) => Math.imul(a, 31) + c.charCodeAt(0) >>> 0, 7) % 48;

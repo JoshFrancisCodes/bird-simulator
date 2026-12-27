@@ -2,7 +2,8 @@
 import { THREE, Mesher, G } from './kit.js';
 import { height } from './world.js';
 
-const SPOTS = { snow: [-4.1, -307.2, '#5f8fd0', '#ffffff'], jungle: [-324.9, .5, '#3f8f5b', '#ffc93c'], desert: [313.7, -94.5, '#c4643e', '#ffe08a'], harbor: [20.4, 288.2, '#8a5fc0', '#ffc93c'] };
+const SPOTS = { snow: [-4.1, -307.2, '#5f8fd0', '#ffffff'], jungle: [-324.9, .5, '#3f8f5b', '#ffc93c'], desert: [313.7, -94.5, '#c4643e', '#ffe08a'], harbor: [20.4, 288.2, '#8a5fc0', '#ffc93c'],
+  oahu: [1464, 82, '#2f8f9a', '#ffd23f'], maui: [1766, 68, '#e0709a', '#ffe08a'], bigisle: [1716, 388, '#b5303a', '#ffb52e'], kauai: [1200, -80, '#7a5ac0', '#c9f08a'] };
 
 export function cannon(m, g, w, id, [x, z, body, trim]) {
   const y = height(x, z), b = new THREE.Group(), q = new Mesher(); m.add(G.disc, '#8d5c33', { at: [x, y + .25, z], s: [2, .5, 2] });
@@ -12,4 +13,4 @@ export function cannon(m, g, w, id, [x, z, body, trim]) {
   b.add(q.mesh()); b.position.set(x, y + 1.6, z); b.rotation.set(.7, Math.atan2(-x, -z), 0, 'YXZ'); g.add(b); (w.cannons ??= []).push({ id, x, z, y, b });
 }
 export const islandCannon = (m, g, w, id) => SPOTS[id] && cannon(m, g, w, id, SPOTS[id]);
-export const cannonSpots = () => Object.entries(SPOTS).map(([id, [x, z]]) => ({ id, x, z }));
+export const cannonSpots = far => Object.entries(SPOTS).filter(([, q]) => q[0] > 750 === !!far).map(([id, [x, z]]) => ({ id, x, z }));

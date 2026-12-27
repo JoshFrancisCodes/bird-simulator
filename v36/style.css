@@ -146,3 +146,5 @@ body:has(#sheet:not([hidden])) #acts{visibility:hidden}
 #ring{position:absolute;right:-26px;bottom:-26px;width:148px;height:148px;border-radius:50%;border:3px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);opacity:0;pointer-events:none;transition:opacity .12s}#ring.on{opacity:1}#ring:after{content:'';position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:rgba(255,255,255,.8)}
 
 .quote{font-size:16px;line-height:1.4;padding:8px 12px;border-radius:14px;background:var(--tint)}
+.veil{position:absolute;inset:0;z-index:3;background:radial-gradient(circle at 50% 40%,#fff 0,#eaf6ff 55%,#cfe9fb 100%);opacity:0;transition:opacity .9s;display:grid;place-content:center;justify-items:center;text-align:center;padding:0 30px;pointer-events:none}.veil.on{opacity:1}.veil p{font-size:26px;font-weight:600;margin:0 0 6px}.veil small{font-size:17px;color:var(--soft);max-width:320px}
+.trip #pad,.trip #stick,.trip #menu,.trip #goal{visibility:hidden}
