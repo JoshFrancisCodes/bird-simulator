@@ -11,7 +11,7 @@ import { JOBS } from './hijobs.js';
 import { YARD } from './extradata.js';
 import { R, rnd, pick, D, PI } from './jobkit.js';
 
-JOBS.nursery = ['Little Wings', 'topknot', ['Worm carrier', 'Nap helper', 'Chick sitter', 'Second mother', 'Everybody\'s favorite'], 'The yard on the home island, east of the Grand Oak', ['More chicks, and some run away', 'The propeller cap, and squabbles', 'Shadows in the sky', 'Eight chicks at once']];
+JOBS.nursery = ['Little Wings', 'topknot', ['Worm carrier', 'Nap helper', 'Chick sitter', 'Second parent', 'Everybody\'s favorite'], 'The yard on the home island, east of the Grand Oak', ['More chicks, and some run away', 'The propeller cap, and squabbles', 'Shadows in the sky', 'Eight chicks at once']];
 
 // The places in the yard, seen from its middle
 const BOWL = [-5.2, .4], BATH = [4.3, 3.2], NESTS = [[-1.4, -5.3], [.6, -5.7], [2.6, -5.2]], TOYS = [-3.9, -3.9], STUMP = [5, -2.2], GATE = [0, 7], RAD = 7.1;
@@ -109,7 +109,7 @@ export function makeNursery(A) {
     while (view.length > l.length) view.pop().b.dispose();
     l.forEach((c, i) => {
       let q = view[i]; if (!q || q.sp !== c.sp) { q?.b.dispose(); q = view[i] = { sp: c.sp, b: new Bird(c.sp, {}, { chick: true }), x: c.x, z: c.z, yaw: R() * 6, y: Y(c.x, c.z), v: 0 }; scene.add(q.b.root); } const o = c.by && (c.by === net.id ? me : friends.get(c.by)), s = { mode: 'walk', speed: 0, vy: 0 };
-      if (o && o.bird) { const u = o.yaw, H = o.bird.height * (o.bird.root.scale.x || 1); q.x = o.p.x - CX - Math.sin(u) * .12; q.z = o.p.z - CZ - Math.cos(u) * .12; q.y = o.p.y + H * .96; q.yaw = u; s.mode = 'sit'; q.v = 0; }
+      if (o && o.bird) { const u = o.yaw, H = o.bird.height * (o.bird.root.scale.x || 1); q.x = o.p.x - CX - Math.sin(u) * .34; q.z = o.p.z - CZ - Math.cos(u) * .34; q.y = o.p.y + H * .7; q.yaw = u; s.mode = 'sit'; q.v = 0; }
       else { const dx = c.x - q.x, dz = c.z - q.z, d = D(dx, dz), k = damp(host() || !g ? 25 : 7, dt); q.x += dx * k; q.z += dz * k; const v = d * k / Math.max(dt, .001); q.v += (v - q.v) * damp(10, dt); if (v > .25) q.yaw += angle(Math.atan2(dx, dz) - q.yaw) * damp(9, dt); const y = Y(q.x, q.z) + (c.mode === WASH ? .28 : c.mode === NAP ? .16 : 0); q.y += (y - q.y) * damp(14, dt); s.speed = q.v; if (c.mode === NAP) { s.mode = 'sit'; s.speed = 0; } if (c.mode === GLAD) { s.dance = 1 + i % 4; } if (c.mode === WASH) { s.whirl = c.m ? .001 : 0; if (R() < dt * 4) burst('drop', V(CX + q.x, q.y + .5, CZ + q.z), 1, { up: 1.5, fall: 5, size: .2 }); } if (c.mode === ROW) { s.whirl = .001; q.y += Math.abs(Math.sin(t * 13 + i)) * .05; const e = l.find(e => e !== c && e.mode === ROW); if (e) q.yaw = Math.atan2(e.x - c.x, e.z - c.z); } if (c.need === 1 && R() < dt * .35) s.sing = .5; }
       if (c.mode === NAP && R() < dt * .8) burst('note', V(CX + q.x, q.y + .6, CZ + q.z), 1, { up: .6, size: .2 }); if (c.mode === GLAD && q.was !== GLAD) { burst('heart', V(CX + q.x, q.y + .8, CZ + q.z), 3); if (yard()) { pling(2 + rnd(5), .22); } } if (c.cry) { c.cry = 0; burst('drop', V(CX + q.x, q.y + .7, CZ + q.z), 6, { up: 2, fall: 6 }); if (yard()) tone(900, 500, .5, { v: .14, type: 'triangle' }); } q.was = c.mode;
       q.b.root.position.set(CX + q.x, q.y, CZ + q.z); q.b.root.rotation.y = q.yaw; q.b.root.visible = !me.room; q.b.pose(s, t + i * .6, dt);

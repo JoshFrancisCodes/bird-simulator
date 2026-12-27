@@ -7,7 +7,7 @@ export const R = Math.random, rnd = n => R() * n | 0, pick = l => l[rnd(l.length
 
 // ---------- drawing ----------
 export function board(W, H, room = 250) { // a canvas that also fits when the phone lies on its side
-  const c = h('canvas.play'); c.width = W * 2; c.height = H * 2; c.style.aspectRatio = `${W}/${H}`; c.style.width = `min(100%, max(${W * .62}px, calc((100dvh - ${room}px) * ${W / H})))`; const x = c.getContext('2d'); x.scale(2, 2);
+  const c = h('canvas.play'); c.width = W * 2; c.height = H * 2; c.style.aspectRatio = `${W}/${H}`; c.style.width = `min(100%, max(${W * .5}px, calc((100dvh - var(--rm, ${room}px)) * ${W / H})))`; const x = c.getContext('2d'); x.scale(2, 2);
   const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   return [c, x, at];
 }
