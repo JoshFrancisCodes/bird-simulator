@@ -5,6 +5,7 @@ import { FOOD, STUFF } from './data.js';
 import { ISLES, MORE, isleHeight, buildFar, buildIsle, strayItems } from './isles.js';
 import { PROJECT_ART } from './projects.js';
 import { HBUILD } from './hawaii.js';
+import { parkAt } from './park.js';
 import { inHawaii, hiHeight, seaOf, SEAS } from './hiland.js';
 
 export const SIZE = 560, HOME = 210, OAK = [0, -34], PARLOUR = [-19, -17], STUMP = [10, -19.5], RING = [21, -7], DAY = 600;
@@ -180,7 +181,7 @@ export class World {
     { const s = seaOf(me.x); this.clouds.position.set(s.x, 0, s.z); } this.cloudM.material.color.set('#ffffff').lerp(this.sun.color, .45).multiplyScalar(lerp(1, .2, n)); this.clouds.rotation.y = T * .0025 % 6.2832; this.gulls.forEach((g, k) => { const c = k < 8 ? 1 : -1, s = T * .16 * c + (k % 8) * .11, R = k < 8 ? 46 : 78, w = Math.sin(T * 7 + k); g.position.set(Math.cos(s) * R + (k < 8 ? 10 : -20) + seaOf(me.x).x, 34 + (k % 8 % 3) * 2 + c * 5, Math.sin(s) * R + (k % 2) * 3); g.rotation.y = -s + (c > 0 ? 0 : Math.PI); g.scale.y = 1.3 + w * 2.4; });
     this.builds[1].children.forEach(o => { if (o.isPoints) o.material.opacity = .35 + n * .65; });
   }
-  ground(x, z) { return height(x, z); }
+  ground(x, z) { const h = height(x, z); if (x > 1450 && x < 1486 && z > 30 && z < 76) { const p = parkAt(x, z); if (p) return Math.max(h, p.h); } return h; }
   // Hawaiʻi is only built once you are on the way there
   nextHi(p) { const l = HBUILD.filter(b => !b.done && (!p || Math.hypot(b.x - p.x, b.z - p.z) < p.reach)); if (l[0]) { l[0].done = 1; l[0].build(this); } return l.length > 1; }
   hiNear({ x, z }, reach) { while (this.nextHi({ x, z, reach })); }

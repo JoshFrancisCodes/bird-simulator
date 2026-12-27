@@ -18,6 +18,7 @@ export function chain(pts, x, z) {
 export const POND = [47, -92, 19, 14]; // Heʻeia fishpond on Oʻahu: middle, half width, half depth
 export const inPond = (x, z) => ((x - POND[0]) / POND[2]) ** 2 + ((z - POND[1]) / POND[3]) ** 2;
 export const ALEKOKO = [58, 40, 12]; // the fishpond on Kauaʻi
+export const PARK = { x0: -44.5, x1: -17, z0: 33.5, z1: 72, y: 3.12 }; // Turnstone Skatepark: its edges, and the height of the slab (park.js)
 const KOOLAU = [[-72, -70], [-34, -50], [8, -30], [48, -10], [88, 18], [116, 44]], WAIANAE = [[-108, -46], [-102, 0], [-86, 42]], MANOA = [[35, 6], [31, 34], [30, 62]];
 
 function oahu(x, z) {
@@ -33,6 +34,7 @@ function oahu(x, z) {
   h = lerp(h, -4.6 + noise(x / 12, z / 12) * .8, smooth(37, 25, near(x, z, 90, -86))); // Kāneʻohe Bay
   h = Math.max(h, .1 - 3.4 * smooth(5, 13, near(x, z, 104, -74)) - 8 * smooth(13, 24, near(x, z, 104, -74))); // the sandbar: ankle deep
   h = Math.max(h, 3 * bump(x, z, 84, -98, 6.5) - 11 + 11.4 * smooth(17, 8, near(x, z, 84, -98))); // Moku o Loʻe
+  { const d = Math.max(PARK.x0 - x, x - PARK.x1, PARK.z0 - z, z - PARK.z1); if (d < 9) h = lerp(h, 2.95, smooth(9, 2, d)); } // level ground for the skatepark
   { const e = inPond(x, z); h = lerp(h, 1.7, smooth(1.75, 1.45, e)); h = lerp(h, -1.7, smooth(1.02, .8, e)); }
   return h;
 }

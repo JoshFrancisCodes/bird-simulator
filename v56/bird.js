@@ -188,6 +188,7 @@ export class Bird {
     if (s.lie) { want = 1; tilt = 0; wa = s.lie === 1 ? .05 : -.12; wt = s.lie === 1 ? .04 : -.1; hx = s.lie === 1 ? 1.05 : .2; hy = s.lie === 2 ? .5 : sin(t * .4 + this.ph) * .25; y = sin(t * 1.6 + this.ph) * .02 + (s.lie === 2 ? -this.leg - .1 : 0); legSwing = s.lie === 1 ? sin(t * .9) * .18 : 0; lift = 0; } // lying in the sun
     if (s.whirl) { turn = s.whirl; want = 1; wa = .35; wt = .15; if (!air) { tilt = -.5; hx = .1; hy = 0; } } // twirling, wings out
     if (s.lean) { roll = s.lean; hz = 0; hy = s.lean * -1.6; hx = .12; }
+    if (s.skate) { const k = s.skate; turn = -.8; want = k.open; wa = .3 + k.wave; wt = .12; tilt = -.42 + k.duck * .3; hx = .16; hy = .72; lift = 0; y = -k.duck * Math.min(.13, this.leg * .45) - k.grab * .03; roll = k.wave * .25; feet = [.2 + k.duck * .5 - k.push * .9, -.25 - k.duck * .5]; } // on a skateboard: sideways, knees bent, looking where it goes
     if (s.sing > 0) { hx = -.35 + sin(t * 30) * .06; }
     if (s.dance > 0) {
       const p = t * PI * 2 * 1.9, beat = p / (PI * 2); let n = s.dance - 1; if (n === 19) n = Math.floor(beat / 4) % 19; hx = .3; hy = 0; lift = 0; // 114 beats a minute, in step on every phone
