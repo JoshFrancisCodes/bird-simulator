@@ -42,7 +42,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 #acts button.calm{background:#fff;color:var(--ink)}
 #acts button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(59,31,63,.28)}
 #fan{position:absolute;right:var(--r);bottom:calc(var(--b) + 184px);display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;width:min(330px,calc(100vw - 24px));z-index:2;pointer-events:none}
-#fan button{background:#fff;color:var(--ink);min-height:46px;padding:0 16px;font-size:16px}
+#fan button{background:#fff;color:var(--ink);min-height:46px;padding:0 16px;font-size:16px}#fan{max-height:calc(100dvh - var(--b) - var(--t) - 256px);overflow-y:auto;padding:0 0 5px;scrollbar-width:none}#fan.many{gap:7px;width:min(366px,calc(100vw - 16px))}#fan.many button{padding:0 11px;font-size:14.5px;min-height:42px}#fan button.learn{background:var(--ink);color:#fff}
 #marks{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .mark,.say{will-change:transform}.mark{position:absolute;left:0;top:0;display:grid;justify-items:center;font-size:14px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(40,10,50,.75);line-height:1.15;white-space:nowrap;text-align:center}
 .mark i{width:0;height:0;border:8px solid transparent;border-bottom:15px solid var(--c,#fff);border-top:0;filter:drop-shadow(0 1px 2px rgba(40,10,50,.5))}
@@ -80,7 +80,7 @@ input{font:inherit;font-size:18px;font-weight:600;color:var(--ink);width:100%;he
   #card{position:absolute;right:0;top:0;bottom:0;width:52%;border-radius:28px 0 0 28px;overflow-y:auto;padding-right:var(--r);touch-action:pan-x pan-y}
   #sheet{left:auto;width:min(440px,56%);top:0;max-height:none;border-radius:28px 0 0 28px}
   #about{min-height:0}
-  #acts,#fan{bottom:calc(var(--b) + 8px);right:calc(var(--r) + 184px)}#fan{width:min(330px,42vw)}
+  #acts,#fan{bottom:calc(var(--b) + 8px);right:calc(var(--r) + 184px)}#fan{width:min(330px,42vw);max-height:calc(100dvh - var(--b) - var(--t) - 20px)}#fan.many{width:min(400px,54vw)}
 }
 @media(min-width:760px) and (min-height:561px){#start{justify-items:center}#card{width:560px;border-radius:28px;margin-bottom:24px}#sheet{left:auto;right:16px;bottom:16px;width:440px;border-radius:28px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}

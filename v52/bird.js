@@ -173,7 +173,7 @@ export class Bird {
   // s: {mode, speed, vy, flap, bank, dance, sing}
   pose(s, t, dt) {
     const { rig, body, head, tail, legs } = this, air = s.mode === 'fly' || s.mode === 'under', b = damp(12, dt), hov = SPECIES[this.sp].hover;
-    let y = 0, tilt = -.38, roll = 0, turn = 0, sx = 0, hx = .3, hy = 0, hz = 0, lift = 0, want = air ? 1 : 0, wa = 0, wt = 0, legSwing = 0;
+    let y = 0, tilt = -.38, roll = 0, turn = 0, sx = 0, hx = .3, hy = 0, hz = 0, lift = 0, want = air ? 1 : 0, wa = 0, wt = 0, legSwing = 0, mz = 0, puff = 0, loop = s.loop || 0, wag = 0, cock = null, feet = null, bag = 0;
     if (air) {
       this.ph += dt * (s.mode === 'under' ? 9 : hov ? 46 : s.flap ? 17 : s.speed > 4 ? 3 : 11) / Math.sqrt(this.scale);
       const amp = s.mode === 'under' ? .5 : hov ? .7 : s.flap ? .85 : s.speed > 4 ? .1 : .6;
@@ -188,25 +188,41 @@ export class Bird {
     if (s.lean) { roll = s.lean; hz = 0; hy = s.lean * -1.6; hx = .12; }
     if (s.sing > 0) { hx = -.35 + sin(t * 30) * .06; }
     if (s.dance > 0) {
-      const p = t * PI * 2 * 1.9, n = s.dance - 1; hx = .3; hy = 0; lift = 0; // 114 beats a minute, in step on every phone
+      const p = t * PI * 2 * 1.9, beat = p / (PI * 2); let n = s.dance - 1; if (n === 19) n = Math.floor(beat / 4) % 19; hx = .3; hy = 0; lift = 0; // 114 beats a minute, in step on every phone
       if (n === 0) { y = Math.abs(sin(p / 2)) * -.1 + .05; hx = .3 + sin(p) * .4; tilt = -.38 + sin(p) * .12; }
       if (n === 1) { turn = t * 7 % (PI * 2); y = Math.abs(sin(p / 2)) * .4; want = 1; wa = .5; wt = .3; }
       if (n === 2) { sx = sin(p / 4) * .7; legSwing = sin(p) * .6; turn = PI / 2; tilt = -.2; }
       if (n === 3) { want = 1; wa = .75 + sin(p * 2) * .3; wt = .5; roll = sin(p) * .2; }
       if (n === 4) { hx = .2 + sin(p) * .85; y = Math.abs(sin(p)) * .06; roll = sin(p / 2) * .1; }
+      if (n === 5) { const k = Math.max(0, sin(p / 2)); puff = k * .24; tilt = -.62 - k * .12; hx = .15 - k * .35; want = .32; wa = -.2; legSwing = sin(p / 2) * .6; mz = sin(p / 8) * .5; y = Math.abs(sin(p / 2)) * .05; cock = 1.1; } // sage-grouse
+      if (n === 6) { mz = sin(p) * .17; hz = -mz; y = -.06 - Math.abs(sin(p)) * .05; tilt = -.15 + sin(p) * .1; hx = .15; legSwing = sin(p / 2) * .4; turn = PI / 2 * (sin(p / 16) > 0 ? 1 : -1); sx = -Math.cos(p / 16) * .6; } // woodcock: the head stays where it is
+      if (n === 7) { const k = sin(p / 2); feet = [Math.max(0, k) * 1.35, Math.max(0, -k) * 1.35]; roll = k * .24; sx = k * -.12; hx = .75; hy = k * .45; want = .25; y = .03; } // blue-footed booby
+      if (n === 8) { const k = beat % 8; if (k < 2) { const q = sin(k / 2 * PI); tilt = -.38 + q * .75; hx = .3 + q * .7; } else if (k < 4) { tilt = -.45; hx = .1; hy = sin(p * 3) * .5; } else if (k < 7) { const q = Math.min(1, (k - 4) * 2, (7 - k) * 2); tilt = -.38 - q * .75; hx = .3 - q * 1.05; want = q * .75; wa = .1 + q * .3; y = q * .1; } else { roll = sin(p) * .15; legSwing = sin(p) * .5; } } // albatross: bow, clap, point at the sky, sway
+      if (n === 9) { want = 1; wa = -.5 + sin(p) * .07; wt = -.45; tilt = -.8; hx = .65; hy = sin(p) * .8; turn = t * 3 % (PI * 2); sx = sin(p / 8) * .4; y = .08 + Math.abs(sin(p)) * .05; legSwing = sin(p * 2) * .25; } // parotia
+      if (n === 10) { tilt = -1.02; hx = .85; want = .55; wa = -.15; wt = -.2; legSwing = sin(p * 2) * .95; y = .1 + Math.abs(sin(p * 2)) * .06; turn = PI / 2 * (sin(p / 8) > 0 ? 1 : -1); sx = -Math.cos(p / 8) * .85; } // grebe
+      if (n === 11) { const k = beat % 4, q = Math.min(1, Math.max(0, (k - 1.6) / 1.5)); if (k < 1.6) { y = -Math.abs(sin(k / 1.6 * PI)) * .13; tilt = -.2; } else { loop = PI * 2 * q * q * (3 - 2 * q); y = sin(q * PI) * 1.15; want = sin(q * PI); wa = .5; } } // roller pigeon
+      if (n === 12) { tilt = -1.1; hx = -.2; want = 1; wa = sin(p * 2) * .6; wt = sin(p * 2 - .7) * .35; roll = sin(p / 2) * .09; y = Math.abs(sin(p)) * .05; } // penguin
+      if (n === 13) { const k = Math.floor(beat), d = Math.floor(beat / 4) % 2 ? -1 : 1, q = beat / 4 % 1; hy = (k % 2 ? 1 : -1) * 1.05; hx = .1; tilt = -.72; turn = d * .9; sx = d * (q - .5) * 1.5; legSwing = sin(p) * .75; y = Math.abs(sin(p)) * .07; } // flamingo
+      if (n === 14) { const k = beat % 8 < 6; tilt = k ? -.95 : -.1; hx = k ? .55 : .9; hy = k ? sin(p) * .8 : 0; sx = sin(p / 4) * .3; roll = sin(p / 4) * .14; y = k ? .08 : -.08; want = k ? .15 : .8; wa = .35; } // great crested grebe
+      if (n === 15) { const k = sin(p) > .2 ? 1 : 0; want = .3 + k * .7; wa = .95; wt = .55; tilt = -.6; hx = .35; y = Math.abs(sin(p / 2)) * .36; turn = sin(p / 8) * 1.1; sx = sin(p / 8) * .75; puff = k * .08; cock = .9; } // bird-of-paradise
+      if (n === 16) { bag = .5 - .5 * Math.cos(p / 8); tilt = -.75; hx = -.25; hy = sin(p / 2) * .3; want = 1; wa = .3 + sin(p * 4) * .1 * bag; wt = .3; roll = sin(p / 2) * .12; y = .03; } // frigatebird
+      if (n === 17) { const k = Math.abs(sin(p / 2)); y = k ** .8 * 1.05; tilt = -.75; hx = .05; want = k * .7; wa = .5 + sin(p * 3) * .3; legSwing = sin(p * 2) * .8 * k; cock = 1.2; turn = Math.floor(beat) % 8 > 3 ? .5 : -.5; } // widowbird
+      if (n === 18) { wag = sin(p * 2) * .75; tilt = .2; turn = PI + sin(p / 8) * .6; roll = sin(p * 2) * .13; hx = -.15; hy = sin(p / 8) * -1.2; y = -.05; cock = .75; legSwing = sin(p) * .25; } // mallard
     }
+    if (bag > .01 && !this.bag) { const m = new Mesher(); m.add(G.ball, '#d8202c', { s: [.27, .3, .25], top: '#ff4a4a' }); this.bag = this.add(body, m); } if (this.bag) { this.bag.visible = bag > .03; this.bag.scale.setScalar(Math.max(.01, bag)); this.bag.position.set(0, .12 + this.L.neck * .15 - bag * .1, .42 + bag * .2); }
+    body.scale.setScalar(1 + puff);
     this.open = lerp(this.open, want, damp(14, dt));
     const o = Math.max(.001, this.open);
     this.wings.forEach(({ w, t: tip }, i) => { w.visible = o > .06; w.scale.set((i ? -1 : 1) * o, 1, .4 + o * .6); w.rotation.set(0, (i ? 1 : -1) * (1 - o) * 1.2, (i ? -1 : 1) * wa); tip.rotation.z = wt; });
     this.folds.forEach(f => { f.visible = o < .7; f.scale.setScalar(1 - o * .5); });
     rig.position.y = this.low = lerp(this.low || 0, y * this.scale, s.dance ? 1 : b); rig.position.x = sx; if (s.flip) { rig.position.y += sin(s.flip * PI) * (s.flip2 ? 3.4 : 2); rig.rotation.x = -PI * 2 * s.flip * (s.flip2 ? 2 : 1); } else rig.rotation.x = 0; rig.rotation.y = turn; rig.rotation.z = lerp(rig.rotation.z, roll, s.dance ? 1 : b);
-    { const a = s.loop || 0, r = s.rolling || 0, H = (this.leg + .34) * this.scale; rig.position.z = 0; if (a) { rig.rotation.x = -a; rig.position.y += H * (1 - Math.cos(a)); rig.position.z = H * sin(a); } if (r) { rig.rotation.z = r; rig.position.y += H * (1 - Math.cos(r)); rig.position.x += H * sin(r); } else if (this.rolled) rig.rotation.z = roll; this.rolled = !!r;
+    { const a = loop, r = s.rolling || 0, H = (this.leg + .34) * this.scale; rig.position.z = mz * this.scale; if (a) { rig.rotation.x = -a; rig.position.y += H * (1 - Math.cos(a)); rig.position.z = H * sin(a); } if (r) { rig.rotation.z = r; rig.position.y += H * (1 - Math.cos(r)); rig.position.x += H * sin(r); } else if (this.rolled) rig.rotation.z = roll; this.rolled = !!r;
       if (s.lie || this.flat > .01) { const k = this.flat = lerp(this.flat || 0, s.lie === 1 ? 1 : 0, damp(7, dt)); rig.rotation.z = PI * k; rig.position.y += (this.leg + .58) * this.scale * k + sin(k * PI) * .25; rig.rotation.x = s.dip || 0; } if (s.lie && s.sun && !this.shades && this.st.hat !== 'glasses') { const m = new Mesher(); hat(m, 'glasses', this.hr, 0, 0); this.shades = this.add(head, m); } if (this.shades) this.shades.visible = !!(s.lie && s.sun); } // tricks turn around the middle of the bird
-    body.rotation.x = lerp(body.rotation.x, tilt, s.dance ? 1 : b); head.rotation.x = lerp(head.rotation.x, hx, s.dance || s.sing ? 1 : b); head.rotation.y = lerp(head.rotation.y, hy, damp(8, dt)); head.position.z = .4 + this.L.neck * .12 + hz;
+    body.rotation.x = lerp(body.rotation.x, tilt, s.dance ? 1 : b); head.rotation.x = lerp(head.rotation.x, hx, s.dance || s.sing ? 1 : b); head.rotation.y = lerp(head.rotation.y, hy, damp(s.dance > 5 ? 22 : 8, dt)); head.position.z = .4 + this.L.neck * .12 + hz;
     if (this.L.bob && !air && s.mode !== 'swim' && !s.dance && !s.loop && !s.rolling) { const k = sin(t * 6.5) * (s.speed > .3 ? .11 : sin(t * .35 + this.ph) > .3 ? .07 : 0); rig.position.z = k * this.scale; rig.position.y -= Math.abs(k) * .12; head.position.z -= k; } // the body rocks, the head stays where it is
-    tail.rotation.x = lerp(tail.rotation.x, air ? 0 : .15, b);
+    tail.rotation.x = lerp(tail.rotation.x, cock ?? (air ? 0 : .15), b); tail.rotation.y = wag;
     if (this.glow) { const P = this.glow.geometry.attributes.position, R = this.glow.userData.rest, k = air ? .1 : .16; for (let i = 0; i < P.count; i++) { const z = R[i * 3 + 2]; P.setXYZ(i, R[i * 3] + sin(t * 3.1 + z * 2.1) * k * -z * .5, R[i * 3 + 1] + sin(t * 2.3 + z * 1.7) * k * -z * .5 + (air ? 0 : z * z * .07), z); } P.needsUpdate = true; }
-    legs.forEach((l, i) => { l.visible = !(s.mode === 'fly' && s.speed > 2) && s.mode !== 'sit' && s.lie !== 2; l.rotation.x = (i ? -1 : 1) * legSwing + (lift && i ? 1.3 : 0); });
+    legs.forEach((l, i) => { l.visible = !(s.mode === 'fly' && s.speed > 2) && s.mode !== 'sit' && s.lie !== 2; l.rotation.x = feet ? -feet[i] : (i ? -1 : 1) * legSwing + (lift && i ? 1.3 : 0); });
   }
   dispose() { this.root.removeFromParent(); this.root.traverse(o => o.isMesh && o.geometry.dispose()); }
 }

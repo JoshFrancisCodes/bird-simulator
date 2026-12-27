@@ -109,7 +109,7 @@ export function play(L) {
     acts(add) {
       if (!here() || !land()?.zip) return; const l = land(); if (P.distanceTo(l.zip.a) < 6 && P.y > l.zip.a.y - 5) add('Ride the zip line', ride, .1);
       l.birds.forEach((b, i) => { if (D(P.x - b.p.x, P.z - b.p.z) < 2.9 && P.y < b.p.y + 4) add(`Turn the stone ${b.id}`, () => turn(i), .1); }); l.clues.forEach((c, i) => { if (D(P.x - c.x, P.z - c.z) < 3 && P.y < c.y + 4) add('Read the clue stone', () => readClue(i), .1); });
-      if (P.distanceTo(l.lek) < 6.5 && me.mode === 'walk') { if (!game) add('Copy Paco\'s dance', dance, .2); else if (game.phase === 'copy') DANCES.forEach((d, k) => add(typeof d === 'string' ? d : d[1] || d.name || d[0], () => { me.dance = k + 1; }, .1 + k * .01)); }
+      if (P.distanceTo(l.lek) < 6.5 && me.mode === 'walk') { if (!game) add('Copy Paco\'s dance', dance, .2); else if (game.phase === 'copy') DANCES.filter(d => !d.id).forEach((d, k) => add(typeof d === 'string' ? d : d[1] || d.name || d[0], () => { me.dance = k + 1; }, .1 + k * .01)); }
     },
     tick(dt, t) {
       const l = land(), c = L.X.clock; if (l?.seat) { const r = L.ride(); l.seat.visible = !!r?.seat; if (r?.seat) { l.seat.position.copy(P); l.seat.rotation.set(0, me.yaw, me.bank); } }
