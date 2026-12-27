@@ -1,4 +1,5 @@
 import * as THREE from '../vendor/three.module.min.js';
+import { dressUp } from './look.js';
 export { THREE };
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -33,14 +34,14 @@ export class Mesher {
   }
   mesh(mat = SOFT) { const o = new THREE.Mesh(this.geometry(), mat); o.castShadow = true; return o; }
 }
-export const SOFT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+export const SOFT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); SOFT.onBeforeCompile = s => dressUp(s);
 export const FLAT = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
 
 // Leaves and branches between the camera and your bird turn into a see-through screen
 export const cut = { value: 5 };
-const seeThrough = o => { const m = new THREE.MeshLambertMaterial(o); m.onBeforeCompile = s => { s.uniforms.uCut = cut; s.fragmentShader = 'uniform float uCut;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-  if (vViewPosition.z < uCut - .9) { float k = length(vViewPosition.xy) / (.9 + vViewPosition.z * .22); if (k < 1. || vViewPosition.z < 1.2) { vec2 g = mod(floor(gl_FragCoord.xy), 4.); if (k < .72 || mod(g.x + g.y * 2., 4.) > 0.) discard; } }`); }; return m; };
-export const TREE = seeThrough({ vertexColors: true, flatShading: true }), PROP = seeThrough({ vertexColors: true, side: THREE.DoubleSide });
+const seeThrough = (o, sway) => { const m = new THREE.MeshLambertMaterial(o); m.onBeforeCompile = s => { dressUp(s, sway); s.uniforms.uCut = cut; s.fragmentShader = 'uniform float uCut;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+  if (vViewPosition.z < uCut - .9) { float k = length(vViewPosition.xy) / (.9 + vViewPosition.z * .22); if (k < 1. || vViewPosition.z < 1.2) { vec2 g = mod(floor(gl_FragCoord.xy), 4.); if (k < .72 || mod(g.x + g.y * 2., 4.) > 0.) discard; } }`); }; m.customProgramCacheKey = () => 'see' + (sway ? 1 : 0); return m; };
+export const TREE = seeThrough({ vertexColors: true, flatShading: true }, 1), PROP = seeThrough({ vertexColors: true, side: THREE.DoubleSide });
 
 // Shapes used again and again
 const flat = g => { g = g.toNonIndexed(); g.computeVertexNormals(); return g; };

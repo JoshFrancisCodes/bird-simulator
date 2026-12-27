@@ -4,19 +4,20 @@ A multiplayer 3D bird simulator that runs in a phone browser. No accounts and no
 
 Play: https://joshfranciscodes.github.io/bird-simulator/
 
-- `v39/data.js` has the bird species, food, stones, jobs, hats, dances and townsfolk. Start here to change or add things.
-- `v39/world.js` builds the home island, `v39/isles.js` everything around it (islands, landmarks, treasure spots), `v39/projects.js` the town hall projects, and `v39/nestart.js` the nests. `v39/bird.js` builds and animates the birds.
-- `v39/main.js` is the game itself: flying, nests, jobs and panels.
-- `v39/more.js` lists the fish, critters, shells, crops, recipes, rooms and friendship rewards. `v39/rooms.js` builds the insides of buildings, `v39/play.js` runs everything you can do (fishing, collecting, weaving, gardening, town projects, friendships), and `v39/games.js` has the mini-games.
-- `v39/placed.js` is everything birds put down in the world, and `v39/kin.js` is grown-up chicks coming to visit.
-- `v39/dates.js` has the things two birds do together: picnics, snuggling, duets and photos.
-- `v39/hunt.js` is hide and seek.
-- `v39/lands.js` keeps the far islands' stamps, hidden charms and rides (`paths.js` bends the rides). Each island has its own file, like `frost.js`, `jungle.js`, `mesa.js`, `sea.js` (the wreck and Marina's Rock), `islets.js` (the eight little islands) and `sky.js` (the Cloud Garden), and `hockey.js` (the ice hockey rink and matches). `tales.js` has the stories, where a rare thing from one place opens something in another.
-- Hawaiʻi is a second sea, far to the east, reached by albatross. `v39/hiland.js` is the shape of the land, `hidata.js` its birds, neighbors, places and recipes, `hawaii.js` builds what you see and `hirooms.js` the insides. `aloha.js` is the flight over, and hands everything else to its parts: `store.js` (Plumaria, the clothes store you can shop and work at), `hijobs.js` and `hiwork.js` (the island jobs), `waves.js` (surfing and sledding), `hiplay.js` (kōnane, ʻukulele, the food court), `sights.js` (things you find by being somewhere, and the lei races), and `kapa.js` with `kapatales.js` (the Blank Kapa story). `wear.js` has the clothes, lei and prints. The old stories in it are real and are retold briefly; what is made up for the game says so.
-- `v39/tricks.js` is the flying tricks on the Flap button.
-- `v39/pics.js` makes the little pictures in lists, from the real models.
-- `v39/drawn.js` builds nest rooms from a design. `node tools/room.mjs design.json` locks a design into `rooms/` and prints the code that opens it. New rooms need only a push, not a new version. Designs themselves stay out of this repository.
-- `v39/net.js` is multiplayer. Everyone with the same flock code shares an encrypted channel over two free public MQTT relays (EMQX and HiveMQ), and phones switch to a direct WebRTC link when they can.
+- `v40/data.js` has the bird species, food, stones, jobs, hats, dances and townsfolk. Start here to change or add things.
+- `v40/world.js` builds the home island, `v40/isles.js` everything around it (islands, landmarks, treasure spots), `v40/projects.js` the town hall projects, and `v40/nestart.js` the nests. `v40/bird.js` builds and animates the birds.
+- `v40/main.js` is the game itself: flying, nests, jobs and panels.
+- `v40/more.js` lists the fish, critters, shells, crops, recipes, rooms and friendship rewards. `v40/rooms.js` builds the insides of buildings, `v40/play.js` runs everything you can do (fishing, collecting, weaving, gardening, town projects, friendships), and `v40/games.js` has the mini-games.
+- `v40/look.js` is how everything looks: light, land, sea, sky, clouds, wind and lit windows. `v40/meadow.js` grows grass and flowers around you in Hawaiʻi. The colors of the day are `SKY` in `world.js`.
+- `v40/placed.js` is everything birds put down in the world, and `v40/kin.js` is grown-up chicks coming to visit.
+- `v40/dates.js` has the things two birds do together: picnics, snuggling, duets and photos.
+- `v40/hunt.js` is hide and seek.
+- `v40/lands.js` keeps the far islands' stamps, hidden charms and rides (`paths.js` bends the rides). Each island has its own file, like `frost.js`, `jungle.js`, `mesa.js`, `sea.js` (the wreck and Marina's Rock), `islets.js` (the eight little islands) and `sky.js` (the Cloud Garden), and `hockey.js` (the ice hockey rink and matches). `tales.js` has the stories, where a rare thing from one place opens something in another.
+- Hawaiʻi is a second sea, far to the east, reached by albatross. `v40/hiland.js` is the shape of the land, `hidata.js` its birds, neighbors, places and recipes, `hawaii.js` builds what you see and `hirooms.js` the insides. `aloha.js` is the flight over, and hands everything else to its parts: `store.js` (Plumaria, the clothes store you can shop and work at), `hijobs.js` and `hiwork.js` (the island jobs), `waves.js` (surfing and sledding), `hiplay.js` (kōnane, ʻukulele, the food court), `sights.js` (things you find by being somewhere, and the lei races), and `kapa.js` with `kapatales.js` (the Blank Kapa story). `wear.js` has the clothes, lei and prints. The old stories in it are real and are retold briefly; what is made up for the game says so.
+- `v40/tricks.js` is the flying tricks on the Flap button.
+- `v40/pics.js` makes the little pictures in lists, from the real models.
+- `v40/drawn.js` builds nest rooms from a design. `node tools/room.mjs design.json` locks a design into `rooms/` and prints the code that opens it. New rooms need only a push, not a new version. Designs themselves stay out of this repository.
+- `v40/net.js` is multiplayer. Everyone with the same flock code shares an encrypted channel over two free public MQTT relays (EMQX and HiveMQ), and phones switch to a direct WebRTC link when they can.
 - The code lives in a folder named after its version. When publishing, rename that folder to the next number (`v36`), change it in `index.html` (`VERSION` and the two paths), in `inviteUrl` in `main.js` and here, and write the number in `version.txt`. Old pages see the new number and update themselves. Check in the Actions tab that the newest commit was the one deployed: two pushes close together can make GitHub skip the second. The `js` folder only catches phones that still hold a page from before version 5. Keep existing item ids, tree positions and save fields unchanged, because saved games depend on them.
 - Progress is saved in each phone's browser.
 
