@@ -13,8 +13,9 @@ import * as mesa from './mesa.js';
 import * as sea from './sea.js';
 import * as islets from './islets.js';
 import * as sky from './sky.js';
+import { oahu, maui, bigisle, kauai } from './hipacks.js';
 
-export const PACKS = { snow: frost, jungle, desert: mesa, sea, islets, sky };
+export const PACKS = { snow: frost, jungle, desert: mesa, sea, islets, sky, oahu, maui, bigisle, kauai };
 export const LANDS = Object.fromEntries(Object.entries(PACKS).map(([k, p]) => [k, p.info]));
 export const freshLands = () => ({ st: {}, ch: {}, best: {}, won: {} });
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);

@@ -263,7 +263,7 @@ export function makePlay(X) {
     if (onWheel()) add2('Wave!', () => { me.sing = .6; call(S.sp, .7); burst('heart', X.headOf(me), 4); }, 1.2);
   }
   function indoorActs(add2, P) {
-    const R = room.R, x = P.x - R.x, z = P.z - R.z; if (Math.hypot(x, z - R.d + .6) < 3 && !X.door()) add2('Go outside', leave, .1); let b = null, d0 = 2.7; for (const s of R.spots) { const d = Math.hypot(x - s[2], z - s[3]); if (d < d0) { d0 = d; b = s; } } if (R.id === 'nook') nookActs(add2, R); { let u = null, d1 = 2.4; for (const q of room.uses) { const d = Math.hypot(x - q[2], z - q[3]); if (d < d1) { d1 = d; u = q; } } if (u) add2(u[1], () => DO[u[0]](), .18); } if (b && !(R.owner && R.owner !== S.pid)) add2(b[1], () => (DO[b[0]] || X.lands().DO[b[0]])(), .2);
+    const R = room.R, x = P.x - R.x, z = P.z - R.z; if (Math.hypot(x, z - R.d + .6) < 3 && !X.door()) add2('Go outside', leave, .1); let b = null, d0 = 2.7; for (const s of R.spots) { const d = Math.hypot(x - s[2], z - s[3]); if (d < d0 && !(me.work && s[0] === 'till')) { d0 = d; b = me.work && s[0] === 'shift' ? ['shift', 'Hang up your badge'] : s; } } if (R.id === 'nook') nookActs(add2, R); { let u = null, d1 = 2.4; for (const q of room.uses) { const d = Math.hypot(x - q[2], z - q[3]); if (d < d1) { d1 = d; u = q; } } if (u) add2(u[1], () => DO[u[0]](), .18); } if (b && !(R.owner && R.owner !== S.pid)) add2(b[1], () => (DO[b[0]] || X.lands().DO[b[0]])(), .2);
     if (R.id === 'den' && R.owner !== S.pid && left('visit' + R.owner)) add2('Leave a little gift', () => { if (!daily('visit' + R.owner)) return; earn(3, 1); toast('You tidied up a little. How kind! 3 seeds'); burst('heart', X.headOf(me), 6); sfx.love(); touch(); }, 1);
   }
 

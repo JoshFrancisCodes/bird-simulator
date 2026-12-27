@@ -148,3 +148,6 @@ body:has(#sheet:not([hidden])) #acts{visibility:hidden}
 .quote{font-size:16px;line-height:1.4;padding:8px 12px;border-radius:14px;background:var(--tint)}
 .veil{position:absolute;inset:0;z-index:3;background:radial-gradient(circle at 50% 40%,#fff 0,#eaf6ff 55%,#cfe9fb 100%);opacity:0;transition:opacity .9s;display:grid;place-content:center;justify-items:center;text-align:center;padding:0 30px;pointer-events:none}.veil.on{opacity:1}.veil p{font-size:26px;font-weight:600;margin:0 0 6px}.veil small{font-size:17px;color:var(--soft);max-width:320px}
 .trip #pad,.trip #stick,.trip #menu,.trip #goal{visibility:hidden}
+.shiftbar{position:absolute;left:var(--l);top:calc(var(--t) + 62px);background:var(--ink);color:#fff;border-radius:16px;padding:7px 14px;max-width:min(330px,88vw);line-height:1.25;font-size:15px;pointer-events:none}.shiftbar b{font-weight:600}.shiftbar small{display:block;font-size:14px;color:#ffe9a8}
+.shift #goal{visibility:hidden}.shift #toasts{top:calc(var(--t) + 124px)}
+.say.long{white-space:normal;width:236px;font-size:15px;line-height:1.25;text-align:center}

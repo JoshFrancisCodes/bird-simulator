@@ -36,6 +36,7 @@ export function mark(key, v, cam, { text, color = '#fff', edge = true, bubble = 
   if (off && !edge) { m.el.style.display = 'none'; return; } m.el.style.display = '';
   let a = 180; if (off) { const k = Math.max(Math.abs(x) / .76, y > 0 ? y / .5 : -y / .3); a = Math.atan2(x * W, y * H) * 180 / Math.PI; x /= k; y /= k; }
   if (!bubble) m.a.style.transform = `rotate(${a}deg)`; if (!bubble) { m.a.style.order = off ? 0 : 1; }
-  m.el.style.transform = `translate(${((x + 1) / 2 * W).toFixed(1)}px,${((1 - y) / 2 * H).toFixed(1)}px) translate(-50%,${off ? '-50%' : '-100%'})`;
+  let X = (x + 1) / 2 * W; if (bubble) { const w = Math.min(236, 24 + text.length * 9) / 2 + 6; m.el.classList.toggle('long', text.length > 24); X = Math.max(w, Math.min(W - w, X)); }
+  m.el.style.transform = `translate(${X.toFixed(1)}px,${((1 - y) / 2 * H).toFixed(1)}px) translate(-50%,${off ? '-50%' : '-100%'})`;
 }
 export function sweepMarks() { for (const [k, m] of marks) { if (!m.used) { m.el.remove(); marks.delete(k); } m.used = false; } }
