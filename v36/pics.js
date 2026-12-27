@@ -3,6 +3,7 @@ import { THREE, Mesher, G, SOFT, stick, cut, drop } from './kit.js';
 import { Bird } from './bird.js';
 import { drawNest } from './nestart.js';
 import { h } from './ui.js';
+import { garment, leiInto } from './wear.js';
 
 const SIZE = 144, V3 = (x, y, z) => new THREE.Vector3(x, y, z), ball = (m, c, x, y, z, s, top) => m.add(G.ball, c, { at: [x, y, z], s, top });
 // Things you hold or sell, which never stand in the world
@@ -23,13 +24,15 @@ const SMALL = {
 export function makePics(X) {
   const { gl, out, S } = X, done = new Map(), wait = new Map(), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, .05, 100), cv = document.createElement('canvas'), ctx = cv.getContext('2d'); cv.width = cv.height = SIZE;
   scene.background = new THREE.Color('#f4eef8'); scene.add(new THREE.HemisphereLight('#ffffff', '#d8c8e0', 2.3)); const sun = new THREE.DirectionalLight('#ffffff', 1.7); sun.position.set(2, 4, 3); scene.add(sun);
-  const keyOf = k => /^hat:/.test(k) ? `${k}:${S.sp}` : k;
+  const keyOf = k => /^(hat|top):/.test(k) ? `${k}:${S.sp}` : k;
 
   // What to look at, the box to fit in, and where to look from
   function subject(k) {
     const g = new THREE.Group(), box = new THREE.Box3(), [kind, id] = k.split(':'); let from = V3(.62, .5, 1), end = () => drop(g);
     if (SMALL[k]) { const m = new Mesher(); SMALL[k](m); g.add(m.mesh(SOFT)); box.setFromObject(g); }
     else if (kind === 'hat') { const b = new Bird(S.sp, { ...S.style, hat: id }); b.pose({ mode: 'walk', speed: 0, vy: 0 }, 0, 1); g.add(b.root); g.updateMatrixWorld(true); const p = b.head.getWorldPosition(V3()), s = b.scale, low = /cape|shells|scarf/.test(id) ? .75 : .38; box.setFromCenterAndSize(V3(p.x, p.y + (low > .5 ? -.12 : .16) * s, p.z), V3(low * 1.5 * s, low * 1.7 * s, low * 1.5 * s)); from = id === 'cape' ? V3(1.2, .5, -.7) : V3(.75, .2, 1); end = () => b.dispose(); }
+    else if (kind === 'top') { const b = new Bird(S.sp, { ...S.style, hat: '', lei: '', top: k.slice(4) }); b.pose({ mode: 'walk', speed: 0, vy: 0 }, 0, 1); g.add(b.root); g.updateMatrixWorld(true); const p = b.body.getWorldPosition(V3()), s = b.scale; box.setFromCenterAndSize(V3(p.x, p.y + .04 * s, p.z), V3(.8 * s, .8 * s, .95 * s)); from = V3(1, .35, .8); end = () => b.dispose(); }
+    else if (kind === 'lei') { const m = new Mesher(); leiInto(m, id); g.add(m.mesh(SOFT)); box.setFromObject(g); from = V3(.2, .9, 1); }
     else if (kind === 'deco' || kind === 'line') { const n = { twig: 14, moss: 8, fluff: kind === 'line' ? 0 : 2, lin: kind === 'line' ? id : 'moss', deco: [] }, count = o => { let c = 0; o.traverse(q => { if (q.isMesh) c = Math.max(c, q.geometry.attributes.position.count); }); return c; };
       if (kind === 'line') { drawNest(g, n, 'robin', 0); box.setFromObject(g); from = V3(.3, 1.5, 1); }
       else { const bare = new THREE.Group(); drawNest(bare, n, 'robin', 0); const c0 = count(bare); drop(bare); for (const f of drawNest(g, { ...n, deco: [id] }, 'robin', 0)) f(1, 0); g.traverse(o => { if (o.isPoints) o.visible = false; }); g.updateMatrixWorld(true); // fit to what the decoration adds, not to the nest

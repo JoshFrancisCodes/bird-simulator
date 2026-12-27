@@ -2,6 +2,8 @@ import { THREE, Mesher, G, FLAT, TREE, PROP, stick, rng, hash, noise, lerp, clam
 import { FOOD, STUFF } from './data.js';
 import { ISLES, MORE, isleHeight, buildFar, buildIsle, strayItems } from './isles.js';
 import { PROJECT_ART } from './projects.js';
+import { HBUILD } from './hawaii.js';
+import { inHawaii, hiHeight, seaOf, SEAS } from './hiland.js';
 
 export const SIZE = 560, HOME = 210, OAK = [0, -34], PARLOUR = [-19, -17], STUMP = [10, -19.5], RING = [21, -7], DAY = 600;
 const bump = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (2 * r * r));
@@ -17,6 +19,7 @@ function rawHeight(x, z) {
 }
 export const inBath = (x, z) => Math.hypot(x - PARLOUR[0], z - PARLOUR[1]);
 export function height(x, z) {
+  if (inHawaii(x)) return hiHeight(x, z);
   const r = Math.hypot(x, z), far = isleHeight(x, z); if (r > 296) return Math.max(-11, far); const h = rawHeight(x, z);
   return Math.max(r > 185 ? lerp(h, -11, smooth(185, 205, r)) : h, far);
 }
@@ -188,10 +191,13 @@ export class World {
     this.sun.position.copy(me).addScaledVector(dir, 80); this.sun.target.position.copy(me); this.dome.position.copy(cam.position);
     const under = cam.position.y < .05, f = this.scene.fog; if (under) { f.color.set('#1f8fae').lerp(tmpC.set('#0b3350'), n * .7); f.near = 4; f.far = 72; } else { f.color.copy(this.skyU.b.value); f.near = 110; f.far = 520; }
     this.dome.visible = !under; this.scene.background = under ? f.color : null; this.under = under;
-    this.clouds.rotation.y = T * .0025 % 6.2832; this.gulls.forEach((g, k) => { const c = k < 8 ? 1 : -1, s = T * .16 * c + (k % 8) * .11, R = k < 8 ? 46 : 78, w = Math.sin(T * 7 + k); g.position.set(Math.cos(s) * R + (k < 8 ? 10 : -20), 34 + (k % 8 % 3) * 2 + c * 5, Math.sin(s) * R + (k % 2) * 3); g.rotation.y = -s + (c > 0 ? 0 : Math.PI); g.scale.y = 1.3 + w * 2.4; });
+    { const s = seaOf(me.x); this.clouds.position.set(s.x, 0, s.z); } this.clouds.rotation.y = T * .0025 % 6.2832; this.gulls.forEach((g, k) => { const c = k < 8 ? 1 : -1, s = T * .16 * c + (k % 8) * .11, R = k < 8 ? 46 : 78, w = Math.sin(T * 7 + k); g.position.set(Math.cos(s) * R + (k < 8 ? 10 : -20) + seaOf(me.x).x, 34 + (k % 8 % 3) * 2 + c * 5, Math.sin(s) * R + (k % 2) * 3); g.rotation.y = -s + (c > 0 ? 0 : Math.PI); g.scale.y = 1.3 + w * 2.4; });
     this.builds[1].children.forEach(o => { if (o.isPoints) o.material.opacity = .35 + n * .65; });
   }
   ground(x, z) { return height(x, z); }
+  // Hawaiʻi is only built once you are on the way there
+  nextHi(p) { const l = HBUILD.filter(b => !b.done && (!p || Math.hypot(b.x - p.x, b.z - p.z) < p.reach)); if (l[0]) { l[0].done = 1; l[0].build(this); } return l.length > 1; }
+  hiNear({ x, z }, reach) { while (this.nextHi({ x, z, reach })); }
 }
 const OCT = new THREE.OctahedronGeometry(1), tmpC = new THREE.Color(), tmpV = new THREE.Vector3();
 const FLAT_PLAIN = new THREE.MeshLambertMaterial({ flatShading: true });

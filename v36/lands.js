@@ -13,8 +13,9 @@ import * as mesa from './mesa.js';
 import * as sea from './sea.js';
 import * as islets from './islets.js';
 import * as sky from './sky.js';
+import { oahu, maui, bigisle, kauai } from './hipacks.js';
 
-export const PACKS = { snow: frost, jungle, desert: mesa, sea, islets, sky };
+export const PACKS = { snow: frost, jungle, desert: mesa, sea, islets, sky, oahu, maui, bigisle, kauai };
 export const LANDS = Object.fromEntries(Object.entries(PACKS).map(([k, p]) => [k, p.info]));
 export const freshLands = () => ({ st: {}, ch: {}, best: {}, won: {} });
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -61,7 +62,7 @@ export function makeLands(X) {
       if (!me.room) for (const k in LANDS) if (!told[k] && (LANDS[k].at ? LANDS[k].at(me.p) : X.isle(k))) { told[k] = 1; if (count(k) < LANDS[k].stamps.length) toast(`${LANDS[k].name}: ${count(k)} of ${LANDS[k].stamps.length} things done. Your journal has the list`, 4500); }
     },
     // A page in the journal: what there is to do, and riddles for the charms nobody has found yet
-    page: () => [h('p.dim', 'Each island has its own things to do. Stamps win something for your nest, then something to wear.'), ...Object.entries(LANDS).flatMap(([k, I]) => { const n = count(k), got = L.ch[k] || []; return [h('h3', I.name), h('p', I.about), bar(n / I.stamps.length * 100), h('p.dim', h('small', `${n} of ${I.stamps.length} stamps. ${n < I.half ? `At ${I.half}: ${RECIPES.find(r => r.id === I.home).name.toLowerCase()}` : n < I.stamps.length ? `At ${I.stamps.length}: ${HATS.find(q => q[0] === I.hat)[1].toLowerCase()}` : 'All done!'}`)),
+    page: () => [h('p.dim', 'Each island has its own things to do. Stamps win something for your nest, then something to wear.'), ...Object.entries(LANDS).sort((a, b) => (me.p.x > 750) * (/oahu|maui|bigisle|kauai/.test(b[0]) - /oahu|maui|bigisle|kauai/.test(a[0]))).flatMap(([k, I]) => { const n = count(k), got = L.ch[k] || []; return [h('h3', I.name), h('p', I.about), bar(n / I.stamps.length * 100), h('p.dim', h('small', `${n} of ${I.stamps.length} stamps. ${n < I.half ? `At ${I.half}: ${RECIPES.find(r => r.id === I.home).name.toLowerCase()}` : n < I.stamps.length ? `At ${I.stamps.length}: ${HATS.find(q => q[0] === I.hat)[1].toLowerCase()}` : 'All done!'}`)),
       h('div.todo', I.stamps.map(([id, text]) => h('div' + (done(k, id) ? '.ok' : ''), h('i', done(k, id) ? '✓' : ''), text))), I.charms.length > 0 && h('h3', `${I.charmTitle}: ${got.length} of ${I.charms.length}`), I.charms.length > 0 && h('div.todo', I.charms.map(([id, name, , , , , hint]) => h('div' + (got.includes(id) ? '.ok' : ''), h('i', got.includes(id) ? '✓' : '?'), got.includes(id) ? name : `“${hint}”`))), ...(packs.find(p => p[0] === k)[1].extra?.() || [])]; })],
   };
 }
