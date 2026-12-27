@@ -77,6 +77,19 @@ export const SPECIES = {
     fly: 18, hang: 1, dive: 1.1, breath: 12, call: [[2700, 3100, .08, 's'], [2700, 3100, .08, 's'], [2700, 3100, .08, 's'], [2700, 3000, .1, 's']],
     look: { s: 1, neck: 0, leg: .22, back: '#c4683a', belly: '#f6dcb8', head: '#7f93ad', wing: '#7488a6', tip: '#23222c', tail: [.95, .3], tailC: '#c4643a', beak: ['hook', '#5f6a78', 0, .15], legC: '#f2b83a', ring: '#f5c23a', headS: 1.06, patch: [['#fbf6ec', .1, -.05, .06, .19, .15, .205], ['#fbf6ec', -.1, -.05, .06, .19, .15, .205], ['#c4683a', 0, .2, -.02, .13, .1, .14], ...[-1, 1].flatMap(k => [['#23222c', k * .165, -.075, .17, .04, .12, .045], ['#23222c', k * .27, -.055, 0, .03, .12, .04]])],
       marks: [...[-1, 0, 1].flatMap(x => [.12, -.08, -.26].map(z => ['#2a2228', x * .15, .3 - Math.abs(x) * .05 - (z < -.2 ? .06 : 0), z, .075, .025, .022])), ...[-1, 1].flatMap(k => [[.12, -.16, .5], [.2, -.2, .38], [.09, -.28, .38], [.23, -.24, .2], [.12, -.33, .22]].map(([x, y, z]) => ['#3a2c2c', k * x, y, z, .025, .03, .025]))], wingS: [1.3, .42] } },
+  // Made up for this game. `myth` keeps them out of the quizzes and the book of real birds. What they can do is in wonders.js
+  fernwhistle: { name: 'Fernwhistle', latin: 'Made up, after the northern saw-whet owl', myth: 1, glide: 1, likes: ['bug', 'berry'], eggs: ['#f3ecd6', 4],
+    nest: 'An old woodpecker hole, with ferns growing out of the door', fact: 'It glides without a sound, and flowers grow wherever it lands. The real saw-whet owl is hardly bigger than a robin, and silent too.',
+    fly: 13.5, dive: 1, breath: 12, call: [[880, 900, .11], [880, 900, .11], [880, 900, .11], [990, 1180, .2]],
+    look: { s: .86, neck: .02, leg: .2, back: '#8f4526', belly: '#f7e8cc', head: '#9c4d2a', wing: '#7d3a20', tip: '#d9a066', tail: [.62, .42], tailC: '#74351d', beak: ['hook', '#3b2c28', 0, .12], legC: '#e8cfa4', headS: 1.2, face: '#fbeed6', ring: '#f5b62e', crest: ['fern', '#6f9f4a'],
+      patch: [-1, 0, 1].flatMap(x => [.02, -.13].map(z => ['#f3dcb4', x * .13, .285 - Math.abs(x) * .05 + (z < 0 ? -.03 : 0), z, .022, .02, .045])),
+      marks: [...[-1, 1].flatMap(k => [[.07, -.02, .565], [.17, -.04, .51], [.06, -.16, .53], [.16, -.19, .45], [.24, -.12, .39], [.09, -.27, .41]].map(([x, y, z]) => ['#a9552e', k * x, y, z, .026, .055, .025])), ...[-1, 1].flatMap(k => [.1, -.1, -.28].map(z => ['#f3dcb4', k * .12, .34 * Math.sqrt(1 - .1176 - (z / .56) ** 2), z, .035, .016, .045]))], wingS: [1.3, .56] } },
+  cinderwake: { name: 'Cinderwake', latin: 'Made up, after swifts and shooting stars', myth: 1, likes: ['nectar', 'berry'], eggs: ['#3a3640', 2],
+    nest: 'A ledge above the clouds, still warm', fact: 'It trails a glowing tail like a comet, and can blink a short way across the sky. A real comet always points its tail away from the sun.',
+    fly: 16, dive: 1, breath: 12, call: [[1250, 2100, .14], [2100, 1700, .1], [1880, 2820, .26]],
+    look: { s: .98, neck: .12, leg: .16, slim: .74, back: '#2d2b30', belly: '#3b373b', head: '#29272c', wing: '#343137', tip: '#e0a63c', tail: [1.15, .1], tailC: '#c98a2c', beak: ['cone', '#e8b44a', 0, .26], legC: '#b98a3a', headS: .84, ring: '#ffd77a', chest: '#d99a34', crest: ['streak', '#f2b84a'], comet: 1,
+      patch: [-1, 1].map(k => ['#e8ac42', k * .165, .075, .08, .05, .03, .14]),
+      marks: [[.06, .12], [-.1, .02], [.12, -.1], [-.04, -.2], [.08, -.33], [-.1, -.36]].map(([x, z]) => ['#f0be5c', x, .252 * Math.sqrt(1 - (x / .259) ** 2 - (z / .56) ** 2), z, .022, .012, .022]), wingS: [1.45, .4] } },
   // Visiting birds: unlocked with seeds (cost), or only met as neighbors (npc)
   pigeon: { name: 'Rock pigeon', latin: 'Columba livia', cost: 15, likes: ['seed', 'berry'], eggs: ['#ffffff', 2],
     nest: 'A flimsy little platform of twigs on a ledge', fact: 'It can find its way home from more than a thousand kilometers away.',
@@ -221,6 +234,7 @@ export const STONES = [
 ];
 
 Object.assign(SPECIES, HI_SPECIES);
+export const REAL = Object.keys(SPECIES).filter(k => !SPECIES[k].myth); // everybody you could meet outside
 export const CRESTS = [['own', 'Natural'], ['smooth', 'Smooth'], ['mohawk', 'Mohawk'], ['swoop', 'Swoop'], ['poof', 'Poof'], ['curls', 'Curls'], ['fan', 'Peacock fan'], ['tails', 'Pigtails'], ['plume', 'Tall plume'], ['topknot', 'Topknot']];
 export const HATS = [['none', 'Nothing', 0], ['daisy', 'Daisy', 6], ['bow', 'Bow', 10], ['acorn', 'Acorn cap', 14], ['scarf', 'Scarf', 18], ['glasses', 'Sunglasses', 24], ['crown', 'Tiny crown', 40],
   ['santa', 'Santa hat', 5], ['party', 'Party hat', 8], ['beanie', 'Beanie', 16], ['flowers', 'Flower crown', 22], ['cowboy', 'Cowboy hat', 28], ['phones', 'Headphones', 34], ['wizard', 'Wizard hat', 45], ['pirate', 'Pirate hat', 50], ['halo', 'Halo', 70],

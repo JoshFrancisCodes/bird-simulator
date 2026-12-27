@@ -1,7 +1,7 @@
 // Things to do: going indoors, fishing, critters, collections, weaving, the garden, town projects and friendships.
 // main.js hands over what it shares as X; everything here is saved in X.S.
 import { THREE, Mesher, G, SOFT, clamp, lerp, damp, angle, rng, hash, stick, drop } from './kit.js';
-import { SPECIES, FOOD, STUFF, STONES, HATS, DECOR, FOLK, SIZES } from './data.js';
+import { SPECIES, REAL, FOOD, STUFF, STONES, HATS, DECOR, FOLK, SIZES } from './data.js';
 import { design, load, tidy, CODE } from './drawn.js';
 import { FISH, BUGS, SHELLS, MATS, CROPS, TREATS, RECIPES, KINDS, PERKS, ROOMS, ROOM_Y, DEN_DOOR, denOf, DEN_SPOTS, DEN_WALLS, DEN_FLOORS, nookOf, nookSpots, NOOK_WALLS } from './more.js';
 import { spotsOf, buildRoom, giftAt, fishShape, bugShape, shellShape } from './rooms.js';
@@ -80,7 +80,7 @@ export function makePlay(X) {
   }
   const DO = {
     board: () => X.town(), journal: () => journal(), cook: () => cook(), fishbook: () => journal('fish'), museum: () => museum(), loom: () => weaving(), mirror: () => X.styles(), toys: () => weaving('toy'), sellfish: () => sellFish(), sellcrops: () => sellCrops(), seeds: () => seedShop(), mats: () => matShop(), den: () => denPanel(), nook: () => nookPanel(), scope: () => scope(90), hints: () => hintWall(),
-    birds: () => { let k = pick(Object.keys(SPECIES)); sheet('birds', 'Birds of the world', () => { const s = SPECIES[k]; return [h('h3', s.name), h('p.dim', s.latin), h('p', s.fact), h('p', `Nest: ${s.nest}.`), h('div.wrap', h('button.btn.small', { onclick: () => { call(k); } }, 'Hear it sing')), h('h3', 'Turn the page'), h('div.wrap', Object.entries(SPECIES).map(([j, b]) => h('button.chip' + (j === k ? '.on' : ''), { onclick: () => { k = j; sfx.tap(); refresh(); } }, b.name)))]; }); },
+    birds: () => { let k = pick(REAL); sheet('birds', 'Birds of the world', () => { const s = SPECIES[k]; return [h('h3', s.name), h('p.dim', s.latin), h('p', s.fact), h('p', `Nest: ${s.nest}.`), h('div.wrap', h('button.btn.small', { onclick: () => { call(k); } }, 'Hear it sing')), h('h3', 'Turn the page'), h('div.wrap', REAL.map(j => [j, SPECIES[j]]).map(([j, b]) => h('button.chip' + (j === k ? '.on' : ''), { onclick: () => { k = j; sfx.tap(); refresh(); } }, b.name)))]; }); },
     gift: () => { const big = perk('mayor') ? 2 : 1; if (!daily('gift')) return toast('The basket is empty. It fills up again tomorrow'); const n = (6 + rnd(9)) * big, k = pick(['grass', 'petal', 'silk', 'clay', 'twig', 'fluff']); earn(n, 1); add(k, 2 * big); toast(`${n} seeds and some ${nameOf(k).toLowerCase()} from the town. Thank you, everyone!`, 4500); sfx.good(); burst('star', X.headOf(me), 14); touch(); },
     quiz: () => left('quiz') ? games.quiz(n => { daily('quiz'); earn(n * 5, n); toast(n ? `${n} of 3 right! ${n * 5} seeds` : 'None this time. The books are right here!', 4500); touch(); }) : toast('Paige is writing tomorrow\'s questions'),
     bounce: () => { me.mode = 'fly'; me.v.y = 9; me.noPerch = clock() + 1; tone(180, 620, .3, { v: .35 }); }, piano: () => games.piano(n => net.send({ k: 'note', v: n })), drums: () => games.drums(n => net.send({ k: 'note', v: n })),
