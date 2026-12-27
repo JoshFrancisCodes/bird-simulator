@@ -1,5 +1,6 @@
-// Clothes for birds: what there is, how the cloth is printed and how it sits on you. Leaf file: it only knows kit.js.
+// Clothes for birds: what there is, how the cloth is printed and how it sits on you. Leaf file: it only knows kit.js and shoes.js.
 import { THREE, Mesher, G, SOFT, stick, hash } from './kit.js';
+import { cleanShoe } from './shoes.js';
 
 const PI = Math.PI, sin = Math.sin, cos = Math.cos;
 // [id, name, cut, print, price, shop, colors [name, cloth, ink, ink 2], { lvl: chapter or rank needed, story }]
@@ -46,7 +47,7 @@ export const wearOf = k => { const [id, c] = String(k || '').split('.'), w = WEA
 export const wearName = k => { if (/^mine/.test(k || '')) return 'Your own kapa'; const o = wearOf(k); return o ? `${o.w.name}${o.w.cols.length > 1 ? ` in ${o.col[0]}` : ''}` : ''; };
 export const LEIS = [['ilima', 'ʻIlima lei', ['#ffb52e', '#ffc93c']], ['plumeria', 'Plumeria lei', ['#ffffff', '#ffe27a']], ['orchid', 'Orchid lei', ['#b765d6', '#ead0ff']], ['ginger', 'White ginger lei', ['#ffffff', '#e8f4d0']], ['lokelani', 'Lokelani lei', ['#ff7fa8', '#ffa9c4']], ['lehua', 'Lehua lei', ['#e8283c', '#ff5a4a']], ['mokihana', 'Mokihana lei', ['#6a4a9a', '#4f8f5a']], ['kukui', 'Kukui nut lei', ['#3a2a24', '#5b4034']], ['maile', 'Maile lei', ['#3f7f46', '#6fae5a']], ['pikake', 'Pīkake lei', ['#fffaf0', '#f4ecd8']]];
 // Somebody else's phone may send anything, so only known things get through
-export function cleanWear(s, o) { if (typeof s.top === 'string') { if (/^mine\.[0-9a-z]{25}$/.test(s.top)) o.top = s.top; else if (/^[a-z]+\.\d$/.test(s.top) && wearOf(s.top)) o.top = s.top; } if (LEIS.some(l => l[0] === s.lei)) o.lei = s.lei; return o; }
+export function cleanWear(s, o) { const f = cleanShoe(s.feet); if (f) o.feet = f; if (typeof s.top === 'string') { if (/^mine\.[0-9a-z]{25}$/.test(s.top)) o.top = s.top; else if (/^[a-z]+\.\d$/.test(s.top) && wearOf(s.top)) o.top = s.top; } if (LEIS.some(l => l[0] === s.lei)) o.lei = s.lei; return o; }
 
 // ---- prints. Each is drawn once on a small cloth that repeats ----
 export const DYES8 = [['Undyed', '#ecd8b0'], ['Noni yellow', '#e0b13a'], ['Noni red', '#b8433a'], ['Kukui brown', '#6b3a2a'], ['ʻUkiʻuki blue', '#4f7f9a'], ['ʻŌhelo pink', '#d98a86'], ['ʻAlaea red earth', '#a8553a'], ['Charcoal black', '#2f2724']];
