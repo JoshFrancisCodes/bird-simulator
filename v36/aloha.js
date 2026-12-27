@@ -7,13 +7,19 @@ import { Bird } from './bird.js';
 import { HX, HZ, inHawaii } from './hiland.js';
 import { spotOf } from './hidata.js';
 import { makeStore } from './store.js';
+import { makeSights } from './sights.js';
+import { makeJobs, JOBS } from './hijobs.js';
+import { makeWork } from './hiwork.js';
+import { makeWaves } from './waves.js';
+import { makePlay } from './hiplay.js';
+import { makeKapa } from './kapa.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), D = Math.hypot, o = (x, z) => spotOf.oahu(x, z);
-const PARTS = [['store', makeStore]];
+const PARTS = [['jobs', makeJobs], ['store', makeStore], ['sights', makeSights], ['work', makeWork], ['waves', makeWaves], ['play', makePlay], ['kapa', makeKapa]];
 export const freshHi = () => ({ flown: 0, wear: [], lei: {}, jobs: {}, done: {}, mine: null, best: {} });
 // Places > Show me, while you are in Hawaiʻi: [id, name, where, spot, room]
 export const HI_WHERE = [
-  ['hflight', 'Flights home', 'Captain Kaulana, at the runway on Oʻahu', o(-44, 92)], ['hstore', 'Plumaria, clothes and shifts', 'In the Ala Manu Center', o(-3, 92), 'plumaria'], ['heat', 'Food court', 'In the Ala Manu Center', o(17, 92), 'foodhall'], ['hstage', 'Center Stage', 'By the koi pond at Ala Manu', o(6, 111)], ['hbirds', 'New birds to be', 'Auntie Dot, at the desk in Ala Manu', o(4, 100)],
+  ['hflight', 'Flights home', 'Captain Kaulana, at the runway on Oʻahu', o(-44, 92)], ['hstore', 'Plumaria, clothes and shifts', 'In the Ala Manu Center', o(-3, 92), 'plumaria'], ['heat', 'Food court', 'In the Ala Manu Center', o(17, 92), 'foodhall'], ['hstage', 'Center Stage', 'By the koi pond at Ala Manu', o(6, 111)], ['hbirds', 'New birds to be', 'Auntie Momi, at the desk in Ala Manu', o(4, 100)],
   ['hice', 'Snowcap Shave Ice', 'On the beach road in Waikīkī', o(37, 103)], ['hlei', 'Lei stand', 'Tūtū Rose in Waikīkī', o(80, 103)], ['hsurf', 'Surfing', 'Nalu, by the boards on Waikīkī beach', o(66, 110)], ['hpond', 'The fishpond', 'Kai, at Heʻeia near Kāneʻohe', o(30, -76)], ['hstudio', 'Hohonu Studio', 'In Kāneʻohe, on the windy side', o(56, -46), 'hohonu'], ['hkonane', 'Kōnane and tea', 'The Rain House in Mānoa', o(38, 44), 'rainhouse'],
   ['hwhale', 'Whale watch', 'Captain Pōhaku, at Whale Harbor on Maui', spotOf.maui(-64, 32)], ['hcoffee', 'Coffee farm', 'Old Kalani, above Kona on the Big Island', spotOf.bigisle(-80, 4)], ['hsled', 'Sled run', 'Loea, near the lava on the Big Island', spotOf.bigisle(20, 48)], ['hhens', 'Chicken herding', 'Big Red, on Kauaʻi', spotOf.kauai(30, 62)],
 ];
@@ -32,7 +38,7 @@ export function makeHawaii(X) {
     if (me.trip || me.rail) return; if (X.play.pal) X.play.bye(); const from = to === 'oahu' ? 'home' : 'oahu', cap = folkOf(to === 'oahu' ? 'molihome' : 'moli'); me.trip = to; me.rail = 1; me.perch = me.goal = null; me.dance = 0; me.v.set(0, 0, 0); X.lands.stamp; const b = new Bird('moli', { hat: 'captain' }); b.root.scale.setScalar(2); scene.add(b.root); if (cap) cap.away = 1;
     ride = { to, ph: 0, t: 0, b, a: curve(OUT[from]), c: curve(IN[to]), cap }; me.mode = 'sit'; toast(to === 'oahu' ? 'Hold on to my feathers! Next stop, Oʻahu' : 'All aboard! Next stop, the home island', 3000); sfx.flap(1); document.body.classList.add('trip');
   }
-  function land() { const r = ride; ride = null; me.trip = null; me.rail = 0; r.b.dispose(); if (r.cap) r.cap.away = 0; me.mode = 'walk'; P.y = floor(P.x, P.z, P.y + 2); me.v.set(0, 0, 0); veil.hidden = true; document.body.classList.remove('trip'); burst('puff', P, 14, { size: .5 }); sfx.good(); const first = !K.flown; K.flown++; if (r.to === 'oahu') { toast(first ? 'Aloha! Welcome to Oʻahu, in the Hawaiian islands' : 'Aloha, welcome back!', 4500); if (first) toast('Ala Manu Center is just east, past the palms. Say hello to Auntie Dot at the desk', 5500); } else toast('Home again', 2500); touch(); }
+  function land() { const r = ride; ride = null; me.trip = null; me.rail = 0; r.b.dispose(); if (r.cap) r.cap.away = 0; me.mode = 'walk'; P.y = floor(P.x, P.z, P.y + 2); me.v.set(0, 0, 0); veil.hidden = true; document.body.classList.remove('trip'); burst('puff', P, 14, { size: .5 }); sfx.good(); const first = !K.flown; K.flown++; if (r.to === 'oahu') { toast(first ? 'Aloha! Welcome to Oʻahu, in the Hawaiian islands' : 'Aloha, welcome back!', 4500); if (first) toast('Ala Manu Center is just east, past the palms. Say hello to Auntie Momi at the desk', 5500); } else toast('Home again', 2500); touch(); }
   const at = V3(), dir = V3();
   function fly(dt) {
     const r = ride; if (!r) { me.trip = null; me.rail = 0; return; } r.t += dt; const L = r.ph ? 12 : 7.5, q = r.ph === 1 ? r.b2 : 0;
@@ -44,10 +50,10 @@ export function makeHawaii(X) {
     if (!r.ph && r.t > L - 1.1 && veil.hidden) { veil.hidden = false; veil.children[0].textContent = TELL[K.flown % 3]; veil.children[1].textContent = FACTS[K.flown % FACTS.length]; requestAnimationFrame(() => veil.classList.add('on')); } if (k >= 1) { if (!r.ph) { r.ph = 1; r.t = 0; r.c.getPointAt(0, P); } else land(); }
   }
   const api = { ...X, X, S, K, P, V3, D, near, by, folkOf, o, spotOf, touch, get clock() { return X.clock; }, get camYaw() { return X.camYaw; }, stamp: (k, id) => X.lands.stamp(k, id), paid: (id, v, low) => { const b = K.best[id]; if (b == null || (low ? v < b : v > b)) { K.best[id] = v; touch(); return b != null; } return false; } };
-  const parts = Object.fromEntries(PARTS.map(([id, make]) => [id, make(api)])), all = Object.values(parts); Object.assign(api, { parts }); Object.assign(X.lands.DO, ...all.map(p => p.DO || {}));
+  const parts = Object.fromEntries(PARTS.map(([id, make]) => [id, make(api)])), all = Object.values(parts); Object.assign(api, { parts }); for (const k of ['oahu', 'maui', 'bigisle', 'kauai']) X.lands.packs[k].extra = () => parts.sights.page(k); Object.assign(X.lands.DO, ...all.map(p => p.DO || {}));
   let hum = 0, hinted = 0;
   return {
-    api, parts, takeOff, fly, closet: set => parts.store.closet(set), get riding() { return all.some(p => p.riding); }, ride: (dt, x, y) => all.find(p => p.riding).ride(dt, x, y), busy: () => { for (const p of all) { const b = p.busy?.(); if (b) return b; } return me.trip ? [] : null; },
+    api, parts, takeOff, fly, closet: set => parts.store.closet(set), get riding() { return all.some(p => p.riding); }, ride: (dt, x, y) => all.find(p => p.riding).ride(dt, x, y), flap: () => all.find(p => p.riding)?.flap?.(), busy: () => { for (const p of all) { const b = p.busy?.(); if (b) return b; } return me.trip ? [] : null; },
     acts(add) { if (by('molihome', 5)) add('Fly to Hawaiʻi', () => takeOff('oahu'), .2); if (by('moli', 5)) add('Fly home', () => takeOff('home'), .6); for (const p of all) p.acts?.(add); },
     offers: f => [f.id === 'molihome' && h('button.btn.small.gold', { onclick: () => { X.shut?.(); takeOff('oahu'); } }, 'Fly to Hawaiʻi'), f.id === 'moli' && h('button.btn.small.gold', { onclick: () => { X.shut?.(); takeOff('home'); } }, 'Fly home'), ...all.flatMap(p => p.offers?.(f) || [])],
     talked: f => all.forEach(p => p.talked?.(f)), msg: (f, m) => all.forEach(p => p.msg?.(f, m)), extra: () => Object.assign({}, ...all.map(p => p.extra?.() || {})),

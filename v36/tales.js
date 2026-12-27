@@ -9,6 +9,7 @@ import { THREE, Mesher, G, SOFT, stick } from './kit.js';
 import { h, toast, sheet } from './ui.js';
 import { sfx, call } from './audio.js';
 import { ROOMS, ROOM_Y, RECIPES } from './more.js';
+import { HI_RARE, HI_TALES, HI_USE } from './kapatales.js';
 
 // id: name, color for the journal, what the journal says, model
 export const RARE = {
@@ -112,6 +113,8 @@ export const TALES = [
     { talk: 'tango', take: 'punch', clue: 'Tell Tango how the joke ends.', say: 'Because he had a very big BILL! HA HA HA! A bill! Like a beak! And like, the money! Oh, that is worth everything. Take this. Open it when you are sad.', did: 'Tango is still laughing.' } ] },
 ];
 
+Object.assign(RARE, HI_RARE); TALES.push(...HI_TALES);
+
 export function makeTales(X) {
   const { S, me, scene, world, folk, burst, earn, touch, ground, play } = X, T = S.tales, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), has = id => !!T.has[id], at = t => T.at[t.id] || 0, step = t => t.steps[at(t)], ready = t => !t.after || !step(TALES.find(q => q.id === t.after)), owner = id => TALES.find(t => t.steps.some(s => s.give === id || s.find === id));
   // Things that lie about until somebody finds them. You can stumble on them before anyone has asked.
@@ -126,7 +129,7 @@ export function makeTales(X) {
   const quote = t => { const s = t.steps.slice(0, at(t)).filter(s => s.talk).pop(); return s && h('p.quote', h('b', folk.find(f => f.id === s.talk).name), ` “${s.say}”`); }, again = t => { const s = t.steps.slice(0, at(t)).filter(s => s.read).pop(); return s && h('button.btn.small.alt', { onclick: () => letter(s) }, 'Read the message again'); };
   const letter = s => sheet('letter', s.head || 'A message from the First Flock', () => s.read.map(l => h('p', { style: { fontSize: '18px', lineHeight: '1.45' } }, s.head ? l : `“${l}”`)));
   // Where the next step is, for the arrow
-  function where(s) { const door = id => { const d = play.doorAt(ROOMS.find(r => r.id === id)); return V3(d[0], (d[4] > 0 ? d[4] : Math.max(0, ground(d[0], d[1]))) + 3, d[1]); }; if (s.use === 'circle') return V3(38, ground(38, 78) + 3, 78); if (s.use === 'skydoor') return door('dawn'); if (s.talk) { const f = folk.find(f => f.id === s.talk); return f.in ? door(f.in) : X.headOf(f).add(V3(0, .8, 0)); } if (s.do === 'birds') return V3(-336, ground(-336, -47) + 4, -47); if (s.do === 'light' || s.use === 'paint') return door('echo'); if (s.do === 'raced') return V3(382, ground(382, 16) + 4, 16); if (s.do === 'bones' && world.dunes?.bones) { const b = world.dunes.bones.filter(b => !S.lands.bones[b.id]).sort((a, b) => a.p.distanceTo(me.p) - b.p.distanceTo(me.p))[0]; if (b) return b.p.clone().add(V3(0, 2, 0)); } if (s.use === 'fire') return V3(300, ground(300, 18) + 3, 18); if (s.do === 'wheel' || s.use === 'niche') return door('cabin'); if (s.use === 'dino' || s.do === 'bones') return V3(292, ground(292, -88) + 5, -88); if (s.find) { const q = lie.find(q => q.s === s); return q.room ? door(q.room) : q.p.clone().add(V3(0, 1.5, 0)); } return s.use === 'frozen' ? door('palace') : s.use === 'altar' ? door('vault') : V3(-50, ground(-50, -335) + 3, -335); }
+  function where(s) { const door = id => { const d = play.doorAt(ROOMS.find(r => r.id === id)); return V3(d[0], (d[4] > 0 ? d[4] : Math.max(0, ground(d[0], d[1]))) + 3, d[1]); }; if (HI_USE[s.use || s.do]) { const [r, x, z] = HI_USE[s.use || s.do]; return r ? door(r) : V3(x, Math.max(0, ground(x, z)) + 3, z); } if (s.use === 'circle') return V3(38, ground(38, 78) + 3, 78); if (s.use === 'skydoor') return door('dawn'); if (s.talk) { const f = folk.find(f => f.id === s.talk); return f.in ? door(f.in) : X.headOf(f).add(V3(0, .8, 0)); } if (s.do === 'birds') return V3(-336, ground(-336, -47) + 4, -47); if (s.do === 'light' || s.use === 'paint') return door('echo'); if (s.do === 'raced') return V3(382, ground(382, 16) + 4, 16); if (s.do === 'bones' && world.dunes?.bones) { const b = world.dunes.bones.filter(b => !S.lands.bones[b.id]).sort((a, b) => a.p.distanceTo(me.p) - b.p.distanceTo(me.p))[0]; if (b) return b.p.clone().add(V3(0, 2, 0)); } if (s.use === 'fire') return V3(300, ground(300, 18) + 3, 18); if (s.do === 'wheel' || s.use === 'niche') return door('cabin'); if (s.use === 'dino' || s.do === 'bones') return V3(292, ground(292, -88) + 5, -88); if (s.find) { const q = lie.find(q => q.s === s); return q.room ? door(q.room) : q.p.clone().add(V3(0, 1.5, 0)); } return s.use === 'frozen' ? door('palace') : s.use === 'altar' ? door('vault') : V3(-50, ground(-50, -335) + 3, -335); }
   // One floating mark for each neighbor who has something to say
   const marks = new Map(), markFor = f => { if (!marks.has(f)) { const o = X.label('!', { bg: '#ffc93c', color: '#3b1f3f' }); scene.add(o); marks.set(f, o); } return marks.get(f); }; let list = [], slow = 9;
   return {
@@ -144,7 +147,7 @@ export function makeTales(X) {
       if ((slow += dt) > .5) { slow = 0; list = folk.filter(f => TALES.some(t => { const s = ready(t) && step(t); return s && s.talk === f.id && (!s.take || has(s.take)); })); } for (const [f, o] of marks) if (!list.includes(f)) o.visible = false; for (const f of list) { const o = markFor(f); o.visible = f.tag.visible && !f.shy; if (o.visible) o.position.set(f.p.x, f.p.y + f.b.height + 1.15 + Math.sin(t * 3) * .08, f.p.z); }
     },
     page() {
-      const held = Object.keys(RARE).filter(has), on = TALES.filter(t => at(t) && step(t)), fresh = TALES.filter(t => !at(t) && ready(t)), old = TALES.filter(t => !step(t)), far = s => h('button.btn.small.alt', { onclick: () => { X.lead(s.talk ? folk.find(f => f.id === s.talk).name : 'The next clue', () => where(s)); X.shut(); toast('Follow the yellow arrow', 3000); } }, 'Show me where');
+      const far0 = t => t.hi && !S.hi?.flown && t.id !== 'kapa1', held = Object.keys(RARE).filter(has), on = TALES.filter(t => at(t) && step(t)), fresh = TALES.filter(t => !at(t) && ready(t) && !far0(t)), old = TALES.filter(t => !step(t)), far = s => h('button.btn.small.alt', { onclick: () => { X.lead(s.talk ? folk.find(f => f.id === s.talk).name : 'The next clue', () => where(s)); X.shut(); toast('Follow the yellow arrow', 3000); } }, 'Show me where');
       return [h('p.dim', 'Rare things from one place open something in another. Look for neighbors with a yellow mark.'), held.length > 0 && h('div.gems', held.map(id => h('div.gem', h('i', { style: { background: `linear-gradient(135deg,#fff8,transparent 55%),${RARE[id][1]}` } }), RARE[id][0], h('small', RARE[id][2])))),
         ...on.map(t => h('div.card', h('b', t.name), h('small', t.part), h('p', step(t).clue), h('div.wrap', far(step(t)), again(t)), quote(t), h('small.did', t.steps.slice(0, at(t)).map(s => s.did).join(' ')))),
         fresh.length > 0 && h('h3', 'Rumors'), ...fresh.map(t => h('div.card', h('b', t.name), h('small', t.part), h('p', t.steps[0].clue), h('div.wrap', far(t.steps[0])))),
