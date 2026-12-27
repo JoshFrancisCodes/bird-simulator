@@ -185,7 +185,7 @@ export const HI_SHELLS = [
 // Rooms. at is where the room floats: right above its island, so that you stay in the same sea.
 const R = (i, o) => ({ ...o, at: [HX - 200 + i * 60, 0], hi: 1 });
 export const HI_ROOMS = [
-  R(0, { id: 'plumaria', name: 'Plumaria', door: [...at(-3, 91.2), 0, 1], w: 11, d: 11, h: 6.8, wall: '#efe9df', wall2: '#cdbfa9', floor: '#d9cbb4', spots: [['till', 'Pay for your clothes', 6.4, 5.6], ['shift', 'Work a shift', -7.4, 4.4]] }),
+  R(0, { id: 'plumaria', name: 'Plumaria', door: [...at(-3, 91.2), 0, 1], w: 11, d: 11, h: 6.8, fine: 1, wall: '#fffdf9', wall2: '#ffffff', floor: '#f7ebe0', spots: [['till', 'Pay for your clothes', 6.4, 5.6], ['shift', 'Work a shift', -7.4, 4.4]] }),
   R(1, { id: 'hohonu', name: 'Hohonu Studio', door: [...at(56, -46.4), 0, -1], w: 7.4, d: 7, h: 6, wall: '#2f5a5f', wall2: '#1f3f44', floor: '#b98a5c', spots: [['hoshop', 'Look at the story prints', -4.6, .6], ['stampbench', 'The stamping table', 2.4, -.2]] }),
   R(2, { id: 'rainhouse', name: 'The Rain House', door: [...at(38, 44), -1, 0], w: 6.6, d: 6.6, h: 5.6, wall: '#c9d8c0', wall2: '#5f7f5a', floor: '#a9784a', spots: [['konane', 'Play kōnane', -2.6, .4], ['raintea', 'Drink māmaki tea', 3.4, -.6]] }),
   R(3, { id: 'pinklobby', name: 'The Pink Hotel', door: [...at(56, 97.6), 0, 1], w: 8, d: 7, h: 7.4, wall: '#ffc2cc', wall2: '#f08fa6', floor: '#f4e6dc', spots: [['uke', 'Play the ʻukulele', -4, -1.8], ['bellhop', 'The bell desk', 3.8, -2.6]] }),
