@@ -92,9 +92,12 @@ const PR = {
   kapa(x, a, b, c) { x.fillStyle = c; x.fillRect(0, 0, 256, 20); x.fillRect(0, 236, 256, 20); const L = [0, 4, 2, 5, 7, 8, 9, 6]; for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) { x.save(); x.translate(i * 64 + 4, j * 70 + 28); STAMPS[L[(i + j * 3) % 8]][2](x, 56, (i + j) % 3 ? b : c); x.restore(); } },
 };
 const cloths = new Map();
+export function weave(key) { // the picture of a cloth
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  if (/^mine/.test(key)) { x.save(); x.scale(1, 256 / 192); drawMine(x, key); x.restore(); } else { const o = wearOf(key), [, a, b, d] = o.col; x.fillStyle = a; x.fillRect(0, 0, 256, 256); PR[o.w.print](x, a, b, d); } return c;
+}
 export function cloth(key) { // a material, kept for the next bird in the same thing
-  let m = cloths.get(key); if (m) return m; const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-  if (/^mine/.test(key)) { x.save(); x.scale(1, 256 / 192); drawMine(x, key); x.restore(); } else { const o = wearOf(key), [, a, b, d] = o.col; x.fillStyle = a; x.fillRect(0, 0, 256, 256); PR[o.w.print](x, a, b, d); }
+  let m = cloths.get(key); if (m) return m; const c = weave(key);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1); t.anisotropy = 4; m = new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide }); m.canvas = c; if (cloths.size > 60) { const [k, old] = cloths.entries().next().value; old.map.dispose(); old.dispose(); cloths.delete(k); } cloths.set(key, m); return m;
 }
 const shade = (c, k) => '#' + new THREE.Color(c).lerp(new THREE.Color(k > 0 ? '#ffffff' : '#000000'), Math.abs(k)).getHexString();

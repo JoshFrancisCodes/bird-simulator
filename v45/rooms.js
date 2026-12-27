@@ -143,7 +143,7 @@ export function buildRoom(world, R, S, den) {
   if (q.show) exhibits(q, S);
   const sh = shell.mesh(FLAT); sh.castShadow = false; sh.receiveShadow = true; g.add(sh); if (q.m.p.length) { const o = q.m.mesh(SOFT); o.receiveShadow = true; g.add(o); }
   if (q.lamps.length) g.add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(q.lamps, 3)), lampMat()));
-  g.position.set(R.x, Y, R.z); world.scene.add(g); return Object.assign(q, { clear() { drop(g); for (const p of q.perches) world.perches.splice(world.perches.indexOf(p), 1); } });
+  if (q.still) g.traverse(o => { o.castShadow = false; }); g.position.set(R.x, Y, R.z); world.scene.add(g); return Object.assign(q, { clear() { drop(g); for (const p of q.perches) world.perches.splice(world.perches.indexOf(p), 1); } });
 }
 // The museum shows whatever you have found so far
 function exhibits(q, S) {

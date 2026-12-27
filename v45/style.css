@@ -44,7 +44,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 #fan{position:absolute;right:var(--r);bottom:calc(var(--b) + 184px);display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;width:min(330px,calc(100vw - 24px));z-index:2;pointer-events:none}
 #fan button{background:#fff;color:var(--ink);min-height:46px;padding:0 16px;font-size:16px}
 #marks{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.mark{position:absolute;left:0;top:0;display:grid;justify-items:center;font-size:14px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(40,10,50,.75);line-height:1.15;white-space:nowrap;text-align:center}
+.mark,.say{will-change:transform}.mark{position:absolute;left:0;top:0;display:grid;justify-items:center;font-size:14px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(40,10,50,.75);line-height:1.15;white-space:nowrap;text-align:center}
 .mark i{width:0;height:0;border:8px solid transparent;border-bottom:15px solid var(--c,#fff);border-top:0;filter:drop-shadow(0 1px 2px rgba(40,10,50,.5))}
 .say{position:absolute;left:0;top:0;background:#fff;border-radius:18px;padding:7px 14px;font-size:17px;font-weight:600;white-space:nowrap;box-shadow:0 3px 0 rgba(59,31,63,.2)}
 
