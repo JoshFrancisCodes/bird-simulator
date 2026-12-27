@@ -126,7 +126,7 @@ export function makeClinic(A) {
     };
 
     finger(c, at, (a, b) => { lens = [a, b]; if (ph === 'fix') fix?.down?.(a, b); }, (a, b) => { lens = [a, b]; if (ph === 'fix') fix?.move?.(a, b); }, (a, b) => { if (ph === 'fix') fix?.up?.(a, b); });
-    const id = kit.open('Feather Clinic', [h('div.bar', calmBar), h('div.duo', c, h('div', say, row, h('div.wrap', { style: { marginTop: '6px' } }, hum), mate.el))], () => { humming = 0; forget(); if (!over) { A.alone(); toast('Dr. Opal takes over. Everybody will be fine', 3000); } });
+    const id = kit.open('Feather Clinic', [h('div.bar', calmBar), h('div.duo', c, h('div', say, row, h('div.wrap', { style: { marginTop: '6px' } }, hum), mate.el))], () => { humming = 0; forget(); if (!over) { mate.quit(); toast('Dr. Opal takes over. Everybody will be fine', 3000); } });
     function finish() { over = 1; const team = mate.end(), avg = got.reduce((a, b) => a + b, 0) / got.length, cards = Object.keys(B.seen).length; kit.end(); A.paid2('clinic', { score: (avg - 1) / 4, pay: (9 + got.length * (3 + avg * 1.3) + lv * 3) * team, best: got.filter(s => s > 4).length, words: avg > 4.4 ? '“Not one of them was afraid of you. That is the hard part.”' : avg > 3 ? '“They walked in sad and flew out loud. Good work.”' : '“Everybody is healthy, and a little grumpy. That happens.”', rows: [...done.map((i, k) => [PATIENTS[i][0], '★'.repeat(got[k])]), ['Cards on your wall', `${cards} of ${PATIENTS.length}`], ...(team > 1 ? [['Two doctors', 'a quarter more']] : [])] }); A.prize('clinic', 'nurse'); }
 
     // ---------- drawing ----------

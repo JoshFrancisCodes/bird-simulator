@@ -15,8 +15,10 @@ export function makeExtra(A) {
   const { X, scene, world, near, by, ground, S, K } = A, now = () => performance.now() / 1000;
   // ---------- a friend doing the same job right now ----------
   const heard = new Map(); let mine = null, sent = 0;
-  A.along = id => { const el = h('p.dim'); el.hidden = true; mine = { id, v: 0, el, best: 0 }; sent = 0; return { el, set(v) { mine && (mine.v = v); }, end() { const l = alongside(id), m = mine; mine = null; return l.length || m?.best ? 1.25 : 1; } }; };
-  A.alone = () => { mine = null; };
+  A.along = id => {
+    const el = h('p.dim'), m = mine = { id, v: 0, el, best: 0 }; el.hidden = true; sent = 0; const leave = () => { if (mine === m) mine = null; }; // an old shift that closes late must not end the new one
+    return { el, set(v) { m.v = v; }, quit: leave, end() { leave(); return alongside(id).length || m.best ? 1.25 : 1; } };
+  };
   const alongside = id => [...heard.values()].filter(q => q.id === id && now() - q.t < 9);
   A.prize = (id, hat, lv = 2) => { if (A.lv(id) >= lv && !S.hats.includes(hat)) { X.play.wear(hat); setTimeout(() => toast('A new hat, for good work! It is on the style page', 4200), 1200); } };
 
