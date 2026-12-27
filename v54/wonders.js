@@ -3,9 +3,10 @@
 import { THREE, Mesher, G, clamp, drop, hash, stick } from './kit.js';
 import { hiss, tone } from './audio.js';
 import { toast } from './ui.js';
+import { SPECIES } from './data.js';
 
-const FAR = 11, REST = 1.1, LIFE = 26, MOST = 8, V3 = (x, y, z) => new THREE.Vector3(x, y, z), COLORS = ['#ffd0dc', '#fff6e2', '#f2a65a', '#d9b8ff', '#ffe27a'];
-const HINT = { fernwhistle: 'You are a Fernwhistle. You glide a long way without a sound, and flowers grow wherever you land', cinderwake: 'You are a Cinderwake. While you fly, tap Blink to jump ahead across the sky' };
+const FAR = 11, REST = 1.1, LIFE = 26, DOZE = 10, MOST = 8, V3 = (x, y, z) => new THREE.Vector3(x, y, z), COLORS = ['#ffd0dc', '#fff6e2', '#f2a65a', '#d9b8ff', '#ffe27a'];
+const HINT = { fernwhistle: 'You glide a long way without a sound, and flowers grow wherever you land. Stand still for a while and you nod off', cinderwake: 'While you fly, tap Blink to jump ahead across the sky. Dancing and flying tricks make you giggle' };
 
 export function makeWonders(X) {
   const { S, me, friends, scene, world, burst, net, floor, ground, clear } = X, beds = []; let rest = 0;
@@ -39,6 +40,23 @@ export function makeWonders(X) {
     }
     flash(a.clone().setY(a.y + .4), p.clone().setY(p.y + .4)); const n = v => v.toArray().map(k => +k.toFixed(2)); net.send({ k: 'blink', a: n(a), b: n(p) }, { sure: true });
   }
+  // ---------- moods ----------
+  // Worked out on every phone from what it can see, so nothing extra is sent. Hide and seek and the like switch them off.
+  const speed = o => o.mine ? Math.hypot(me.v.x, me.v.z) : o.speed, here = o => (o.room || null) === (me.room || null) && o.p.distanceTo(me.p) < 60, near = o => clamp(1 - o.p.distanceTo(me.p) / 30, 0, 1);
+  const others = (o, d) => [me, ...friends.values()].filter(q => q !== o && q.bird && (q.room || null) === (o.room || null) && q.p.distanceTo(o.p) < d);
+  function owl(o, dt) {
+    const b = o.bird, still = (o.mode === 'walk' || o.mode === 'perch') && speed(o) < .3 && !o.dance && !(o.sing > 0) && !o.lie && !o.work && !o.shift && !o.cook && !X.busy(); o.idle = still ? (o.idle || 0) + dt : 0;
+    const loud = o.idle > 0 && others(o, 7).some(q => q.sing > .4 || speed(q) > 9 && q.p.distanceTo(o.p) < 3.5), wake = b.doze > .5 && (!still || loud);
+    if (!X.busy() && !b.spin && (wake || loud && X.clock > (o.calm || 0))) { b.spin = .001; o.idle = 0; o.calm = X.clock + 9; if (here(o)) { burst('star', X.headOf(o), 5, { size: .22 }); tone(620, 1500, .12, { v: .16 * near(o) }); tone(1500, 1100, .16, { t: .12, v: .1 * near(o) }); } }
+    if (b.spin) { b.spin += dt / 1.5; if (b.spin >= 1) b.spin = 0; }
+    b.doze = clamp(b.doze + (o.idle > DOZE ? dt / 1.5 : -dt * 4), 0, 1); if (b.doze > .9 && here(o) && (o.zed = (o.zed || 0) - dt) < 0) { o.zed = 1.7; burst('zed', X.headOf(o), 1, { spread: .3, up: .55, size: .3, life: 2 }); }
+  }
+  function comet(o, dt) {
+    const b = o.bird, fun = !X.busy() && (o.dance > 0 || o.sing > .4 || [1, 2, 3, 6].includes(o.mine ? me.trick : o.trickN)); if (fun) { if (!o.merry && X.clock > (o.giggle || 0)) { o.giggle = X.clock + 5; if (here(o)) for (let i = 0; i < 6; i++) tone(1500 + (i % 2) * 260 - i * 45, 1850 + (i % 2) * 260 - i * 45, .06, { t: i * .085, v: .11 * near(o), type: 'triangle' }); } o.merry = 2; }
+    o.merry = Math.max(0, (o.merry || 0) - dt); b.glee += (Math.min(1, o.merry) - b.glee) * (1 - Math.exp(-6 * dt)); if (b.glee < .01) b.glee = 0;
+    if (X.busy() || !here(o) || !(b.glee > .2 || o.mode === 'fly' && speed(o) > 4) || (o.dust = (o.dust || 0) - dt) > 0) return; o.dust = b.glee > .2 ? .09 : .28; // stardust, more of it when it is happy
+    const r = (.9 + Math.random() * 1.4) * b.scale; burst('star', V3(o.p.x - Math.sin(o.yaw) * r, o.p.y + .35 * b.scale, o.p.z - Math.cos(o.yaw) * r), 1, { spread: .3, up: .1, fall: .7, size: .17, life: 1.3, tint: Math.random() < .5 ? '#ffb347' : '#ffe9b0' });
+  }
   return {
     blink, get beds() { return beds; },
     acts(add) { if (can()) add('Blink', blink, 4.5); },
@@ -47,9 +65,9 @@ export function makeWonders(X) {
       if (!a || !b || a.distanceTo(b) > FAR + 5 || a.distanceTo(f.to) > 30) return; f.blinkAt = X.clock; f.p.copy(b); f.to.copy(b); const d = b.distanceTo(me.p); if (!me.room && d < 90) flash(a.setY(a.y + .4), b.setY(b.y + .4), clamp(1 - d / 60, 0, 1));
     },
     tick(dt) {
-      for (const o of [me, ...friends.values()]) if (o.mine || o.bird) landed(o);
+      for (const o of [me, ...friends.values()]) if (o.bird) { landed(o); const sp = o.mine ? S.sp : o.sp; if (sp === 'fernwhistle') owl(o, dt); else if (sp === 'cinderwake') comet(o, dt); }
       for (let i = beds.length; i--;) { const b = beds[i]; b.t += dt; if (b.t > LIFE) { drop(b.g); beds.splice(i, 1); continue; } for (const o of b.g.children) { const k = clamp((b.t - o.userData.wait) / .5, 0, 1), end = clamp((LIFE - b.t) / 1.5, 0, 1); o.scale.setScalar(Math.max(.001, (k < 1 ? k * (1 + Math.sin(k * Math.PI) * .35) : 1) * end)); o.rotation.z = Math.sin(b.t * 1.7 + o.userData.wait * 20) * .07; } }
-      if (HINT[S.sp] && X.ready() && !(S.wonder ||= {})[S.sp]) { S.wonder[S.sp] = 1; toast(HINT[S.sp], 6500); X.touch(); }
+      if (HINT[S.sp] && X.ready() && !(S.wonder ||= {})[S.sp]) { S.wonder[S.sp] = 1; toast(`You are a ${SPECIES[S.sp].name}! ${HINT[S.sp]}`, 7500); X.touch(); }
     },
   };
 }

@@ -81,7 +81,7 @@ export const SPECIES = {
   fernwhistle: { name: 'Fernwhistle', latin: 'Made up, after the northern saw-whet owl', myth: 1, glide: 1, likes: ['bug', 'berry'], eggs: ['#f3ecd6', 4],
     nest: 'An old woodpecker hole, with ferns growing out of the door', fact: 'It glides without a sound, and flowers grow wherever it lands. The real saw-whet owl is hardly bigger than a robin, and silent too.',
     fly: 13.5, dive: 1, breath: 12, call: [[880, 900, .11], [880, 900, .11], [880, 900, .11], [990, 1180, .2]],
-    look: { s: .86, neck: .02, leg: .2, back: '#8f4526', belly: '#f7e8cc', head: '#9c4d2a', wing: '#7d3a20', tip: '#d9a066', tail: [.62, .42], tailC: '#74351d', beak: ['hook', '#3b2c28', 0, .12], legC: '#e8cfa4', headS: 1.2, face: '#fbeed6', ring: '#f5b62e', crest: ['fern', '#6f9f4a'],
+    look: { s: .86, neck: .02, leg: .2, back: '#8f4526', belly: '#f7e8cc', head: '#9c4d2a', wing: '#7d3a20', tip: '#d9a066', tail: [.62, .42], tailC: '#74351d', beak: ['hook', '#3b2c28', 0, .12], legC: '#e8cfa4', headS: 1.2, face: '#fbeed6', ring: '#f5b62e', lids: '#d9a66e', crest: ['fern', '#6f9f4a'],
       patch: [-1, 0, 1].flatMap(x => [.02, -.13].map(z => ['#f3dcb4', x * .13, .285 - Math.abs(x) * .05 + (z < 0 ? -.03 : 0), z, .022, .02, .045])),
       marks: [...[-1, 1].flatMap(k => [[.07, -.02, .565], [.17, -.04, .51], [.06, -.16, .53], [.16, -.19, .45], [.24, -.12, .39], [.09, -.27, .41]].map(([x, y, z]) => ['#a9552e', k * x, y, z, .026, .055, .025])), ...[-1, 1].flatMap(k => [.1, -.1, -.28].map(z => ['#f3dcb4', k * .12, .34 * Math.sqrt(1 - .1176 - (z / .56) ** 2), z, .035, .016, .045]))], wingS: [1.3, .56] } },
   cinderwake: { name: 'Cinderwake', latin: 'Made up, after swifts and shooting stars', myth: 1, likes: ['nectar', 'berry'], eggs: ['#3a3640', 2],
