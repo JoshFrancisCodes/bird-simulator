@@ -100,5 +100,5 @@ export function makeReef(X) {
   }
   const nearest = () => RUNS.flatMap(R => [spot(R, 2, 2), spot(R, 204, 2)]).sort((a, b) => D(a.x - me.p.x, a.z - me.p.z) - D(b.x - me.p.x, b.z - me.p.z))[0];
   const page = () => [h('h3', 'Sea runs'), h('p.dim', 'Four rows of arches and caves in the sea around the home island. Go from one end to the other through as many gaps as you can. The little lights show the way.'), ...RUNS.map(R => h('div.row', h('div', R.name), h('b', S.runs[R.id] ? `${S.runs[R.id]} s` : 'Not yet'))), h('div.row', h('div', 'All four in one go', h('small', 'Fly from the end of one straight into the next')), h('b', S.runs.all ? `${S.runs.all} s` : 'Not yet'))];
-  return { tick, collide, nearest, page, live, spot, get run() { return run; } };
+  return { tick, collide, nearest, page, live, spot, get run() { return run; }, get racing() { return !!run && X.clock - last < 5; } };
 }

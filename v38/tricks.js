@@ -3,12 +3,12 @@
 // Far out at the side is a barrel roll and a really high pull a loop. Letting go is gliding again.
 // Speed (me.zip) comes from diving, from bouncing at the right moment and from tight gaps. It carries over the ground, along the water,
 // under it and out again. Beginners rarely have any, and then nothing here changes how the bird moves.
-import { angle, clamp, damp } from './kit.js';
+import { angle, clamp, damp, lerp } from './kit.js';
 import { h, toast } from './ui.js';
 import { hiss, tone, sfx } from './audio.js';
 
-const START = 20, WIDE = 84, HIGH = 112, MOST = 2.2, TAU = Math.PI * 2, NAMES = { loop: 'Loop the loop', roll: 'Barrel roll', dive: 'Power dive', big: 'Rocket loop', twirl: 'Twirl', spin: 'Spin jump', bounce: 'Dive bounce', leap: 'Dolphin leap', skip: 'Water bounce', skim: 'Skim', swift: 'Speed swim', gap: 'Tight gap' };
-export const MOVES = [['dive', 'Hold Flap and drag it down. Diving builds up speed'], ['bounce', 'Dive at the ground, and pull back up just as you hit it (or tap Flap). The better the timing, the bigger the speed boost'], ['skip', 'The same on water: pull up just before you hit it'], ['skim', 'Come out of a dive just above the water, and slide along it'], ['swift', 'Keep diving into the water to shoot along below it'], ['leap', 'Dive into the water, then pull up. You swoop down, around and out again'], ['gap', 'Fly or swim fast through a tight gap'], ['roll', 'Hold Flap and drag it far to the side'], ['loop', 'Hold Flap and drag it up, really high'], ['big', 'Do a power dive, then a loop'], ['twirl', 'Spin the stick around and around'], ['spin', 'Tap Flap while you twirl']].map(([k, t]) => [k, NAMES[k], t]);
+const START = 20, WIDE = 84, HIGH = 112, MOST = 2.2, TAU = Math.PI * 2, NAMES = { loop: 'Loop the loop', roll: 'Barrel roll', dive: 'Power dive', big: 'Rocket loop', twirl: 'Twirl', spin: 'Spin jump', bounce: 'Dive bounce', leap: 'Dolphin leap', skip: 'Water bounce', skim: 'Skim', swift: 'Speed swim', gap: 'Tight gap', stop: 'Quick stop' };
+export const MOVES = [['stop', 'Going too fast? Turn sharply, or pull the left stick back. Letting go of everything brakes too'], ['dive', 'Hold Flap and drag it down. Diving builds up speed'], ['bounce', 'Dive at the ground, and pull back up just as you hit it (or tap Flap). The better the timing, the bigger the speed boost'], ['skip', 'The same on water: pull up just before you hit it'], ['skim', 'Come out of a dive just above the water, and slide along it'], ['swift', 'Keep diving into the water to shoot along below it'], ['leap', 'Dive into the water, then pull up. You swoop down, around and out again'], ['gap', 'Fly or swim fast through a tight gap'], ['roll', 'Hold Flap and drag it far to the side'], ['loop', 'Hold Flap and drag it up, really high'], ['big', 'Do a power dive, then a loop'], ['twirl', 'Spin the stick around and around'], ['spin', 'Tap Flap while you twirl']].map(([k, t]) => [k, NAMES[k], t]);
 
 export function makeTricks(X) {
   const { S, me, friends, burst, earn, touch, btn } = X; let from = null, pull = null, armed = true, t = 0, kind = null, side = 0, V = 0, last = 0, air = 0, lastAt = -9, chain = 0, blow = 0;
@@ -31,6 +31,13 @@ export function makeTricks(X) {
   // A word in the middle of the screen, for half a second
   const word = h('div'); word.id = 'pop'; document.body.append(word); let wordT = 0;
   function pop(text, hot) { word.textContent = text; word.className = ''; void word.offsetWidth; word.className = hot ? 'on hot' : 'on'; clearTimeout(wordT); wordT = setTimeout(() => { word.className = ''; }, 750); }
+  // Losing speed: a sharp turn, the left stick pulled back or no thumb on the screen all brake. Wide curves cost nothing extra.
+  let face = 0, spun = 0, free = 0, cut = 0; function brake(dt, sx, sy) {
+    const d = angle(me.yaw - face); face = me.yaw; spun = lerp(spun, Math.abs(d) > .7 ? 0 : clamp(d / Math.max(dt, .001), -9, 9), damp(5, dt)); // left and right cancel out, so small corrections are free
+    free = Math.hypot(sx, sy) < .15 && !pull && !me.flap && !me.dive ? free + dt : 0; if (kind || me.zip <= 0) { cut = 0; return; }
+    const turn = Math.max(0, Math.abs(spun) - 1.7) * (X.racing() ? .3 : .8), back = pull && sy < -.4 ? 1.3 : 0, idle = free > .3 ? .9 + me.zip * .5 : 0, was = me.zip; me.zip = Math.max(0, me.zip - dt * (Math.max(turn, back) + idle));
+    if (turn + back > .5 && was > .25) { cut += was - me.zip; if ((blow -= dt * 2) < 0) { blow = .1; hiss(.12, 420, { v: .1 }); burst('puff', me.p, 2, { size: .3, spread: 1.4, up: .3, life: .5 }); } if (cut > .6 && !S.tricks.stop) did('stop'); } else cut = Math.max(0, cut - dt);
+  }
   const go = () => { const s = 14 + me.zip * 9; me.v.x = Math.sin(me.yaw) * s; me.v.z = Math.cos(me.yaw) * s; };
   function boost(n, text, hot) { me.zip = Math.min(MOST, me.zip + n); hiss(.5, 1300, { v: .25 }); burst('star', me.p, hot ? 14 : 6, { spread: 1.6, up: 2 }); if (text) pop(text, hot); }
   // You hit the ground or the water at speed. For a moment, a tap on Flap bounces you off it
@@ -63,19 +70,19 @@ export function makeTricks(X) {
     contact, boost, pop, did,
     // Out of the water: the faster you come up, the higher and faster you fly on
     breach() { if (X.still() || clock() - deep > 1.6 && me.zip < .3) return; sfx.splash(); burst('drop', me.p, 18, { up: 6, fall: 9, spread: 1.4 }); if (me.zip > .3) { boost(.3, 'Whoosh!'); go(); } hop('leap', 9.5 + me.zip * 3.6); },
-    skim(dt, idle) { if ((skimT += dt) > .7 && skimT - dt <= .7) did('skim'); me.zip = Math.max(0, me.zip - dt * (idle ? .8 : .08)); if ((gust -= dt) < 0) { gust = .05; burst('drop', me.p, 2, { up: 2.6, fall: 8, spread: .7 }); } },
+    skim(dt, idle) { if ((skimT += dt) > .7 && skimT - dt <= .7) did('skim'); me.zip = Math.max(0, me.zip - dt * (idle ? .4 : .1)); if ((gust -= dt) < 0) { gust = .05; burst('drop', me.p, 2, { up: 2.6, fall: 8, spread: .7 }); } },
     get kind() { return kind; }, get pull() { return pull; }, stop() { kind = null; me.loop = me.rolling = me.trick = 0; me.zip = 0; },
     // Runs before normal flying. 'loop' means the whole movement is taken care of here.
     step(dt, sx = 0, sy = 0) {
-      whirl(dt, sx, sy); if (me.mode === 'fly') fell = me.v.y; else { if (me.mode === 'walk' && fell < -10) { contact('land'); hiss(.2, 160, { v: .4 }); tone(90, 45, .2, { v: .4 }); burst('puff', me.p, 12, { spread: 2.2, size: .5, up: .8 }); } fell = 0; } if (me.mode === 'under' && me.p.y < -2.2) deep = clock();
+      whirl(dt, sx, sy); brake(dt, sx, sy); if (me.mode === 'fly') fell = me.v.y; else { if (me.mode === 'walk' && fell < -10) { contact('land'); hiss(.2, 160, { v: .4 }); tone(90, 45, .2, { v: .4 }); burst('puff', me.p, 12, { spread: 2.2, size: .5, up: .8 }); } fell = 0; } if (me.mode === 'under' && me.p.y < -2.2) deep = clock();
       if (slam - pulled < .25 && slam >= pulled && clock() - slam < .2 && from) { pulled = -9; leap(1); }
       if (me.mode !== 'fly' || me.p.y > .3) skimT = 0;
       if (me.mode === 'under' && !me.rail && !X.still()) { // speed lasts under water too
-        if (kind) end(); me.trick = 0; air = 0; me.zip = Math.max(0, me.zip - dt * (Math.hypot(sx, sy) < .15 && !pull && !me.flap ? 1 : .13) * (.6 + me.zip * .6)); if (me.zip > .3) { if ((swift += dt) > 1 && swift - dt <= 1) did('swift'); if ((blow -= dt) < 0) { blow = .06; burst('drop', me.p, 1, { size: .16, spread: .7, up: .4, life: .9 }); } } else swift = 0; return pull ? 'stick' : null;
+        if (kind) end(); me.trick = 0; air = 0; me.zip = Math.max(0, me.zip - dt * (Math.hypot(sx, sy) < .15 && !pull && !me.flap ? .4 : X.racing() ? .13 : .2) * (.6 + me.zip * .6)); if (me.zip > .3) { if ((swift += dt) > 1 && swift - dt <= 1) did('swift'); if ((blow -= dt) < 0) { blow = .06; burst('drop', me.p, 1, { size: .16, spread: .7, up: .4, life: .9 }); } } else swift = 0; return pull ? 'stick' : null;
       } swift = 0;
       if (!can()) { if (kind) end(); me.trick = me.twirl > 0 ? 5 : 0; me.zip = Math.max(0, me.zip - dt * 2); air = 0; return null; }
       if ((air += dt) > 7 && !S.tricks.told && X.ready() && !Object.keys(S.tricks).length) { S.tricks.told = 1; toast('Try this: hold Flap and drag it. It turns into a joystick for flying: down dives, up climbs, sideways turns. Your journal has all the moves', 7000); touch(); }
-      const down = pull && pad.y < -.55 && !kind; if (!down && !kind) t = 0; else if (down && !t) hiss(.5, 1100, { v: .2 }); me.trick = kind ? me.trick : down ? 4 : me.twirl > 0 ? 5 : 0; if (down) { const was = t; t += dt; me.zip = Math.max(me.zip, Math.min(1.5, me.zip + dt * .9 * -pad.y)); if (was < 1 && t >= 1) did('dive'); } else if (me.dive && me.v.y < -11) me.zip = Math.max(me.zip, Math.min(1, me.zip + dt * .5)); else me.zip = Math.max(0, me.zip - dt * (kind === 'bounce' || kind === 'leap' ? 0 : pull && pad.y < .3 ? .15 : me.flap ? .4 : .15) * (.6 + me.zip * .6));
+      const down = pull && pad.y < -.55 && !kind; if (!down && !kind) t = 0; else if (down && !t) hiss(.5, 1100, { v: .2 }); me.trick = kind ? me.trick : down ? 4 : me.twirl > 0 ? 5 : 0; if (down) { const was = t; t += dt; me.zip = Math.max(me.zip, Math.min(1.5, me.zip + dt * .9 * -pad.y)); if (was < 1 && t >= 1) did('dive'); } else if (me.dive && me.v.y < -11) me.zip = Math.max(me.zip, Math.min(1, me.zip + dt * .5)); else me.zip = Math.max(0, me.zip - dt * (kind === 'bounce' || kind === 'leap' ? 0 : X.racing() && pull && pad.y < .3 ? .15 : me.flap ? .4 : .22) * (.6 + me.zip * .6));
       if (me.zip > .35 && (blow -= dt) < 0) { blow = .07; burst('puff', me.p, 1, { size: .16 + me.zip * .1, spread: .8, up: 0, life: .5 }); if (me.p.y < 1.6 && X.ground(me.p.x, me.p.z) < -.5) burst('drop', me.p, 3, { up: 2.5, fall: 7, spread: .8 }); }
       if (kind === 'roll') { t += dt / .65; const e = clamp(t, 0, 1); me.rolling = side * TAU * (e * e * (3 - 2 * e)); const s = Math.sin(e * Math.PI) * 13 * dt * side; me.p.x -= Math.cos(me.yaw) * s; me.p.z += Math.sin(me.yaw) * s; if (t >= 1) end(1); }
       if (kind === 'spin' || kind === 'bounce' || kind === 'leap') { t += dt / (kind === 'spin' ? .95 : .6); if (kind === 'spin') { me.whirl = (me.whirl + (spins || 1) * dt * 20 * (1.15 - t * .7)) % TAU; if ((blow -= dt) < 0) { blow = .06; burst('star', me.p, 1, { size: .3, spread: .9, up: 0, life: .6 }); } } if (t >= 1) { const k = kind; if (k === 'bounce') { end(); did(bounced); } else end(1); if (k === 'spin') me.zip = Math.max(me.zip, .7); return null; } return 'hop'; }
