@@ -24,6 +24,7 @@ export function makeLands(X) {
   const { S, me, world, scene, play, net, friends, burst, earn, touch, ground, today } = X, L = S.lands, clock = () => X.clock;
   const done = (k, id) => !!L.st[`${k}.${id}`], count = k => LANDS[k].stamps.filter(s => done(k, s[0])).length, near = (x, z, r, up = 5) => !me.room && Math.hypot(me.p.x - x, me.p.z - z) < r && Math.abs(me.p.y - ground(x, z)) < up;
   function stamp(k, id) {
+    X.did?.(`${k}.${id}`);
     if (done(k, id)) return false; const I = LANDS[k]; L.st[`${k}.${id}`] = 1; const n = count(k), all = I.stamps.length; earn(5, 3); sfx.good(); burst('star', X.headOf(me), 14); toast(`${I.name} stamp ${n} of ${all}: ${I.stamps.find(s => s[0] === id)[1]}`, 4200);
     if (n >= I.half && !L.won[k + 1]) { L.won[k + 1] = 1; if (!S.homeware.includes(I.home)) S.homeware.push(I.home); earn(20); toast(`${n} stamps! You won ${RECIPES.find(r => r.id === I.home).name.toLowerCase()} for your nest or anywhere outside`, 5500); }
     if (n >= all && !L.won[k + 2]) { L.won[k + 2] = 1; earn(100, 10); X.wear(I.hat); toast(`Every stamp on ${I.name}! 100 seeds and the ${HATS.find(q => q[0] === I.hat)[1].toLowerCase()}`, 6000); burst('star', X.headOf(me), 30, { spread: 2, up: 5 }); }
