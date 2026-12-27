@@ -4,21 +4,21 @@ A multiplayer 3D bird simulator that runs in a phone browser. No accounts and no
 
 Play: https://joshfranciscodes.github.io/bird-simulator/
 
-- `v43/data.js` has the bird species, food, stones, jobs, hats, dances and townsfolk. Start here to change or add things.
-- `v43/world.js` builds the home island, `v43/isles.js` everything around it (islands, landmarks, treasure spots), `v43/projects.js` the town hall projects, and `v43/nestart.js` the nests. `v43/bird.js` builds and animates the birds.
-- `v43/main.js` is the game itself: flying, nests, jobs and panels.
-- `v43/more.js` lists the fish, critters, shells, crops, recipes, rooms and friendship rewards. `v43/rooms.js` builds the insides of buildings, `v43/play.js` runs everything you can do (fishing, collecting, weaving, gardening, town projects, friendships), and `v43/games.js` has the mini-games.
-- `v43/look.js` is how everything looks: light, land, sea, sky, clouds, wind and lit windows. `v43/meadow.js` grows grass and flowers around you in Hawaiʻi. The colors of the day are `SKY` in `world.js`.
-- `v43/placed.js` is everything birds put down in the world, and `v43/kin.js` is grown-up chicks coming to visit.
-- `v43/dates.js` has the things two birds do together: picnics, snuggling, duets and photos.
-- `v43/beach.js` is lying on the beach, on a towel or in the sand.
-- `v43/hunt.js` is hide and seek.
-- `v43/lands.js` keeps the far islands' stamps, hidden charms and rides (`paths.js` bends the rides). Each island has its own file, like `frost.js`, `jungle.js`, `mesa.js`, `sea.js` (the wreck and Marina's Rock), `islets.js` (the eight little islands) and `sky.js` (the Cloud Garden), and `hockey.js` (the ice hockey rink and matches). `tales.js` has the stories, where a rare thing from one place opens something in another.
-- Hawaiʻi is a second sea, far to the east, reached by albatross. `v43/hiland.js` is the shape of the land, `hidata.js` its birds, neighbors, places and recipes, `hawaii.js` builds what you see and `hirooms.js` the insides. `aloha.js` is the flight over, and hands everything else to its parts: `store.js` (Plumaria, the clothes store you can shop and work at, with `care.js` for spacing, folding and steaming), `hijobs.js` and `hiwork.js` (the island jobs), `waves.js` (surfing and sledding), `hiplay.js` (kōnane, ʻukulele, the food court), `sights.js` (things you find by being somewhere, and the lei races), `towers.js` and `homes.js` (the towers of Waikīkī and living in them: rent, elevator, parties, the pool, the zip line, with `wash.js` for window washing), and `kapa.js` with `kapatales.js` (the Blank Kapa story). `wear.js` has the clothes, lei and prints. The old stories in it are real and are retold briefly; what is made up for the game says so.
-- `v43/tricks.js` is the flying tricks on the Flap button.
-- `v43/pics.js` makes the little pictures in lists, from the real models.
-- `v43/drawn.js` builds nest rooms from a design. `node tools/room.mjs design.json` locks a design into `rooms/` and prints the code that opens it. New rooms need only a push, not a new version. Designs themselves stay out of this repository.
-- `v43/net.js` is multiplayer. Everyone with the same flock code shares an encrypted channel over two free public MQTT relays (EMQX and HiveMQ), and phones switch to a direct WebRTC link when they can.
+- `v44/data.js` has the bird species, food, stones, jobs, hats, dances and townsfolk. Start here to change or add things.
+- `v44/world.js` builds the home island, `v44/isles.js` everything around it (islands, landmarks, treasure spots), `v44/projects.js` the town hall projects, and `v44/nestart.js` the nests. `v44/bird.js` builds and animates the birds.
+- `v44/main.js` is the game itself: flying, nests, jobs and panels.
+- `v44/more.js` lists the fish, critters, shells, crops, recipes, rooms and friendship rewards. `v44/rooms.js` builds the insides of buildings, `v44/play.js` runs everything you can do (fishing, collecting, weaving, gardening, town projects, friendships), and `v44/games.js` has the mini-games.
+- `v44/look.js` is how everything looks: light, land, sea, sky, clouds, wind and lit windows. `v44/meadow.js` grows grass and flowers around you in Hawaiʻi. The colors of the day are `SKY` in `world.js`.
+- `v44/placed.js` is everything birds put down in the world, and `v44/kin.js` is grown-up chicks coming to visit.
+- `v44/dates.js` has the things two birds do together: picnics, snuggling, duets and photos.
+- `v44/beach.js` is lying on the beach, on a towel or in the sand.
+- `v44/hunt.js` is hide and seek.
+- `v44/lands.js` keeps the far islands' stamps, hidden charms and rides (`paths.js` bends the rides). Each island has its own file, like `frost.js`, `jungle.js`, `mesa.js`, `sea.js` (the wreck and Marina's Rock), `islets.js` (the eight little islands) and `sky.js` (the Cloud Garden), and `hockey.js` (the ice hockey rink and matches). `tales.js` has the stories, where a rare thing from one place opens something in another.
+- Hawaiʻi is a second sea, far to the east, reached by albatross. `v44/hiland.js` is the shape of the land, `hidata.js` its birds, neighbors, places and recipes, `hawaii.js` builds what you see and `hirooms.js` the insides. `aloha.js` is the flight over, and hands everything else to its parts: `store.js` (Plumaria, the clothes store you can shop and work at, with `care.js` for spacing, folding and steaming, and `boutique.js` for how it looks inside), `hijobs.js` and `hiwork.js` (the island jobs), `waves.js` (surfing and sledding), `hiplay.js` (kōnane, ʻukulele, the food court), `sights.js` (things you find by being somewhere, and the lei races), `towers.js` and `homes.js` (the towers of Waikīkī and living in them: rent, elevator, parties, the pool, the zip line, with `wash.js` for window washing), and `kapa.js` with `kapatales.js` (the Blank Kapa story). `wear.js` has the clothes, lei and prints. The old stories in it are real and are retold briefly; what is made up for the game says so.
+- `v44/tricks.js` is the flying tricks on the Flap button.
+- `v44/pics.js` makes the little pictures in lists, from the real models.
+- `v44/drawn.js` builds nest rooms from a design. `node tools/room.mjs design.json` locks a design into `rooms/` and prints the code that opens it. New rooms need only a push, not a new version. Designs themselves stay out of this repository.
+- `v44/net.js` is multiplayer. Everyone with the same flock code shares an encrypted channel over two free public MQTT relays (EMQX and HiveMQ), and phones switch to a direct WebRTC link when they can.
 - The code lives in a folder named after its version. When publishing, rename that folder to the next number (`v36`), change it in `index.html` (`VERSION` and the two paths), in `inviteUrl` in `main.js` and here, and write the number in `version.txt`. Old pages see the new number and update themselves. Check in the Actions tab that the newest commit was the one deployed: two pushes close together can make GitHub skip the second. The `js` folder only catches phones that still hold a page from before version 5. Keep existing item ids, tree positions and save fields unchanged, because saved games depend on them.
 - Progress is saved in each phone's browser.
 
