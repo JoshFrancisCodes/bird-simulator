@@ -16,14 +16,15 @@ import { makeSurf } from './surf.js';
 import { makePlay } from './hiplay.js';
 import { makeKapa } from './kapa.js';
 import { makeHomes } from './homes.js';
+import { makeCook } from './kitchen.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), D = Math.hypot, o = (x, z) => spotOf.oahu(x, z);
-const PARTS = [['jobs', makeJobs], ['store', makeStore], ['sights', makeSights], ['work', makeWork], ['tag', makeTagging], ['waves', makeWaves], ['surf', makeSurf], ['play', makePlay], ['kapa', makeKapa], ['homes', makeHomes]];
+const PARTS = [['jobs', makeJobs], ['store', makeStore], ['sights', makeSights], ['work', makeWork], ['tag', makeTagging], ['waves', makeWaves], ['surf', makeSurf], ['play', makePlay], ['kapa', makeKapa], ['homes', makeHomes], ['cook', makeCook]];
 export const freshHi = () => ({ flown: 0, wear: [], lei: {}, jobs: {}, done: {}, mine: null, best: {} });
 // Places > Show me, while you are in Hawaiʻi: [id, name, where, spot, room]
 export const HI_WHERE = [
   ['hflight', 'Flights home', 'Captain Kaulana, at the runway on Oʻahu', o(-44, 92)], ['hstore', 'Plumaria, clothes and shifts', 'In the Ala Manu Center', o(-3, 92), 'plumaria'], ['heat', 'Food court', 'In the Ala Manu Center', o(17, 92), 'foodhall'], ['hstage', 'Center Stage', 'By the koi pond at Ala Manu', o(6, 111)], ['hbirds', 'New birds to be', 'Auntie Momi, at the desk in Ala Manu', o(4, 100)],
-  ['hice', 'Snowcap Shave Ice', 'On the beach road in Waikīkī', o(37, 103)], ['hlei', 'Lei stand', 'Tūtū Rose in Waikīkī', o(80, 103)], ['hsurf', 'Surfing', 'Nalu, by the boards on Waikīkī beach', o(66, 110)], ['hhome', 'Homes in the towers', 'Four towers in Waikīkī, with a desk in every lobby', o(73, 83)], ['hpond', 'The fishpond', 'Kai, at Heʻeia near Kāneʻohe', o(30, -76)], ['hstudio', 'Hohonu Studio', 'In Kāneʻohe, on the windy side', o(56, -46), 'hohonu'], ['hkonane', 'Kōnane and tea', 'The Rain House in Mānoa', o(38, 44), 'rainhouse'],
+  ['hice', 'Snowcap Shave Ice', 'On the beach road in Waikīkī', o(37, 103)], ['hlei', 'Lei stand', 'Tūtū Rose in Waikīkī', o(80, 103)], ['hsurf', 'Surfing', 'Nalu, by the boards on Waikīkī beach', o(66, 110)], ['hhome', 'Homes in the towers', 'Four towers in Waikīkī, with a desk in every lobby', o(73, 83)], ['hpond', 'The fishpond', 'Kai, at Heʻeia near Kāneʻohe', o(30, -76)], ['hstudio', 'Hohonu Studio', 'In Kāneʻohe, on the windy side', o(56, -46), 'hohonu'], ['hcook', 'The Hungry Nēnē, cooking shifts', 'By the bay in Kāneʻohe', o(56, -61.4), 'grill'], ['hkonane', 'Kōnane and tea', 'The Rain House in Mānoa', o(38, 44), 'rainhouse'],
   ['hwhale', 'Whale watch', 'Captain Pōhaku, at Whale Harbor on Maui', spotOf.maui(-64, 32)], ['htag', 'Whale lab', 'Dr. Kilo, by the little dock at Whale Harbor on Maui', spotOf.maui(-65.5, 22)], ['hcoffee', 'Coffee farm', 'Old Kalani, above Kona on the Big Island', spotOf.bigisle(-80, 4)], ['hsled', 'Sled run', 'Loea, near the lava on the Big Island', spotOf.bigisle(20, 48)], ['hhens', 'Chicken herding', 'Big Red, on Kauaʻi', spotOf.kauai(30, 62)],
 ];
 
@@ -56,7 +57,7 @@ export function makeHawaii(X) {
   const parts = Object.fromEntries(PARTS.map(([id, make]) => [id, make(api)])), all = Object.values(parts); Object.assign(api, { parts }); for (const k of ['oahu', 'maui', 'bigisle', 'kauai']) X.lands.packs[k].extra = () => parts.sights.page(k); Object.assign(X.lands.DO, ...all.map(p => p.DO || {}));
   let hum = 0, hinted = 0;
   return {
-    api, parts, takeOff, fly, closet: set => parts.store.closet(set), film: () => parts.surf.film(), get riding() { return all.some(p => p.riding); }, ride: (dt, x, y) => all.find(p => p.riding).ride(dt, x, y), flap: () => all.find(p => p.riding)?.flap?.(), busy: () => { for (const p of all) { const b = p.busy?.(); if (b) return b; } return me.trip ? [] : null; },
+    api, parts, takeOff, fly, closet: set => parts.store.closet(set), film: () => parts.surf.film(), get riding() { return all.some(p => p.riding); }, ride: (dt, x, y) => all.find(p => p.riding).ride(dt, x, y), flap: () => all.find(p => p.riding)?.flap?.(), flapped: () => parts.cook.flap(), camera: cam => me.room === 'grill' && parts.cook.camera(cam), get shut() { return parts.cook.locked(); }, busy: () => { for (const p of all) { const b = p.busy?.(); if (b) return b; } return me.trip ? [] : null; },
     acts(add) { if (by('molihome', 5)) add('Fly to Hawaiʻi', () => takeOff('oahu'), .2); if (by('moli', 5)) add('Fly home', () => takeOff('home'), .6); for (const p of all) p.acts?.(add); },
     offers: f => [f.id === 'molihome' && h('button.btn.small.gold', { onclick: () => { X.shut?.(); takeOff('oahu'); } }, 'Fly to Hawaiʻi'), f.id === 'moli' && h('button.btn.small.gold', { onclick: () => { X.shut?.(); takeOff('home'); } }, 'Fly home'), ...all.flatMap(p => p.offers?.(f) || [])],
     talked: f => all.forEach(p => p.talked?.(f)), msg: (f, m) => all.forEach(p => p.msg?.(f, m)), extra: () => Object.assign({}, ...all.map(p => p.extra?.() || {})),

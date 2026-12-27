@@ -36,6 +36,7 @@ export const WEAR = [
   // Never for sale: you earn these
   W('crew', 'Plumaria Staff Tee', 'tee', 'crew', 0, 'prize', [['Trainee', '#2b2733', '#f6f1e6'], ['Manager', '#f6f1e6', '#c9a24a']], { how: 'Finish a shift at Plumaria' }),
   W('snowapron', 'Snowcap Apron', 'apron', 'dots', 0, 'prize', [['Cherry', '#ff6f8a', '#ffffff']], { how: 'Get good at shave ice' }),
+  W('cookapron', 'Hungry Nēnē Apron', 'apron', 'hibiscus', 0, 'prize', [['Hibiscus', '#ff5f7a', '#ffffff', '#ffd23f'], ['Golden', '#f4b53a', '#fff6d8', '#e8506a']], { how: 'Cook at the Hungry Nēnē' }),
   W('keeper', 'Pond Keeper\'s Vest', 'vest', 'pond', 0, 'prize', [['Mud', '#7a6a4a', '#d9e0b0']], { how: 'Look after the fishpond' }),
   W('crewjacket', 'Whale Crew Jacket', 'coat', 'plain', 0, 'prize', [['Deep', '#2f4f86', '#ffd23f']], { how: 'Count the whales' }),
   W('tagteam', 'Tag Team Rash Guard', 'rash', 'waves', 0, 'prize', [['Research orange', '#ff8a3c', '#ffffff', '#2f4f86']], { how: 'Tag whales and dolphins' }),
