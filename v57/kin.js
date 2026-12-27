@@ -15,7 +15,7 @@ export function makeKin(X) {
   const chance = n => Math.min(.85, .3 + n * .07), gift = () => pick(gifts.filter(g => !/^s(9|1\d)$/.test(g[0])));
   const who = l => { const w = S.kin.map(c => l.includes(favOf(c.n).id) ? 3 : 1); let r = Math.random() * w.reduce((a, b) => a + b, 0); return S.kin.find((_, i) => (r -= w[i]) < 0) || S.kin[0]; };
 
-  const make = c => { const b = new Bird(c.sp, { hat: c.hat || 'none', top: c.top, lei: c.lei, ...(c.dye ? { body: c.dye, head: c.dye, wing: c.dye } : {}) }), tag = label(c.n, { size: 34 }); b.rig.scale.multiplyScalar(.82); scene.add(b.root, tag); return { c, b, bird: b, tag, p: V3(), sing: 0, yaw: 0, dance: 0 }; };
+  const make = c => { const b = new Bird(c.sp, { hat: c.hat || 'none', top: c.top, lei: c.lei, feet: c.feet, ...(c.dye ? { body: c.dye, head: c.dye, wing: c.dye } : {}) }), tag = label(c.n, { size: 34 }); b.rig.scale.multiplyScalar(.82); scene.add(b.root, tag); return { c, b, bird: b, tag, p: V3(), sing: 0, yaw: 0, dance: 0 }; };
   const gone = g => { g.b.dispose(); drop(g.tag); };
   // Each move is a little flutter from one place to the next
   function step(g, dt, t) {

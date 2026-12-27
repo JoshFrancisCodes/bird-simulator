@@ -4,6 +4,7 @@ import { WEAR, cloth, weave, wearOf, garment, STAMPS, DYES8, leiInto } from './w
 import { ROOM_Y as Y } from './more.js';
 import { shell, dress, bouquet, shadows, BRASS, WHITE, CORAL, SAGE, OAK } from './boutique.js';
 import { grillShell, grillRoom, hibachi } from './cooklook.js';
+import { kicksRoom } from './kicklook.js';
 export { shell, grillShell };
 
 const PI = Math.PI, bright = ['#ff5470', '#ffc93c', '#5cc8ea', '#8fd06a', '#b48bff', '#ff9ad5'];
@@ -56,7 +57,7 @@ export function mannequin(q, x, z, ry, key, lei) { // a wooden bird in a shop wi
 }
 const flower5 = (x, a, b, r, c, mid) => { for (let i = 0; i < 5; i++) { x.fillStyle = c; x.beginPath(); x.ellipse(a + Math.cos(i * 1.257 - 1.57) * r * .55, b + Math.sin(i * 1.257 - 1.57) * r * .55, r * .52, r * .3, i * 1.257 - 1.57, 0, 7); x.fill(); } x.fillStyle = mid; x.beginPath(); x.arc(a, b, r * .16, 0, 7); x.fill(); };
 export const FIT = {
-  grill: grillRoom,
+  grill: grillRoom, kicks: kicksRoom,
   plumaria(q, F, S) {
     dress(q, F); for (const f of FIX) fixture(q, f); sew(q); const hi = S.hi || {};
     // the till, with a bag wall behind it
