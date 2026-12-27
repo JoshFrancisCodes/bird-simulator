@@ -17,11 +17,12 @@ export const JOBS = {
   lei: ['Lei stand', 'rose', ['Flower sorter', 'String holder', 'Lei maker', 'Pattern bird', 'Lei master'], 'Tūtū Rose in Waikīkī', ['Orchid and white ginger', 'Lokelani and lehua', 'Mokihana and kukui', 'Maile and pīkake, and the hat']],
   joe: ['Kona coffee', 'joe', ['Cherry picker', 'Bean dryer', 'Roaster', 'Cupper', 'Coffee boss'], 'Above Kona, on the Big Island', ['Fuller bushes', 'Medium roast orders', 'Dark roast orders', 'The hat']],
   whale: ['Whale count', 'kohola', ['Lookout', 'Good eyes', 'Deckhand', 'First mate', 'Whale friend'], 'Whale Harbor on Maui', ['Tails to count too', 'Babies to count too', 'More whales at once', 'The hat, and the crew jacket']],
+  tag: ['Whale lab', 'kilo', ['New hand', 'Pole holder', 'Tagger', 'Field biologist', 'Voice of the whales'], 'By the little dock at Whale Harbor on Maui', ['Pilot whales, who dive half a mile down', 'False killer whales, who share their fish', 'Sperm whales, the deepest of them all', 'The hat, and the tag team rash guard']],
   hens: ['Chicken herding', 'red', ['Runner', 'Flapper', 'Herder', 'Hen whisperer', 'Big boss'], 'The coop on Kauaʻi', ['Eight hens', 'Ten hens, one of them mean', 'Twelve hens', 'The hat']],
   glass: ['Window washing', 'ikaika', ['Bucket holder', 'Wiper', 'Squeegee bird', 'High flyer', 'Clear as air'], 'Kiʻekiʻe Tower in Waikīkī', ['Better pay, and more gulls', 'Less time, better pay', 'Four windows', 'The hat']],
 };
 export const jobLevel = xp => STEPS.reduce((a, s, i) => xp >= s ? i : a, 0);
-const PRIZE = { ice: 'snowapron.0', pond: 'keeper.0', whale: 'crewjacket.0' };
+const PRIZE = { ice: 'snowapron.0', pond: 'keeper.0', whale: 'crewjacket.0', tag: 'tagteam.0' };
 
 export function jobTools(A) {
   const { S, K, X, earn, touch, burst, me } = A;
