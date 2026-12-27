@@ -38,7 +38,7 @@ export function makePics(X) {
       else { const bare = new THREE.Group(); drawNest(bare, n, 'robin', 0); const c0 = count(bare); drop(bare); for (const f of drawNest(g, { ...n, deco: [id] }, 'robin', 0)) f(1, 0); g.traverse(o => { if (o.isPoints) o.visible = false; }); g.updateMatrixWorld(true); // fit to what the decoration adds, not to the nest
         for (const o of g.children) if (o.isMesh && o.geometry.attributes.position.count >= c0) { const P = o.geometry.attributes.position, v = V3(); for (let i = c0; i < P.count; i++) box.expandByPoint(v.fromBufferAttribute(P, i)); } else if (!o.isPoints) box.expandByObject(o);
         const c = box.getCenter(V3()); if (Math.hypot(c.x, c.z) > .3) from = V3(c.x, .45 * Math.hypot(c.x, c.z), c.z).normalize().add(V3(.25, 0, .1)); if (id === 'pillow') from = V3(.5, 1.6, 1); box.expandByScalar(id === 'pillow' ? .3 : .12); } }
-    else { const q = out.build(k); for (const f of q.moves) f(1, 0); g.add(q.g); if (id === 'glowy') from = V3(1, .3, .35); if (id === 'rug' || id === 'cloth') from = V3(.4, 1, 1); g.traverse(o => { if (o.isPoints) o.visible = false; }); g.updateMatrixWorld(true); g.traverse(o => { if (o.isMesh) box.expandByObject(o); }); }
+    else { const q = out.build(k); for (const f of q.moves) f(1, 0); g.add(q.g); if (id === 'glowy') from = V3(1, .3, .35); if (id === 'rug' || id === 'cloth' || /^towel/.test(id)) from = V3(.4, 1, 1); g.traverse(o => { if (o.isPoints) o.visible = false; }); g.updateMatrixWorld(true); g.traverse(o => { if (o.isMesh) box.expandByObject(o); }); }
     return { g, box, from: from.normalize(), end };
   }
   function shoot(k) {

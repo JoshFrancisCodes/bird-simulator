@@ -4,6 +4,7 @@ import { FOOD, STUFF, STONES } from './data.js';
 import { FISH, BUGS, SHELLS, MATS, CROPS, TREATS, RECIPES, ROOMS, ROOM_Y, DEN_DOOR } from './more.js';
 import { HOME, fishShape, bugShape, shellShape } from './rooms.js';
 import { addSolid, dropSolid } from './isles.js';
+import { towel } from './beach.js';
 import { h, sheet, shut, refresh, toast } from './ui.js';
 import { sfx } from './audio.js';
 
@@ -12,6 +13,7 @@ const bright = ['#ff5470', '#ffc93c', '#5cc8ea', '#8fd06a', '#b48bff', '#ff9ad5'
 
 // Made for outdoors. Built around 0, 0 and facing +z. up(x, z) is how much higher the ground is there.
 const OUT = {
+  towel(q) { towel(q.m, 0); }, towelb(q) { towel(q.m, 1); }, towelc(q) { towel(q.m, 2); },
   cloth(q) { for (let i = -2; i < 3; i++) for (let j = -2; j < 3; j++) q.m.add(G.box, (i + j) % 2 ? '#ff5b5b' : '#ffffff', { at: [i * .92, q.up(i * .92, j * .92) + .07, j * .92], s: [.93, .1, .93] }); },
   bench(q) { for (const x of [-1, 1]) for (const z of [-.3, .35]) stick(q.m, [x, -.3, z], [x, .6, z], .08, '#8d5c33', G.tube); q.m.add(G.box, '#c98f57', { at: [0, .62, .05], s: [2.6, .12, .95] }); q.m.add(G.box, '#b98347', { at: [0, 1.15, -.42], rot: [-.12, 0, 0], s: [2.6, .7, .1] }); for (const x of [-.62, .62]) q.m.add(G.ball, x < 0 ? '#ff9fbd' : '#9fd6ff', { at: [x, .72, .08], s: [.5, .11, .4], top: '#ffffff' }); q.m.add(G.small, '#ff5470', { at: [-.07, 1.2, -.33], s: [.12, .12, .05] }); q.m.add(G.small, '#ff5470', { at: [.07, 1.2, -.33], s: [.12, .12, .05] }); for (const x of [-.62, .62]) q.perch(x, .8, .08); q.solids.push([0, 0, 1.3, .5, 0, .68]); },
   parasol(q) { stick(q.m, [0, -.3, 0], [0, 3.2, 0], .07, '#8d5c33', G.tube); for (let i = 0; i < 8; i++) { const a = i * .785; q.m.add(G.cone5, i % 2 ? '#ffffff' : '#ff7fa8', { at: [Math.cos(a) * .95, 3, Math.sin(a) * .95], rot: [0, -a, -.35], s: [1.05, .22, .62] }); } q.m.add(G.small, '#ffc93c', { at: [0, 3.35, 0], s: .14 }); q.perch(0, 3.4, 0); },
@@ -20,7 +22,7 @@ const OUT = {
   camera(q) { for (let i = 0; i < 3; i++) stick(q.m, [Math.cos(i * 2.094 + .5) * .5, -.2, Math.sin(i * 2.094 + .5) * .5], [0, 1.2, 0], .05, '#8d5c33', G.tube); q.m.add(G.box, '#5cc8ea', { at: [0, 1.4, 0], s: [.62, .42, .36] }); q.m.add(G.box, '#ffffff', { at: [0, 1.4, 0], s: [.64, .12, .38] }); q.m.add(G.disc, '#3b2a3f', { at: [0, 1.4, .24], rot: [1.57, 0, 0], s: [.16, .16, .16] }); q.m.add(G.disc, '#aee3f7', { at: [0, 1.4, .33], rot: [1.57, 0, 0], s: [.11, .03, .11] }); q.m.add(G.box, '#ffc93c', { at: [.18, 1.67, 0], s: [.14, .12, .14] }); q.uses.push(['photo', 'Take a photo', 0, 2.6]); },
   arch(q) { for (let i = 0; i < 16; i++) { const a = i / 15 * Math.PI, x = Math.cos(a) * 1.7, y = i === 0 || i === 15 ? 0 : 1.6 + Math.sin(a) * 1.6; if (i < 15) { const b = (i + 1) / 15 * Math.PI, Y = i === 14 ? -.3 : 1.6 + Math.sin(b) * 1.6; stick(q.m, [x, i ? y : -.3, 0], [Math.cos(b) * 1.7, Y, 0], .08, '#8d5c33', G.tube); } } for (let i = 0; i < 54; i++) { const f = i / 53, n = 5.3 + 1.6 * 2, d = f * n; let x, y; if (d < 1.6) { x = 1.7; y = d; } else if (d > n - 1.6) { x = -1.7; y = n - d; } else { const a = (d - 1.6) / (n - 3.2) * Math.PI; x = Math.cos(a) * 1.7; y = 1.6 + Math.sin(a) * 1.6; } const k = i * 2.4; q.m.add(G.small, i % 3 ? '#4aa34d' : ['#ff8fb8', '#ffffff', '#ffd84d'][i / 3 % 3 | 0], { at: [x + Math.cos(k) * .14, y, Math.sin(k) * .18], rot: [k, k, 0], s: i % 3 ? [.24, .06, .14] : [.17, .13, .17] }); } q.perch(0, 3.3, 0); },
 };
-const TURNED = { glowy: 1 }, FLAT = { rug: 1, bed: 1 }, COLOR = Object.fromEntries(CROPS.map(c => [c.id, c.c]));
+const TURNED = { glowy: 1 }, FLAT = { rug: 1, bed: 1, towel: 1, towelb: 1, towelc: 1 }, COLOR = Object.fromEntries(CROPS.map(c => [c.id, c.c]));
 const CROP = {
   carrot(m, c) { m.add(G.cone, c, { at: [0, .1, .05], rot: [1.57, 0, 0], s: [.11, .5, .11] }); for (let i = 0; i < 3; i++) m.add(G.small, '#4d9e45', { at: [(i - 1) * .06, .12, -.28], rot: [0, (i - 1) * .4, 0], s: [.03, .03, .14] }); },
   corn(m, c) { m.add(G.ball, c, { at: [0, .12, 0], s: [.11, .11, .32], top: '#fff0a8' }); for (const k of [-1, 1]) m.add(G.small, '#6fae4a', { at: [k * .09, .08, -.14], rot: [0, k * .3, 0], s: [.05, .07, .22] }); },
@@ -119,7 +121,7 @@ export function makePlaced(X) {
   const LEFT = { h: () => 99, p: () => 99, f: id => S.food[id] || 0, c: id => S.crops[id] || 0, t: id => S.treats[id] || 0, s: id => S.stones[id] || 0, l: () => S.mats.shell || 0, w: id => S.fish[id]?.have || 0, b: id => S.bugs[id]?.have || 0, m: id => id in S.bag ? S.bag[id] : S.mats[id] || 0 };
   const count = k => LEFT[k[0]](k.slice(2));
   function change(k, d) { const id = k.slice(2), o = { f: S.food, c: S.crops, t: S.treats, s: S.stones, m: id in S.bag ? S.bag : S.mats }[k[0]]; if (o) o[id] = (o[id] || 0) + d; else if (k[0] === 'l') S.mats.shell = (S.mats.shell || 0) + d; else if (k[0] === 'w' || k[0] === 'b') { const b = k[0] === 'w' ? S.fish : S.bugs, e = b[id] = b[id] || { n: 1, have: 0, best: 0 }; e.have = (e.have || 0) + d; } if (k[0] === 's' && S.stones[id] === 0) S.seen[id] = 1; }
-  const furniture = () => ['cloth', ...S.outware, ...S.homeware].filter((id, i, l) => rec(id) && l.indexOf(id) === i).map(id => 'h:' + id);
+  const furniture = () => ['cloth', 'towel', 'towelb', 'towelc', ...S.outware, ...S.homeware].filter((id, i, l) => rec(id) && l.indexOf(id) === i).map(id => 'h:' + id);
   const groups = () => [['Furniture', furniture()], ['Food', [...TREATS.map(t => 't:' + t.id), ...Object.keys(FOOD).map(k => 'f:' + k), ...CROPS.map(c => 'c:' + c.id)]], ['Finds', [...STONES.map((_, i) => 's:' + i), ...SHELLS.filter(s => S.shells[s.id]).map(s => 'l:' + s.id), ...Object.keys(MATS).filter(k => k !== 'shell').map(k => 'm:' + k), 'm:moss', 'm:twig', 'm:fluff']], ['Fish and critters', [...FISH.map(f => 'w:' + f.id), ...BUGS.map(b => 'b:' + b.id)]]].map(([t, l]) => [t, l.filter(k => count(k) > 0)]).concat(S.photos.length ? [['Photos', S.photos.map(p => 'p:' + p.id)]] : []);
   const once = k => k[0] === 'h' || k[0] === 'p';
   let tab = 0;

@@ -82,7 +82,7 @@ function hat(m, h, r, y, z) {
 
 export class Bird {
   constructor(sp, style = {}, { chick = false } = {}) {
-    this.sp = SPECIES[sp] ? sp : 'robin'; const L = this.L = SPECIES[this.sp].look, st = style || {};
+    this.sp = SPECIES[sp] ? sp : 'robin'; const L = this.L = SPECIES[this.sp].look, st = this.st = style || {};
     const own = c => c, bodyC = st.body || L.back, belly = L.belly, headC = st.body || L.head, wingC = st.wing || L.wing, tipC = st.wing ? shade(st.wing, -.25) : L.tip, tailC = st.tail || L.tailC;
     const fuzz = c => chick ? shade(own(c), .38) : c;
     const root = this.root = new THREE.Group(), rig = this.rig = new THREE.Group(); root.add(rig);
@@ -107,7 +107,7 @@ export class Bird {
     if (neck > .1) { // long necks are an S of balls
       m = new Mesher(); const n = 7 + neck * 6 | 0; for (let i = 0; i <= n; i++) { const t = i / n; m.add(G.ball, fuzz(L.collar && t > .55 && t < .8 ? L.collar : t < .55 && L.chest ? L.chest : headC), { at: [0, lerp(.1, hy, t), lerp(.36, hz, t) + sin(t * PI * 2) * .1 * neck], s: lerp(neck > .5 ? .15 : .2, neck > .5 ? .095 : .19, Math.min(1, t * 1.4)) }); } this.add(body, m);
     } else if (L.collar) { m = new Mesher().add(G.ball, L.collar, { at: [0, .2, .33], s: [.25, .22, .25] }); this.add(body, m); }
-    const head = this.head = new THREE.Group(); head.position.set(0, hy, hz); body.add(head);
+    this.hr = hr; const head = this.head = new THREE.Group(); head.position.set(0, hy, hz); body.add(head);
     m = new Mesher(); m.add(G.ball, fuzz(shade(headC, -.08)), { s: [hr, hr * .97, hr], top: fuzz(headC) });
     if (!chick) for (const [c, x, y, z, a, b, d] of L.patch || []) m.add(G.ball, c, { at: [x, y, z], s: [a, b, d] });
     if (L.face && !chick) for (const x of [1, -1]) { m.add(G.ball, shade(L.face, -.3), { at: [x * hr * .36, .02, hr * .62], rot: [0, x * .35, x * -.3], s: [hr * .6, hr * .78, hr * .34] }); m.add(G.ball, L.face, { at: [x * hr * .35, .02, hr * .69], rot: [0, x * .35, x * -.3], s: [hr * .54, hr * .72, hr * .33] }); }
@@ -166,6 +166,7 @@ export class Bird {
     else if (s.speed > .3) { const p = t * Math.min(15, 7 + s.speed * 1.6); y = Math.abs(sin(p)) * .1; legSwing = sin(p) * .7; hz = sin(p * 2) * .06; }
     else { y = sin(t * 2.2 + this.ph) * .012; hy = Math.sin(t * .7 + this.ph) > .6 ? sin(t * 1.3 + this.ph) * .7 : 0; if (this.sp === 'flamingo' && !s.dance) lift = 1; }
     if (s.mode === 'sit') { y = -this.leg - .1; tilt = -.1; hx = .05; }
+    if (s.lie) { want = 1; tilt = 0; wa = s.lie === 1 ? .05 : -.12; wt = s.lie === 1 ? .04 : -.1; hx = s.lie === 1 ? 1.05 : .2; hy = s.lie === 2 ? .5 : sin(t * .4 + this.ph) * .25; y = sin(t * 1.6 + this.ph) * .02 + (s.lie === 2 ? -this.leg - .1 : 0); legSwing = s.lie === 1 ? sin(t * .9) * .18 : 0; lift = 0; } // lying in the sun
     if (s.whirl) { turn = s.whirl; want = 1; wa = .35; wt = .15; if (!air) { tilt = -.5; hx = .1; hy = 0; } } // twirling, wings out
     if (s.lean) { roll = s.lean; hz = 0; hy = s.lean * -1.6; hx = .12; }
     if (s.sing > 0) { hx = -.35 + sin(t * 30) * .06; }
@@ -182,11 +183,12 @@ export class Bird {
     this.wings.forEach(({ w, t: tip }, i) => { w.visible = o > .06; w.scale.set((i ? -1 : 1) * o, 1, .4 + o * .6); w.rotation.set(0, (i ? 1 : -1) * (1 - o) * 1.2, (i ? -1 : 1) * wa); tip.rotation.z = wt; });
     this.folds.forEach(f => { f.visible = o < .7; f.scale.setScalar(1 - o * .5); });
     rig.position.y = this.low = lerp(this.low || 0, y * this.scale, s.dance ? 1 : b); rig.position.x = sx; if (s.flip) { rig.position.y += sin(s.flip * PI) * (s.flip2 ? 3.4 : 2); rig.rotation.x = -PI * 2 * s.flip * (s.flip2 ? 2 : 1); } else rig.rotation.x = 0; rig.rotation.y = turn; rig.rotation.z = lerp(rig.rotation.z, roll, s.dance ? 1 : b);
-    { const a = s.loop || 0, r = s.rolling || 0, H = (this.leg + .34) * this.scale; rig.position.z = 0; if (a) { rig.rotation.x = -a; rig.position.y += H * (1 - Math.cos(a)); rig.position.z = H * sin(a); } if (r) { rig.rotation.z = r; rig.position.y += H * (1 - Math.cos(r)); rig.position.x += H * sin(r); } else if (this.rolled) rig.rotation.z = roll; this.rolled = !!r; } // tricks turn around the middle of the bird
+    { const a = s.loop || 0, r = s.rolling || 0, H = (this.leg + .34) * this.scale; rig.position.z = 0; if (a) { rig.rotation.x = -a; rig.position.y += H * (1 - Math.cos(a)); rig.position.z = H * sin(a); } if (r) { rig.rotation.z = r; rig.position.y += H * (1 - Math.cos(r)); rig.position.x += H * sin(r); } else if (this.rolled) rig.rotation.z = roll; this.rolled = !!r;
+      if (s.lie || this.flat > .01) { const k = this.flat = lerp(this.flat || 0, s.lie === 1 ? 1 : 0, damp(7, dt)); rig.rotation.z = PI * k; rig.position.y += (this.leg + .58) * this.scale * k + sin(k * PI) * .25; rig.rotation.x = s.dip || 0; } if (s.lie && s.sun && !this.shades && this.st.hat !== 'glasses') { const m = new Mesher(); hat(m, 'glasses', this.hr, 0, 0); this.shades = this.add(head, m); } if (this.shades) this.shades.visible = !!(s.lie && s.sun); } // tricks turn around the middle of the bird
     body.rotation.x = lerp(body.rotation.x, tilt, s.dance ? 1 : b); head.rotation.x = lerp(head.rotation.x, hx, s.dance || s.sing ? 1 : b); head.rotation.y = lerp(head.rotation.y, hy, damp(8, dt)); head.position.z = .4 + this.L.neck * .12 + hz;
     if (this.L.bob && !air && s.mode !== 'swim' && !s.dance && !s.loop && !s.rolling) { const k = sin(t * 6.5) * (s.speed > .3 ? .11 : sin(t * .35 + this.ph) > .3 ? .07 : 0); rig.position.z = k * this.scale; rig.position.y -= Math.abs(k) * .12; head.position.z -= k; } // the body rocks, the head stays where it is
     tail.rotation.x = lerp(tail.rotation.x, air ? 0 : .15, b);
-    legs.forEach((l, i) => { l.visible = !(s.mode === 'fly' && s.speed > 2) && s.mode !== 'sit'; l.rotation.x = (i ? -1 : 1) * legSwing + (lift && i ? 1.3 : 0); });
+    legs.forEach((l, i) => { l.visible = !(s.mode === 'fly' && s.speed > 2) && s.mode !== 'sit' && s.lie !== 2; l.rotation.x = (i ? -1 : 1) * legSwing + (lift && i ? 1.3 : 0); });
   }
   dispose() { this.root.removeFromParent(); this.root.traverse(o => o.isMesh && o.geometry.dispose()); }
 }
