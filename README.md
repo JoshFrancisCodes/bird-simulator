@@ -13,6 +13,7 @@ Play: https://joshfranciscodes.github.io/bird-simulator/
 - `v58/shoes.js` is the shoes: the list, how each kind is built, the make-your-own code and the daily fresh drop. All brands and designs are made up for this game, keep it that way. `kicks.js` is Fresh Feet, the store at Ala Manu, and `kicklook.js` what it looks like. A pair is `feet` in a bird's style or in a chick, and what you own is `S.hi.shoes`.
 - `v58/placed.js` is everything birds put down in the world, and `v58/kin.js` is grown-up chicks coming to visit.
 - `v58/dates.js` has the things two birds do together: picnics, snuggling, duets and photos.
+- `v58/skate.js` is skateboarding: riding, tricks, combos, runs, Ollie's goals and boards, and what friends see. `v58/park.js` is the shape and the look of Turnstone Skatepark (one height function for riding and drawing), and `v58/duel.js` is the game of B, I, R, D for two.
 - `v58/beach.js` is lying on the beach, on a towel or in the sand.
 - `v58/kitchen.js` is cooking at the Hungry Nēnē in Kāneʻohe: the shift, the button and friends. `cook.js` has the ingredients, dishes, kitchens and rules (plain data, no page needed, so it can be tried in Node), `cooklook.js` what it all looks like.
 - `v58/wonders.js` is what the two made-up birds can do: flowers where the Fernwhistle lands, the Cinderwake's blink, and their moods. Their names and colors are in `data.js`.
