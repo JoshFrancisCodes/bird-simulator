@@ -3,6 +3,7 @@
 import { THREE, Mesher, G, SOFT, stick } from './kit.js';
 import { ROOM_Y as Y } from './more.js';
 
+const LEAF = new THREE.IcosahedronGeometry(1, 0); LEAF.setAttribute('normal', LEAF.attributes.position.clone()); // a leaf needs few corners, there are hundreds
 const PI = Math.PI, W = 11, H = 6.8, BASIC = o => new THREE.MeshBasicMaterial({ fog: false, toneMapped: false, ...o });
 export const BRASS = '#dba850', WHITE = '#fffdf9', BLUSH = '#ffc4b5', CORAL = '#ff8f7d', SAGE = '#b5d3b4', OAK = '#f2d6a6';
 const draw = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -30,10 +31,10 @@ const terrazzo = (x, w) => { x.fillStyle = '#e9e0d6'; x.fillRect(0, 0, w, w); fo
 // ---------- plants ----------
 function tree(q, x, z, s = 1) { // a tall palm in a white pot
   q.m.add(G.taper, WHITE, { at: [x, .42 * s, z], rot: [PI, 0, 0], s: [.56 * s, .84 * s, .56 * s] }); q.m.add(G.disc, '#6b4a38', { at: [x, .83 * s, z], s: [.5 * s, .05, .5 * s] });
-  for (let j = 0; j < 3; j++) { const a = j * 2.1 + x, T = [x + Math.cos(a) * .28 * s, (2 + j * .5) * s, z + Math.sin(a) * .28 * s]; stick(q.m, [x + Math.cos(a) * .12, .8 * s, z + Math.sin(a) * .12], T, .06 * s, '#b98a5c', G.tube); for (let i = 0; i < 8; i++) { const b = i * .785 + j; for (let k = 0; k < 4; k++) { const r = (.22 + k * .27) * s; q.m.add(G.small, k % 2 ? '#3f9f56' : '#4bb062', { top: '#9fe07a', at: [T[0] + Math.cos(b) * r, T[1] + (.2 + k * .1 - k * k * .085) * s, T[2] + Math.sin(b) * r], rot: [0, -b, .3 - k * .32], s: [.2 * s, .03, (.13 - k * .02) * s] }); } } }
+  for (let j = 0; j < 3; j++) { const a = j * 2.1 + x, T = [x + Math.cos(a) * .28 * s, (2 + j * .5) * s, z + Math.sin(a) * .28 * s]; stick(q.m, [x + Math.cos(a) * .12, .8 * s, z + Math.sin(a) * .12], T, .06 * s, '#b98a5c', G.tube); for (let i = 0; i < 8; i++) { const b = i * .785 + j; for (let k = 0; k < 4; k++) { const r = (.22 + k * .27) * s; q.m.add(LEAF, k % 2 ? '#3f9f56' : '#4bb062', { top: '#9fe07a', at: [T[0] + Math.cos(b) * r, T[1] + (.2 + k * .1 - k * k * .085) * s, T[2] + Math.sin(b) * r], rot: [0, -b, .3 - k * .32], s: [.2 * s, .03, (.13 - k * .02) * s] }); } } }
 }
 function vines(m, x, y, z, s = 1) { // a hanging basket
-  stick(m, [x, y, z], [x, H, z], .015, BRASS, G.tube); m.add(G.ball, WHITE, { at: [x, y, z], s: [.4 * s, .3 * s, .4 * s] }); for (let i = 0; i < 9; i++) { const a = i * .7, r = .36 * s, L = 3 + (i * 5) % 4; m.add(G.small, '#4bb062', { top: '#a6e383', at: [x + Math.cos(a) * r * .8, y + .26 * s, z + Math.sin(a) * r * .8], s: [.2 * s, .12 * s, .2 * s] }); for (let k = 0; k < L; k++) m.add(G.small, k % 2 ? '#3f9f56' : '#63c06a', { top: '#a6e383', at: [x + Math.cos(a) * (r + .06), y + .1 - k * .2 * s, z + Math.sin(a) * (r + .06)], rot: [.4, -a, (k % 2 ? 1 : -1) * .5], s: [.05 * s, .12 * s, .09 * s] }); }
+  stick(m, [x, y, z], [x, H, z], .015, BRASS, G.tube); m.add(G.ball, WHITE, { at: [x, y, z], s: [.4 * s, .3 * s, .4 * s] }); for (let i = 0; i < 9; i++) { const a = i * .7, r = .36 * s, L = 3 + (i * 5) % 4; m.add(LEAF, '#4bb062', { top: '#a6e383', at: [x + Math.cos(a) * r * .8, y + .26 * s, z + Math.sin(a) * r * .8], s: [.2 * s, .12 * s, .2 * s] }); for (let k = 0; k < L; k++) m.add(LEAF, k % 2 ? '#3f9f56' : '#63c06a', { top: '#a6e383', at: [x + Math.cos(a) * (r + .06), y + .1 - k * .2 * s, z + Math.sin(a) * (r + .06)], rot: [.4, -a, (k % 2 ? 1 : -1) * .5], s: [.05 * s, .12 * s, .09 * s] }); }
 }
 
 // ---------- the room itself, instead of the usual walls and beams ----------
@@ -47,9 +48,8 @@ export function dress(q, F) {
   // the shop front: glass from wall to wall, and the door in the middle
   const out = draw(1024, 512, view), glass = BASIC({ map: out }); for (const k of [-1, 1]) { put(q, new THREE.PlaneGeometry(8.4, 4.7), k > 0 ? glass : BASIC({ map: out }), k * 6.1, 2.85, W - .03, 0, PI); for (const u of [-4.2, -1.4, 1.4, 4.2]) U(BRASS, k * 6.1 + u, .5, W - .06, .08, 4.7, .1); for (const y of [.46, 3.9, 5.16]) U(BRASS, k * 6.1, y, W - .06, 8.48, .08, .1); }
   put(q, arch(1.9, 3.3), BASIC({ map: out }), 0, .05, W - .05, 0, PI); for (const k of [-1, 1]) U(BRASS, k * 1, 0, W - .08, .1, 2.4, .12); hi.add(new THREE.TorusGeometry(1, .05, 6, 20, PI), BRASS, { at: [0, 2.38, W - .08] }); m.add(G.tube, BRASS, { at: [.6, 1.3, W - .16], s: [.04, .7, .04] }); m.add(G.box, CORAL, { at: [0, .025, W - 1.2], s: [2.4, .04, 1.5], top: '#ffab9b' });
-  // the skylight, and the sun it lets in
+  // the skylight
   put(q, new THREE.PlaneGeometry(9, 7), BASIC({ map: draw(256, 200, (x, w, h) => { x.fillStyle = lin(x, 0, 0, w, h, ['#6cc6f3', '#bfe9fb']); x.fillRect(0, 0, w, h); cloud(x, w * .3, h * .4, 18); cloud(x, w * .72, h * .66, 14); }) }), 0, H - .02, -1.5, PI / 2, 0); for (let i = -2; i <= 2; i++) U('#ffffff', i * 2.25, H - .22, -1.5, .14, .22, 7.1); for (const z of [-5, -1.5, 2]) U('#ffffff', 0, H - .22, z, 9.1, .22, .14);
-  put(q, new THREE.PlaneGeometry(10, 8), BASIC({ map: draw(256, 200, (x, w, h) => { x.filter = 'blur(3px)'; x.fillStyle = 'rgba(255,250,236,.7)'; for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { x.beginPath(); const a = 26 + i * 48 + j * 12, b = 18 + j * 84; x.moveTo(a, b); x.lineTo(a + 42, b); x.lineTo(a + 53, b + 74); x.lineTo(a + 11, b + 74); x.fill(); } }), transparent: true, depthWrite: false }), .6, .02, -.4, -PI / 2, 0);
   // warm light washing down the walls
   const wash = draw(8, 128, (x, w, h) => { x.fillStyle = lin(x, 0, 0, 0, h, ['rgba(255,208,150,.75)', 'rgba(255,220,180,.25)', 'rgba(255,230,200,0)']); x.fillRect(0, 0, w, h); }); for (const [x, z, ry] of [[0, -W + .02, 0], [-W + .02, 0, PI / 2], [W - .02, 0, -PI / 2]]) put(q, new THREE.PlaneGeometry(W * 2, 2.4), BASIC({ map: wash, transparent: true, depthWrite: false }), x, H - 1.4, z, 0, ry);
   // round windows on the left, color behind the fitting rooms
@@ -62,7 +62,7 @@ export function dress(q, F) {
   // pictures over the rails
   const art = (i, x, y, z, ry, w, h) => { U(BRASS, x + (ry ? 0 : 0), y - h / 2 - .06, z, ry ? .06 : w + .12, h + .12, ry ? w + .12 : .06); put(q, new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: draw(w * 150 | 0, h * 150 | 0, ART[i]) }), x + Math.sin(ry) * .05, y, z + Math.cos(ry) * .05, 0, ry); }; art(0, W - .03, 3.7, 1.2, -PI / 2, 2.7, 1.9); art(1, W - .03, 3.7, -3, -PI / 2, 2.1, 2.5); art(2, W - .03, 3.7, -7.6, -PI / 2, 1.9, 1.9);
   // a wall of leaves over the coats
-  U(OAK, -W + .06, 2.2, -1.4, .14, 3, 4.2); U('#4f9f62', -W + .1, 2.3, -1.4, .14, 2.8, 4); for (let i = 0; i < 170; i++) { const a = (i * .618) % 1, b = (i * .381 + (i % 7) * .09) % 1; hi.add(G.small, ['#3f9f56', '#63c06a', '#2f8a5a', '#8ccf6a'][i % 4], { top: '#b8ec8e', at: [-W + .22 + (i % 3) * .06, 2.42 + b * 2.56, -3.3 + a * 3.8], rot: [i, i * 2, .5], s: [.08, .17 + (i % 4) * .03, .2] }); } for (let i = 0; i < 9; i++) for (let k = 0; k < 5; k++) hi.add(G.small, i % 2 ? '#ffffff' : '#ff9ab0', { at: [-W + .44, 2.8 + (i * .47 % 1) * 1.9 + Math.sin(k * 1.257) * .08, -3 + i * .4 + Math.cos(k * 1.257) * .08], s: [.03, .06, .06] });
+  U(OAK, -W + .06, 2.2, -1.4, .14, 3, 4.2); U('#4f9f62', -W + .1, 2.3, -1.4, .14, 2.8, 4); for (let i = 0; i < 170; i++) { const a = (i * .618) % 1, b = (i * .381 + (i % 7) * .09) % 1; hi.add(LEAF, ['#3f9f56', '#63c06a', '#2f8a5a', '#8ccf6a'][i % 4], { top: '#b8ec8e', at: [-W + .22 + (i % 3) * .06, 2.42 + b * 2.56, -3.3 + a * 3.8], rot: [i, i * 2, .5], s: [.08, .17 + (i % 4) * .03, .2] }); } for (let i = 0; i < 9; i++) for (let k = 0; k < 5; k++) hi.add(LEAF, i % 2 ? '#ffffff' : '#ff9ab0', { at: [-W + .44, 2.8 + (i * .47 % 1) * 1.9 + Math.sin(k * 1.257) * .08, -3 + i * .4 + Math.cos(k * 1.257) * .08], s: [.03, .06, .06] });
   // paper lanterns and hanging baskets
   const L = new Mesher(); for (const [x, z, y, s] of [[-3.9, 5.2, 5.5, .34], [-3, 4.5, 5.9, .24], [2.6, 5.2, 5.6, .32], [3.5, 4.5, 5.95, .22], [6.6, 5.6, 5.3, .32], [-7.6, 6.4, 5.2, .36], [4.4, -8.6, 4.6, .24], [7, -8.6, 4.6, .24], [9.6, -8.6, 4.6, .24]]) { stick(hi, [x, y, z], [x, H, z], .012, BRASS, G.tube); L.add(G.ball, '#fff3d6', { at: [x, y, z], s: [s, s * .86, s], top: '#fffdf4' }); hi.add(G.disc, BRASS, { at: [x, y + s * .84, z], s: [s * .28, .05, s * .28] }); } put(q, L.geometry(), BASIC({ vertexColors: true }), 0, 0, 0, 0, 0);
   for (const [x, z, y, s] of [[-7.4, 1.4, 5.1, 1], [-6, -4.2, 5.3, .9], [6.6, -.4, 5.2, 1], [6.4, 1.6, 5.7, .7], [-9, -6, 5.6, .8]]) vines(hi, x, y, z, s); tree(q, -10, 9.6, 1.25); tree(q, 10, 9.9, 1.05); tree(q, 10, -6, 1.15);
@@ -71,3 +71,11 @@ export function dress(q, F) {
   const o = hi.mesh(SOFT); o.castShadow = false; q.g.add(o);
 }
 export function bouquet(m, x, y, z) { m.add(G.taper, '#7fc9c4', { at: [x, y + .16, z], s: [.12, .32, .12] }); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .06 + (i % 3) * .07, T = [x + Math.cos(a) * r, y + .5 + (i % 4) * .06, z + Math.sin(a) * r]; stick(m, [x, y + .3, z], T, .012, '#4bb062', G.tube); m.add(G.small, ['#ff7f9f', '#ffffff', '#ffc94a'][i % 3], { at: T, s: [.09, .07, .09], top: '#fff4e6' }); } }
+// Nothing that stands still throws a real shadow in here, that is a lot of work for a phone. The soft ones are painted on the floor, with the sun from the skylight
+export function shadows(q) {
+  const K = 1024 / (W * 2), far = 4000; put(q, new THREE.PlaneGeometry(W * 2, W * 2), BASIC({ map: draw(1024, 1024, (x, w) => {
+    const soft = (c, blur, f) => { x.shadowColor = c; x.shadowBlur = blur; x.shadowOffsetX = far; x.fillStyle = '#000'; f(); x.shadowColor = 'transparent'; };
+    soft('rgba(255,250,236,.75)', 12, () => { for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const a = 330 + i * 92 + j * 22 - far, b = 330 + j * 158; x.beginPath(); x.moveTo(a, b); x.lineTo(a + 80, b); x.lineTo(a + 101, b + 140); x.lineTo(a + 21, b + 140); x.fill(); } });
+    soft('rgba(120,78,58,.42)', 22, () => { for (const [X, Z, a, b, y0, y1] of q.solids) { if (y0 > Y + .6) continue; const hi = Math.min(2.4, y1 - Y), dx = -hi * .2, dz = -hi * .27; x.fillRect((X - q.R.x - a + dx * .6 + W) * K - far, (Z - q.R.z - b + dz * .6 + W) * K, (a * 2) * K, (b * 2) * K); } });
+  }), transparent: true, depthWrite: false }), 0, .02, 0, -PI / 2, 0); q.still = 1;
+}
