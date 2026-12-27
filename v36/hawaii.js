@@ -62,7 +62,9 @@ const board = (m, x, y, z, rot, c, s = 1) => { m.add(G.ball, c, { at: [x, y, z],
 function boat(m, x, z, ry, c, L = 3.4) { const y = .1, q = new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), V(1, 1, 1)), add = (geo, col, p, s, e = [0, 0, 0]) => m.add(geo, col, { m: q.clone().multiply(new THREE.Matrix4().compose(V(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...e)), V(...s))) }); add(G.ball, c, [0, .15, 0], [.75, .5, L / 2]); add(G.ball, '#f4e3c4', [0, .36, 0], [.58, .36, L / 2 - .3]); add(G.box, '#a9733f', [0, .55, -.4], [1.2, .1, .4]); return add; }
 function canoe(m, w, x, z, ry, c) { const add = boat(m, x, z, ry, c, 5.4); add(G.ball, '#f4efe6', [2, .12, 0], [.2, .2, 1.5]); for (const k of [-.9, .9]) add(G.tube, '#a9733f', [1, .6, k], [.06, 2.2, .06], [0, 0, 1.5]); w.perch(x, .62, z, ry); }
 
-const zone = (w, x, z, reach, f) => { const g = group(w, x, z, reach), m = new Mesher(), T = new Mesher(), pts = []; f(g, m, T, pts); put(g, m); put(g, T, TREE); if (pts.length) lights(g, pts, w); return g; };
+// A big island in one mesh would be drawn whole, shadows too, even when you look at one beach of it. So it is cut into squares
+const tiles = (g, m, mat) => { if (m.p.length < 9e4) return put(g, m, mat); const cells = new Map(), S = 64; for (let i = 0; i < m.p.length; i += 9) { const k = Math.floor(m.p[i] / S) + ',' + Math.floor(m.p[i + 2] / S); let c = cells.get(k); if (!c) cells.set(k, c = new Mesher()); for (let j = i; j < i + 9; j++) { c.p.push(m.p[j]); c.n.push(m.n[j]); c.c.push(m.c[j]); } } for (const c of cells.values()) put(g, c, mat); };
+const zone = (w, x, z, reach, f) => { const g = group(w, x, z, reach), m = new Mesher(), T = new Mesher(), pts = []; f(g, m, T, pts); tiles(g, m); tiles(g, T, TREE); if (pts.length) lights(g, pts, w); return g; };
 const H = (x, z) => spotOf.oahu(x, z);
 
 // ---- Oʻahu ----
