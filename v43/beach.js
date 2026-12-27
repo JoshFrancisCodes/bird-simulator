@@ -28,12 +28,12 @@ export function makeBeach(X) {
     const l = [...Array(9)].map((_, i) => [1540 + i * 5.6 + i % 2 - 1.1, 112.1 + i % 3 * 1.6]).concat([[1529, 131.6], [1599.9, -73.4], [1605.9, -71.4]]), gs = {}; l.forEach(([x, z], i) => { const y = ground(x, z), k = i < 9 ? 0 : i, yaw = Math.PI + .3, o = new THREE.Group(), m = new Mesher(), g = gs[k] ||= group(world, k ? x : 1562, k ? z : 114, k ? 95 : 120); towel(m, i + 1); const t = m.mesh(SOFT); t.receiveShadow = true; o.rotation.y = yaw; o.add(t); o.position.set(x, y + .02, z); tilt(o, x, z); g.add(o); towels.push({ x, z, y, yaw }); });
   }
 
-  function near() { let b = null, d0 = 1.9; const own = [...out.live.values()].filter(o => o.p.k.startsWith('h:towel')).map(o => ({ x: o.p.x, y: o.p.y, z: o.p.z, yaw: o.p.r * Math.PI / 4 })); for (const t of [...towels, ...own]) { const d = D(t.x - P.x, t.z - P.z); if (d < d0 && Math.abs(t.y - P.y) < 1) { d0 = d; b = t; } } return b; }
+  function near() { let b = null, d0 = 1.9; const own = [...out.live.values()].filter(o => o.p.k.startsWith('h:towel')).map(o => ({ x: o.p.x, y: o.p.y, z: o.p.z, yaw: o.p.r * Math.PI / 4 })); for (const t of [...towels, ...own]) { const d = D(t.x - P.x, t.z - P.z) + (t.n ? .6 : 0); if (d < d0 && Math.abs(t.y - P.y) < 1) { d0 = d; b = t; } } return b; }
   const taken = t => [...friends.values()].some(f => f.lie && D(f.p.x - t.x, f.p.z - t.z) < .8), kind = (x, z) => { const y = ground(x, z), I = isleAt(x, z); if (y < .12) return ''; if (x > 1532 && x < 1590 && z > 107 && z < 130 && y < 3) return 'sand'; const c = I ? I.paint(y, .95, .5, x - I.x, z - I.z) : y < 1 ? SAND[0] : ''; return SAND.includes(c) ? 'sand' : y < 1.6 && /^#f/i.test(c) && I?.id === 'snow' ? 'snow' : ''; };
 
   function down(t, on) {
     const s = sea(P.x, P.z); let yaw = t ? t.yaw : s == null ? me.yaw : s + Math.PI; // in the sand your feet point at the water, so you can see it
-    lay = { x: t ? t.x : P.x, z: t ? t.z : P.z, yaw, on, t: 0, side: [0, 0], up: on === 'sand' ? 0 : .07 }; me.lie = 1; me.dance = 0; me.snug = null; me.goal = me.perch = null; me.mode = 'walk'; me.v.set(0, 0, 0); X.shut(); hiss(.35, 900, { v: .16 }); burst('puff', P, 5, { size: .3, up: .5 });
+    lay = { x: t ? t.x : P.x, z: t ? t.z : P.z, yaw, on, t: 0, side: [0, 0], up: t?.up ?? (on === 'sand' ? 0 : .07) }; me.lie = 1; me.dance = 0; me.snug = null; me.goal = me.perch = null; me.mode = 'walk'; me.v.set(0, 0, 0); X.shut(); hiss(.35, 900, { v: .16 }); burst('puff', P, 5, { size: .3, up: .5 });
     toast(X.night() > .5 ? pick(['The sand is still warm. So many stars', 'Listen to the waves. Good night, everybody']) : pick(['Ahhh', 'Nothing to do and all day to do it', 'This is the life', 'The sun is doing all the work']), 2600);
   }
   function up() {
@@ -45,7 +45,7 @@ export function makeBeach(X) {
 
   function acts(add) {
     if (me.lie) { add(me.lie === 1 ? 'Turn over' : 'Turn back', () => { me.lie = 3 - me.lie; hiss(.25, 900, { v: .14 }); }, .01); add('Get up', up, .02); return; }
-    if (me.room || me.rail || me.mode !== 'walk' || me.dance) return; const t = near(); if (t && !taken(t)) return add('Lie on the towel', () => down(t, 'towel'), .95);
+    if (me.room || me.rail || me.mode !== 'walk' || me.dance) return; const t = near(); if (t && !taken(t)) return add(t.n || 'Lie on the towel', () => down(t, 'towel'), .95);
     if (still > 1.1) { const k = kind(P.x, P.z); if (k && P.y < ground(P.x, P.z) + .3) add(`Lie in the ${k}`, () => down(null, k), 1.7); }
   }
 

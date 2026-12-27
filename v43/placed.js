@@ -5,10 +5,12 @@ import { FISH, BUGS, SHELLS, MATS, CROPS, TREATS, RECIPES, ROOMS, ROOM_Y, DEN_DO
 import { HOME, fishShape, bugShape, shellShape } from './rooms.js';
 import { addSolid, dropSolid } from './isles.js';
 import { towel } from './beach.js';
+import { homeAt } from './towers.js';
 import { h, sheet, shut, refresh, toast } from './ui.js';
 import { sfx } from './audio.js';
 
-export const MOST = 30; // each bird can have this many things out
+export const MOST = 30, INHOME = 40; // each bird can have this many things out, and this many more in a home of their own
+const flat = p => p.y < 131 && !!homeAt(p.x, p.y, p.z);
 const bright = ['#ff5470', '#ffc93c', '#5cc8ea', '#8fd06a', '#b48bff', '#ff9ad5'], V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 // Made for outdoors. Built around 0, 0 and facing +z. up(x, z) is how much higher the ground is there.
@@ -22,7 +24,7 @@ const OUT = {
   camera(q) { for (let i = 0; i < 3; i++) stick(q.m, [Math.cos(i * 2.094 + .5) * .5, -.2, Math.sin(i * 2.094 + .5) * .5], [0, 1.2, 0], .05, '#8d5c33', G.tube); q.m.add(G.box, '#5cc8ea', { at: [0, 1.4, 0], s: [.62, .42, .36] }); q.m.add(G.box, '#ffffff', { at: [0, 1.4, 0], s: [.64, .12, .38] }); q.m.add(G.disc, '#3b2a3f', { at: [0, 1.4, .24], rot: [1.57, 0, 0], s: [.16, .16, .16] }); q.m.add(G.disc, '#aee3f7', { at: [0, 1.4, .33], rot: [1.57, 0, 0], s: [.11, .03, .11] }); q.m.add(G.box, '#ffc93c', { at: [.18, 1.67, 0], s: [.14, .12, .14] }); q.uses.push(['photo', 'Take a photo', 0, 2.6]); },
   arch(q) { for (let i = 0; i < 16; i++) { const a = i / 15 * Math.PI, x = Math.cos(a) * 1.7, y = i === 0 || i === 15 ? 0 : 1.6 + Math.sin(a) * 1.6; if (i < 15) { const b = (i + 1) / 15 * Math.PI, Y = i === 14 ? -.3 : 1.6 + Math.sin(b) * 1.6; stick(q.m, [x, i ? y : -.3, 0], [Math.cos(b) * 1.7, Y, 0], .08, '#8d5c33', G.tube); } } for (let i = 0; i < 54; i++) { const f = i / 53, n = 5.3 + 1.6 * 2, d = f * n; let x, y; if (d < 1.6) { x = 1.7; y = d; } else if (d > n - 1.6) { x = -1.7; y = n - d; } else { const a = (d - 1.6) / (n - 3.2) * Math.PI; x = Math.cos(a) * 1.7; y = 1.6 + Math.sin(a) * 1.6; } const k = i * 2.4; q.m.add(G.small, i % 3 ? '#4aa34d' : ['#ff8fb8', '#ffffff', '#ffd84d'][i / 3 % 3 | 0], { at: [x + Math.cos(k) * .14, y, Math.sin(k) * .18], rot: [k, k, 0], s: i % 3 ? [.24, .06, .14] : [.17, .13, .17] }); } q.perch(0, 3.3, 0); },
 };
-const TURNED = { glowy: 1 }, FLAT = { rug: 1, bed: 1, towel: 1, towelb: 1, towelc: 1 }, COLOR = Object.fromEntries(CROPS.map(c => [c.id, c.c]));
+const TURNED = { glowy: 1 }, FLAT = { rug: 1, waverug: 1, bed: 1, towel: 1, towelb: 1, towelc: 1 }, COLOR = Object.fromEntries(CROPS.map(c => [c.id, c.c]));
 const CROP = {
   carrot(m, c) { m.add(G.cone, c, { at: [0, .1, .05], rot: [1.57, 0, 0], s: [.11, .5, .11] }); for (let i = 0; i < 3; i++) m.add(G.small, '#4d9e45', { at: [(i - 1) * .06, .12, -.28], rot: [0, (i - 1) * .4, 0], s: [.03, .03, .14] }); },
   corn(m, c) { m.add(G.ball, c, { at: [0, .12, 0], s: [.11, .11, .32], top: '#fff0a8' }); for (const k of [-1, 1]) m.add(G.small, '#6fae4a', { at: [k * .09, .08, -.14], rot: [0, k * .3, 0], s: [.05, .07, .22] }); },
@@ -47,10 +49,11 @@ const NAME = { h: id => rec(id)?.name, f: id => FOOD[id]?.name, c: id => by(CROP
 export const nameOfThing = k => typeof k === 'string' && k[1] === ':' && Object.hasOwn(NAME, k[0]) && NAME[k[0]](k.slice(2)) || '';
 export const edible = k => /^[fct]:/.test(k);
 const r2 = v => Math.round(v * 100) / 100, fin = (v, a, b) => Number.isFinite(+v) ? clamp(+v, a, b) : 0;
-export const cleanPlaced = l => (Array.isArray(l) ? l : []).slice(0, MOST).filter(p => p && typeof p.u === 'string' && p.u.length < 12 && nameOfThing(p.k)).map(p => ({ u: p.u, k: p.k, x: r2(fin(p.x, -560, 2300)), y: r2(fin(p.y, -12, 160)), z: r2(fin(p.z, -760, 760)), r: p.k[0] === 'p' ? r2(fin(p.r, 0, 8)) : fin(p.r, 0, 7) | 0 }));
+export const cleanPlaced = l => (n => (Array.isArray(l) ? l : []).slice(0, MOST + INHOME).filter(p => p && typeof p.u === 'string' && p.u.length < 12 && nameOfThing(p.k)).map(p => ({ u: p.u, k: p.k, x: r2(fin(p.x, -560, 2300)), y: r2(fin(p.y, -12, 160)), z: r2(fin(p.z, -760, 760)), r: p.k[0] === 'p' ? r2(fin(p.r, 0, 8)) : fin(p.r, 0, 7) | 0 })).filter(p => flat(p) ? n[1]++ < INHOME : n[0]++ < MOST))([0, 0]);
 
 export function makePlaced(X) {
   const { S, me, scene, world, net, friends, play, floor, ground, touch, burst, art, stoneMesh } = X; S.placed = cleanPlaced(S.placed);
+  const full = p => S.placed.filter(q => flat(q) === flat(p)).length >= (flat(p) ? INHOME : MOST), tooMany = p => toast(`You have ${flat(p) ? INHOME : MOST} things out ${flat(p) ? 'at home' : 'already'}. Put one away first`);
   const live = new Map(); let hold = null, slow = 0, rev = 0, roomWas = null;
 
   // The town's own loom and toy box, by the market
@@ -77,7 +80,7 @@ export function makePlaced(X) {
     if (off) { const i = new THREE.Group(); i.add(...g.children); i.position.z = off; g.add(i); }
     return Object.assign(q, { big: k[0] === 'h' });
   }
-  const hungAt = p => p.k[0] === 'p' && p.y > ROOM_Y + 1.2, clean = q => { if (q.mat) { q.mat.map?.dispose(); q.mat.dispose(); } };
+  const hungAt = p => { if (p.k[0] !== 'p') return false; if (p.y > 131) return p.y > ROOM_Y + 1.2; const f = homeAt(p.x, p.y, p.z); return !!f && p.y - floor(p.x, p.z, p.y) > 1.2; }, clean = q => { if (q.mat) { q.mat.map?.dispose(); q.mat.dispose(); } };
   const turnOf = r => r * Math.PI / 4, spin = (x, z, a) => [x * Math.cos(a) + z * Math.sin(a), -x * Math.sin(a) + z * Math.cos(a)];
   function lean(g, k, x, y, z) { if (y > 131 || !FLAT[k.slice(2)] || Math.abs(ground(x, z) - y) > .2) return; const n = V3(ground(x - .8, z) - ground(x + .8, z), 1.6, ground(x, z - .8) - ground(x, z + .8)).normalize(); g.quaternion.premultiply(new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), n)); g.position.y += .03; }
   function show(p, key, owner) {
@@ -127,31 +130,32 @@ export function makePlaced(X) {
   let tab = 0;
   const foods = () => groups()[1][1];
   // Puts food straight down on a blanket
-  function serve(k, x, z, y) { if (count(k) < 1) return; if (S.placed.length >= MOST) return toast(`You have ${MOST} things out. Put one away first`); change(k, -1); S.placed.push({ u: Math.random().toString(36).slice(2, 9), k, x: r2(x), z: r2(z), y: r2(floor(x, z, y + .3)), r: 0 }); burst('star', V3(x, y + .4, z), 8, { size: .3 }); tell(); return 1; }
+  function serve(k, x, z, y) { if (count(k) < 1) return; if (full({ x, y: y + .2, z })) return tooMany({ x, y: y + .2, z }); change(k, -1); S.placed.push({ u: Math.random().toString(36).slice(2, 9), k, x: r2(x), z: r2(z), y: r2(floor(x, z, y + .3)), r: 0 }); burst('star', V3(x, y + .4, z), 8, { size: .3 }); tell(); return 1; }
   const redo = k => { for (const [key, o] of [...live]) if (o.p.k === k) hide(key); slow = .9; };
   const near = () => [...live.values()].filter(o => !o.owner && o.p !== hold?.p).map(o => [o.p, o.g.position.distanceTo(me.p)]).filter(e => e[1] < 9).sort((a, b) => a[1] - b[1]).slice(0, 8).map(e => e[0]);
   const page = () => { if (hold) letGo(); sheet('place', 'Decorate', () => {
-    const G = groups(), l = near(); if (tab >= G.length) tab = 0; const no = play.mayPlace(); if (no) return h('p', no);
-    return [h('p.dim', `Pick something, walk to a good place, and put it down. ${S.placed.length} of ${MOST} things are out.`), h('div.wrap', G.map(([t], i) => h('button.chip' + (i === tab ? '.on' : ''), { onclick: () => { tab = i; sfx.tap(); refresh(); } }, t))),
+    const G = groups(), l = near(); if (tab >= G.length) tab = 0; const no = play.mayPlace() || X.may(me.p); if (no) return h('p', no);
+    return [h('p.dim', `Pick something, walk to a good place, and put it down. ${S.placed.filter(q => flat(q) === flat(me.p)).length} of ${flat(me.p) ? INHOME : MOST} things are out${flat(me.p) ? ' at home' : ''}.`), h('div.wrap', G.map(([t], i) => h('button.chip' + (i === tab ? '.on' : ''), { onclick: () => { tab = i; sfx.tap(); refresh(); } }, t))),
       G[tab][0] === 'Photos' ? h('div.photos', S.photos.map(p => h('button', { ariaLabel: X.caption(p), onclick: () => { sfx.tap(); shut(); X.view(p); } }, h('img', { src: p.img, alt: '' })))) : h('div.wrap', { style: { margin: '12px 0' } }, G[tab][1].map(k => h('button.btn.small', { onclick: () => take(k) }, X.pic(k, '.in'), nameOfThing(k), k[0] !== 'h' && h('small', ` ${count(k)}`)))), !G[tab][1].length && h('p.dim', ['', 'Food you find when you are full goes in your pouch. Treats come from the bakery.', 'Stones, shells and petals you pick up show here.', 'Go fishing, or catch some critters.', ''][tab]), !tab && h('button.btn.small.alt', { onclick: () => { shut(); X.guide('loom'); } }, 'Show me the loom'),
       l.length > 0 && [h('h3', 'Yours, close by'), l.map(p => h('div.row', p.k[0] !== 'p' && X.pic(p.k), h('div', nameOfThing(p.k)), h('button.btn.small', { onclick: () => lift(p) }, 'Move'), h('button.btn.small.alt', { onclick: () => away(p) }, 'Put away')))]];
   }); };
-  function take(k, p) { if (!p && S.placed.length >= MOST) return toast(`You have ${MOST} things out. Put one away first`); shut(); const q = build(k), ring = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#8fe06a', transparent: true, opacity: .9, depthTest: false })); ring.scale.setScalar(q.big ? 1.7 : .6); scene.add(q.g, ring); hold = { k, q, ring, p, r: p?.r ?? (Math.round(-me.yaw / (Math.PI / 4)) * -1 + 4 + 16) % 8 }; sfx.pick(); aim(); }
+  function take(k, p) { if (!p && full(me.p)) return tooMany(me.p); shut(); const q = build(k), ring = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#8fe06a', transparent: true, opacity: .9, depthTest: false })); ring.scale.setScalar(q.big ? 1.7 : .6); scene.add(q.g, ring); hold = { k, q, ring, p, r: p?.r ?? (Math.round(-me.yaw / (Math.PI / 4)) * -1 + 4 + 16) % 8 }; sfx.pick(); aim(); }
   function letGo() { if (!hold) return; drop(hold.q.g); clean(hold.q); drop(hold.ring); hold.ring.material.dispose(); hold = null; }
   const lift = p => { take(p.k, p); hide(S.pid + p.u); };
   function away(p) { const i = S.placed.indexOf(p); if (i < 0) return; S.placed.splice(i, 1); if (!once(p.k)) change(p.k, 1); burst('puff', V3(p.x, p.y + .4, p.z), 8, { size: .5 }); sfx.pick(); tell(); }
   // Where it would go: just ahead of you, on whatever is there
   function aim() {
-    if (!hold) return; const { q, k, ring } = hold, d = q.big ? 2.7 : 1.35, inside = !!play.room; let x = me.p.x + Math.sin(me.yaw) * d, z = me.p.z + Math.cos(me.yaw) * d;
+    if (!hold) return; const { q, k, ring } = hold, home = !play.room && homeAt(me.p.x, me.p.y, me.p.z), d = q.big ? home ? 2.1 : 2.7 : 1.35, inside = !!play.room; let x = me.p.x + Math.sin(me.yaw) * d, z = me.p.z + Math.cos(me.yaw) * d;
     if (inside) { const R = play.room.R, m = q.big ? .9 : .4, dx = x - R.x, dz = z - R.z; if (R.round) { const l = Math.hypot(dx, dz), w = R.w - m; if (l > w) { x = R.x + dx / l * w; z = R.z + dz / l * w; } } else { x = R.x + clamp(dx, m - R.w, R.w - m); z = R.z + clamp(dz, m - R.d, R.d - m); } }
+    if (home) { const m = q.big ? .95 : .5; x = clamp(x, home.x - 6 + m, home.x + 6 - m); z = clamp(z, home.z - 5 + m, home.z + 7.5 - m * .7); }
     let y = floor(x, z, me.p.y + (q.big ? .1 : .4)), turn = hold.r;
-    if (k[0] === 'p') { const R = play.room?.R, a = R && (R.round ? Math.atan2(x - R.x, z - R.z) : Math.abs(x - R.x) / R.w > Math.abs(z - R.z) / R.d ? Math.sign(x - R.x) * Math.PI / 2 : z > R.z ? 0 : Math.PI), off = R && (R.round ? R.w - Math.hypot(x - R.x, z - R.z) : Math.min(R.w - Math.abs(x - R.x), R.d - Math.abs(z - R.z))), wall = off < 1.5; if (wall) { const w = R.w - .32; if (R.round) { x = R.x + Math.sin(a) * w; z = R.z + Math.cos(a) * w; } else if (Math.abs(Math.sin(a)) > .5) x = R.x + Math.sign(x - R.x) * (R.w - .1); else z = R.z + Math.sign(z - R.z) * (R.d - .1); y = ROOM_Y + clamp(me.p.y - ROOM_Y + 1.7, 1.7, R.h - 1); turn = ((a + Math.PI) / (Math.PI / 4)) % 8; } if (hold.wall !== wall) { hold.wall = wall; drop(q.g); clean(q); hold.q = build(k, undefined, null, wall); scene.add(hold.q.g); } hold.turn = turn; }
-    const door = inside ? Math.hypot(x - play.room.R.x, z - play.room.R.z - play.room.R.d) < 2.2 : [...ROOMS.map(R => R.door), DEN_DOOR].some(D => D && Math.hypot(x - D[0], z - D[1]) < (q.big ? 4 : 1.5));
-    hold.no = play.mayPlace() || (!inside && y < .05 ? 'That would float away' : door ? 'That would block the door' : ''); hold.at = [x, y, z]; const g = hold.q.g; g.rotation.set(0, turnOf(turn), 0); g.position.set(x, y + .06, z); lean(g, k, x, y, z); ring.position.set(x, y + .08, z); ring.material.color.set(hold.no ? '#ff5470' : '#8fe06a');
+    if (k[0] === 'p') { const R = home ? { x: home.x, z: home.z, w: 5.76, d: 5, h: home.h } : play.room?.R, a = R && (R.round ? Math.atan2(x - R.x, z - R.z) : Math.abs(x - R.x) / R.w > Math.abs(z - R.z) / R.d ? Math.sign(x - R.x) * Math.PI / 2 : z > R.z ? 0 : Math.PI), off = R && (R.round ? R.w - Math.hypot(x - R.x, z - R.z) : Math.min(R.w - Math.abs(x - R.x), R.d - Math.abs(z - R.z))), wall = off < 1.5 && !(home && z > home.z + 1); if (wall) { const w = R.w - .32; if (R.round) { x = R.x + Math.sin(a) * w; z = R.z + Math.cos(a) * w; } else if (Math.abs(Math.sin(a)) > .5) x = R.x + Math.sign(x - R.x) * (R.w - .1); else z = R.z + Math.sign(z - R.z) * (R.d - .1); { const Y = home ? home.y : ROOM_Y; y = Y + clamp(me.p.y - Y + 1.7, 1.7, R.h - 1); } turn = ((a + Math.PI) / (Math.PI / 4)) % 8; } if (hold.wall !== wall) { hold.wall = wall; drop(q.g); clean(q); hold.q = build(k, undefined, null, wall); scene.add(hold.q.g); } hold.turn = turn; }
+    const door = home ? Math.hypot(x - home.x - 3.2, z - home.z + 4.6) < (q.big ? 1.9 : 1) || q.big && Math.abs(x - home.x) < 1.6 && Math.abs(z - home.z - 5.2) < 1.1 : inside ? Math.hypot(x - play.room.R.x, z - play.room.R.z - play.room.R.d) < 2.2 : [...ROOMS.map(R => R.door), DEN_DOOR].some(D => D && Math.hypot(x - D[0], z - D[1]) < (q.big ? 4 : 1.5));
+    hold.no = play.mayPlace() || X.may({ x, y: y + .2, z }) || (!inside && y < .05 ? 'That would float away' : door ? 'That would block the door' : ''); hold.at = [x, y, z]; const g = hold.q.g; g.rotation.set(0, turnOf(turn), 0); g.position.set(x, y + .06, z); lean(g, k, x, y, z); ring.position.set(x, y + .08, z); ring.material.color.set(hold.no ? '#ff5470' : '#8fe06a');
   }
   function put() {
     aim(); if (hold.no) return toast(hold.no); const { k, at, r, p } = hold, n = { u: p?.u || Math.random().toString(36).slice(2, 9), k, x: r2(at[0]), y: r2(at[1]), z: r2(at[2]), r: k[0] === 'p' ? r2(hold.turn) : r };
-    if (p) { letGo(); const i = S.placed.findIndex(x => x.u === p.u); if (i >= 0) S.placed[i] = n; } else { if (count(k) < 1 || S.placed.length >= MOST) return letGo(); S.placed.push(n); if (!once(k)) change(k, -1); if (once(k) || count(k) < 1 || S.placed.length >= MOST) letGo(); }
+    if (p) { letGo(); const i = S.placed.findIndex(x => x.u === p.u); if (i >= 0) S.placed[i] = n; } else { if (count(k) < 1 || full(n)) return letGo(); S.placed.push(n); if (!once(k)) change(k, -1); if (once(k) || count(k) < 1 || full(n)) letGo(); }
     sfx.land(); burst(k[0] === 'h' ? 'puff' : 'star', V3(...at), 9, { size: .4 }); tell(); if (!S.showed) { S.showed = 1; toast('Your whole flock can see it. Menu, then Decorate, to move it or put it away', 6000); }
   }
   const busy = () => hold && [{ t: 'Put it here', go: put }, { t: 'Turn', go: () => { hold.r = (hold.r + 1) % 8; sfx.tap(); aim(); } }, { t: hold.p ? 'Leave it' : 'Done', go: () => { letGo(); sfx.tap(); sync(); } }];

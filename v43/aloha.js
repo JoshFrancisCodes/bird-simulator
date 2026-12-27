@@ -13,14 +13,15 @@ import { makeWork } from './hiwork.js';
 import { makeWaves } from './waves.js';
 import { makePlay } from './hiplay.js';
 import { makeKapa } from './kapa.js';
+import { makeHomes } from './homes.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), D = Math.hypot, o = (x, z) => spotOf.oahu(x, z);
-const PARTS = [['jobs', makeJobs], ['store', makeStore], ['sights', makeSights], ['work', makeWork], ['waves', makeWaves], ['play', makePlay], ['kapa', makeKapa]];
+const PARTS = [['jobs', makeJobs], ['store', makeStore], ['sights', makeSights], ['work', makeWork], ['waves', makeWaves], ['play', makePlay], ['kapa', makeKapa], ['homes', makeHomes]];
 export const freshHi = () => ({ flown: 0, wear: [], lei: {}, jobs: {}, done: {}, mine: null, best: {} });
 // Places > Show me, while you are in Hawaiʻi: [id, name, where, spot, room]
 export const HI_WHERE = [
   ['hflight', 'Flights home', 'Captain Kaulana, at the runway on Oʻahu', o(-44, 92)], ['hstore', 'Plumaria, clothes and shifts', 'In the Ala Manu Center', o(-3, 92), 'plumaria'], ['heat', 'Food court', 'In the Ala Manu Center', o(17, 92), 'foodhall'], ['hstage', 'Center Stage', 'By the koi pond at Ala Manu', o(6, 111)], ['hbirds', 'New birds to be', 'Auntie Momi, at the desk in Ala Manu', o(4, 100)],
-  ['hice', 'Snowcap Shave Ice', 'On the beach road in Waikīkī', o(37, 103)], ['hlei', 'Lei stand', 'Tūtū Rose in Waikīkī', o(80, 103)], ['hsurf', 'Surfing', 'Nalu, by the boards on Waikīkī beach', o(66, 110)], ['hpond', 'The fishpond', 'Kai, at Heʻeia near Kāneʻohe', o(30, -76)], ['hstudio', 'Hohonu Studio', 'In Kāneʻohe, on the windy side', o(56, -46), 'hohonu'], ['hkonane', 'Kōnane and tea', 'The Rain House in Mānoa', o(38, 44), 'rainhouse'],
+  ['hice', 'Snowcap Shave Ice', 'On the beach road in Waikīkī', o(37, 103)], ['hlei', 'Lei stand', 'Tūtū Rose in Waikīkī', o(80, 103)], ['hsurf', 'Surfing', 'Nalu, by the boards on Waikīkī beach', o(66, 110)], ['hhome', 'Homes in the towers', 'Four towers in Waikīkī, with a desk in every lobby', o(73, 83)], ['hpond', 'The fishpond', 'Kai, at Heʻeia near Kāneʻohe', o(30, -76)], ['hstudio', 'Hohonu Studio', 'In Kāneʻohe, on the windy side', o(56, -46), 'hohonu'], ['hkonane', 'Kōnane and tea', 'The Rain House in Mānoa', o(38, 44), 'rainhouse'],
   ['hwhale', 'Whale watch', 'Captain Pōhaku, at Whale Harbor on Maui', spotOf.maui(-64, 32)], ['hcoffee', 'Coffee farm', 'Old Kalani, above Kona on the Big Island', spotOf.bigisle(-80, 4)], ['hsled', 'Sled run', 'Loea, near the lava on the Big Island', spotOf.bigisle(20, 48)], ['hhens', 'Chicken herding', 'Big Red, on Kauaʻi', spotOf.kauai(30, 62)],
 ];
 

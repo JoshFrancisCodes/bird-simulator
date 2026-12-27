@@ -6,6 +6,7 @@ import { group, put, ground, house, palm, lamp, door, addSolid, lights, sign } f
 import { islandCannon } from './cannons.js';
 import { HX, HISLES, SEAS, POND, ALEKOKO, inPond } from './hiland.js';
 import { spotOf } from './hidata.js';
+import { buildTowers } from './towers.js';
 
 const near = (x, z, a, b) => Math.hypot(x - a, z - b), PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), ids = Object.fromEntries(HISLES.map(I => [I.id, I]));
 const y0 = (x, z) => Math.max(0, height(x, z));
@@ -54,10 +55,6 @@ function hale(m, w, x, z, W, D, ry = 0) { // a thatched house
 function stand(m, g, w, x, z, name, c1, c2) { // a little shop with a striped roof; it faces +z
   const y = y0(x, z); for (const [a, b] of [[-1.8, -1], [1.8, -1], [-1.8, 1], [1.8, 1]]) stick(m, [x + a, y - .2, z + b], [x + a, y + 3, z + b], .09, '#f4efe6', G.tube); for (let i = 0; i < 8; i++) m.add(G.box, i % 2 ? '#ffffff' : c1, { at: [x - 1.92 + i * .55, y + 3.15, z], rot: [.12, 0, 0], s: [.55, .12, 3] }); m.add(G.box, c2, { at: [x, y + .7, z + .9], s: [3.7, 1.3, .7], top: c1 }); m.add(G.box, '#f4e3c4', { at: [x, y + 1.4, z + .95], s: [4, .12, .95] }); w.perch(x, y + 3.36, z, 0); addSolid(x, z + .9, 1.9, .4, y - 1, y + 1.46); sign(g, w, name, x, y + 4.4, z);
 }
-function tower(m, w, x, z, W, D, H, c, c2, balc = 1) { // a tall hotel with balconies on the sea side
-  const y = y0(x, z); m.add(G.box, c, { at: [x, y + H / 2 - .5, z], s: [W, H + 1, D] }); addSolid(x, z, W / 2, D / 2, y - 1, y + H); for (let h = 2.2; h < H - 1.2; h += 2.4) { for (const k of [1, -1]) { m.add(G.box, '#8fd2ee', { at: [x, y + h, z + k * (D / 2 + .02)], s: [W - 1, 1.2, .08] }); if (balc) m.add(G.box, c2, { at: [x, y + h - .75, z + k * (D / 2 + .35)], s: [W - .6, .5, .7] }); } for (const k of [1, -1]) m.add(G.box, '#8fd2ee', { at: [x + k * (W / 2 + .02), y + h, z], s: [.08, 1.2, D - 1.4] }); }
-  m.add(G.box, c2, { at: [x, y + H + .2, z], s: [W + .6, .5, D + .6] }); w.perch(x, y + H + .46, z + D / 2, 0); w.perch(x - W / 2, y + H + .46, z, -1.57);
-}
 const umbrella = (m, w, x, z, c, c2 = '#ffffff') => { const y = y0(x, z); stick(m, [x, y - .3, z], [x + .2, y + 2.3, z], .05, '#f4efe6', G.tube); for (let i = 0; i < 8; i++) m.add(G.cone5, i % 2 ? c : c2, { at: [x + .2 + Math.cos(i * .785) * .75, y + 2.3, z + Math.sin(i * .785) * .75], rot: [0, -i * .785, -.2], s: [.75, .3, .42] }); w.perch(x + .2, y + 2.48, z, 0); };
 const board = (m, x, y, z, rot, c, s = 1) => { m.add(G.ball, c, { at: [x, y, z], rot, s: [.3 * s, 1.35 * s, .06 * s], top: '#ffffff' }); };
 function boat(m, x, z, ry, c, L = 3.4) { const y = .1, q = new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), V(1, 1, 1)), add = (geo, col, p, s, e = [0, 0, 0]) => m.add(geo, col, { m: q.clone().multiply(new THREE.Matrix4().compose(V(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...e)), V(...s))) }); add(G.ball, c, [0, .15, 0], [.75, .5, L / 2]); add(G.ball, '#f4e3c4', [0, .36, 0], [.58, .36, L / 2 - .3]); add(G.box, '#a9733f', [0, .55, -.4], [1.2, .1, .4]); return add; }
@@ -86,7 +83,7 @@ function waikiki(w) {
       for (let i = -3; i <= 3; i++) { if (!i) continue; for (const h of [4.86, 7.66]) for (let k = -2; k < 3; k++) m.add(G.small, k % 2 ? '#ffffff' : '#ff4f86', { at: [x + i * 2.4 + k * .28, y + h, z + 4.98], s: [.19, .17, .16], top: '#ffd0dd' }); for (let k = 0; k < 4; k++) m.add(G.box, k % 2 ? '#ffffff' : '#ff6f8e', { at: [x + i * 2.4 - .6 + k * .4, y + 6.62, z + 4.95], rot: [.5, 0, 0], s: [.4, .06, .9] }); }
       door(m, 'pinklobby', 1); sign(g, w, 'The Pink Hotel', x, y + 19.5, z);
     }
-    tower(m, w, ...H(38, 85), 9, 7, 27, '#f4f1ea', '#e0dccf'); tower(m, w, ...H(76, 78), 8, 8, 32, '#dfeaf2', '#ffffff'); tower(m, w, ...H(60, 78), 10, 6, 22, '#f7e9d2', '#ffb57a'); tower(m, w, ...H(47, 76), 7, 7, 18, '#cfe6e2', '#ffffff');
+    buildTowers(w, g, pts);
     banyan(T, w, ...H(72, 90), 1, r); { const [x, z] = H(70, 88), y = y0(x, z) + 4.4; m.add(G.ball, '#efe0c4', { at: [x + 1, y - .02, z], s: [.14, .19, .14] }); }
     stand(m, g, w, ...H(37, 101), 'Snowcap Shave Ice', '#5cc8ea', '#ff7ed1'); { const [x, z] = H(37, 101), y = y0(x, z); m.add(G.cone, '#ffffff', { at: [x - 1.2, y + 1.7, z + 1], rot: [PI, 0, 0], s: [.24, .5, .24] }); ['#ff5470', '#ffd93b', '#3f8cff'].forEach((c, i) => m.add(G.ball, c, { at: [x - 1.32 + i * .12, y + 2.02, z + 1], s: .2 })); for (let i = 0; i < 6; i++) m.add(G.tube, ['#ff5470', '#ffd93b', '#63c74d', '#3f8cff', '#ff9a3c', '#c69bff'][i], { at: [x + .1 + i * .27, y + 1.74, z + 1], s: [.09, .55, .09] }); }
     stand(m, g, w, ...H(80, 101), 'Lei Stand', '#ffd23f', '#ff8fb8'); { const [x, z] = H(80, 101), y = y0(x, z); for (let i = 0; i < 5; i++) { const c = ['#ffb52e', '#ffffff', '#ff7fb0', '#a583e6', '#e8384f'][i]; for (let k = 0; k < 9; k++) m.add(G.small, c, { at: [x - 1.4 + i * .7 + Math.sin(k * .7) * .2, y + 2.5 + Math.cos(k * .7) * .3, z + 1.1], s: .08 }); } }
@@ -95,7 +92,7 @@ function waikiki(w) {
     }
     const cs = ['#ff5a6e', '#ffd23f', '#3fb8d8', '#ff9a3c', '#8a63f0']; for (let i = 0; i < 9; i++) umbrella(m, w, ...H(40 + i * 5.6 + (i % 2), 111.5 + (i % 3) * 1.6), cs[i % 5]);
     { const [x, z] = H(65, 106.4), y = y0(x, z); stick(m, [x - 2, y, z], [x - 2, y + 1.6, z], .08, '#8d5c33', G.tube); stick(m, [x + 2, y, z], [x + 2, y + 1.6, z], .08, '#8d5c33', G.tube); stick(m, [x - 2.2, y + 1.5, z], [x + 2.2, y + 1.5, z], .07, '#8d5c33', G.tube); cs.forEach((c, i) => board(m, x - 1.6 + i * .8, y + 1.3, z + .2, [-.12, 0, 0], c)); w.perch(x, y + 1.6, z, 0); sign(g, w, 'Surf lessons', x, y + 3.6, z); }
-    for (const [x, z] of [[34, 108], [50, 109], [62, 109.5], [76, 108.6], [86, 106], [44, 95], [68, 97], [92, 98]]) palm(T, w, ...H(x, z), .95 + r() * .4, r); for (const [x, z] of [[46, 98], [64, 99], [74, 97], [50, 86]]) plumeria(T, w, ...H(x, z), 1, r, ['#ff9ab8', '#ffd84d']);
+    for (const [x, z] of [[34, 108], [50, 109], [62, 109.5], [76, 108.6], [86, 106], [44, 95], [68, 97], [92, 98]]) palm(T, w, ...H(x, z), .95 + r() * .4, r); for (const [x, z] of [[46, 98], [64, 99], [74, 97], [50, 86.4]]) plumeria(T, w, ...H(x, z), 1, r, ['#ff9ab8', '#ffd84d']);
     for (let i = 0; i < 7; i++) lamp(m, w, pts, ...H(36 + i * 8, 99.4 + (i % 2) * .6)); canoe(m, w, ...H(80, 119), .4, '#c9402f'); canoe(m, w, ...H(36, 121), -.5, '#2f7fae');
     { const [x, z] = H(58, 100), y = y0(x, z); for (let i = -9; i < 10; i++) m.add(G.box, (i & 1) ? '#e4d3bb' : '#d2bea2', { at: [x + i * 2.7, y0(x + i * 2.7, z + 1) + .05, z + 1], s: [2.6, .14, 2.4] }); }
   });
@@ -125,7 +122,7 @@ function manoa(w) {
     [[22, 56, '#cfe6e2', '#4f8f9a', 2], [40, 60, '#ffe3b8', '#c9604a', 3], [19, 42, '#f6d9c8', '#5f8f5a', 2], [27, 68, '#e2d4fa', '#7a5fa8', 1]].forEach(([x, z, a, b, f]) => house(m, w, ...H(x, z), 5, 4.6, 3.4, a, b, f));
     for (let i = 0; i < 30; i++) { const t = i / 29, x = lerp(33, 30, t) + Math.sin(t * 9) * 1.6, z = lerp(12, 74, t), [X, Z] = H(x, z); m.add(G.disc, i % 2 ? '#c9b08a' : '#b99f7a', { at: [X, y0(X, Z) + .04, Z], s: [1.15, .12, 1.15] }); }
     for (let i = 0; i < 26; i++) { const x = 20 + r() * 26, z = 14 + r() * 58, [X, Z] = H(x, z); if (height(X, Z) > 9 || Math.abs(x - 31) < 3.4 || near(x, z, 41, 44) < 8 || near(x, z, 22, 56) < 5 || near(x, z, 40, 60) < 5 || near(x, z, 19, 42) < 5 || near(x, z, 27, 68) < 5) continue; if (i % 3 === 0) fern(T, X, Z, 1.2); else if (i % 3 === 1) ti(m, X, Z, i % 2 ? '#b0305a' : '#3f8f4a'); else { const y = y0(X, Z); for (let k = 0; k < 6; k++) { stick(m, [X + Math.cos(k) * .4, y, Z + Math.sin(k) * .4], [X + Math.cos(k) * .55, y + 1.5, Z + Math.sin(k) * .55], .05, '#4f9a45', G.tube); m.add(G.cone5, k % 2 ? '#ff4f5e' : '#ff9ab8', { at: [X + Math.cos(k) * .55, y + 1.75, Z + Math.sin(k) * .55], s: [.16, .55, .16] }); } } }
-    for (const [x, z] of [[16, 30], [46, 32], [15, 62], [47, 70]]) monkeypod(T, w, ...H(x, z), .85, r); for (const [x, z] of [[25, 22], [43, 18], [24, 10], [46, 8]]) ohia(T, w, ...H(x, z), 1, r, '#ffb52e'); for (const [x, z] of [[33, 20], [28, 34], [33, 52], [28, 64]]) lamp(m, w, pts, ...H(x + 2.6, z));
+    for (const [x, z] of [[16, 30], [46, 32], [15, 62], [54, 60]]) monkeypod(T, w, ...H(x, z), .85, r); for (const [x, z] of [[25, 22], [43, 18], [24, 10], [46, 8]]) ohia(T, w, ...H(x, z), 1, r, '#ffb52e'); for (const [x, z] of [[33, 20], [28, 34], [33, 52], [28, 64]]) lamp(m, w, pts, ...H(x + 2.6, z));
     // the rainbow over the valley, by day
     const bow = new THREE.Group(); ['#ff5a6e', '#ff9a3c', '#ffd93b', '#63c74d', '#3f8cff', '#8a63f0'].forEach((c, i) => { const o = new THREE.Mesh(new THREE.TorusGeometry(19 - i * .55, .3, 5, 48, PI), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .42, depthWrite: false, fog: false })); bow.add(o); }); const [bx, bz] = H(31, 38); bow.position.set(bx, 1, bz); g.add(bow); w.movers.push(() => { bow.visible = w.night < .6; bow.children.forEach(o => { o.material.opacity = .42 * (1 - w.night); }); });
   });

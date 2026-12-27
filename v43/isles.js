@@ -50,7 +50,9 @@ export const CHESTS = [[-90, -70], [38, 74], [-104, 45], [-22, 92], [120, -106],
 export const SOLIDS = [];
 const solid = (x, z, hx, hz, y0, y1) => SOLIDS.push([x, z, hx, hz, y0, y1]);
 export function floorAt(x, z, y, g) { let f = g; for (const s of SOLIDS) if (y >= s[5] - 1.3 && s[5] > f && Math.abs(x - s[0]) <= s[2] && Math.abs(z - s[1]) <= s[3]) f = s[5]; return f; }
-export function shove(p) { for (const [x, z, hx, hz, a, b] of SOLIDS) { if (p.y >= b - 1.3 || p.y < a - 1) continue; const dx = p.x - x, dz = p.z - z, ox = hx + .3 - Math.abs(dx), oz = hz + .3 - Math.abs(dz); if (ox > 0 && oz > 0) if (ox < oz) p.x += Math.sign(dx || 1) * ox; else p.z += Math.sign(dz || 1) * oz; } }
+// Ceilings: x, z, half width, half depth, how high your feet may go, and the top of it
+export const LIDS = [];
+export function shove(p) { for (const [x, z, hx, hz, a, b] of LIDS) if (p.y > a && p.y < b && Math.abs(p.x - x) < hx && Math.abs(p.z - z) < hz) p.y = a; for (const [x, z, hx, hz, a, b] of SOLIDS) { if (p.y >= b - 1.3 || p.y < a - 1) continue; const dx = p.x - x, dz = p.z - z, ox = hx + .3 - Math.abs(dx), oz = hz + .3 - Math.abs(dz); if (ox > 0 && oz > 0) if (ox < oz) p.x += Math.sign(dx || 1) * ox; else p.z += Math.sign(dz || 1) * oz; } }
 
 export function buildFar(world) { // called once at the start: cheap things only
   const sea = new THREE.Mesh(new THREE.RingGeometry(205, 1100, 40, 1).rotateX(-Math.PI / 2), SEABED); sea.position.y = -11.15; world.scene.add(sea);

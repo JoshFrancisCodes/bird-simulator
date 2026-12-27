@@ -39,9 +39,9 @@ export const FLAT = new THREE.MeshLambertMaterial({ vertexColors: true, flatShad
 
 // Leaves and branches between the camera and your bird turn into a see-through screen
 export const cut = { value: 5 };
-const seeThrough = (o, sway) => { const m = new THREE.MeshLambertMaterial(o); m.onBeforeCompile = s => { dressUp(s, sway); s.uniforms.uCut = cut; s.fragmentShader = 'uniform float uCut;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-  if (vViewPosition.z < uCut - .9) { float k = length(vViewPosition.xy) / (.9 + vViewPosition.z * .22); if (k < 1. || vViewPosition.z < 1.2) { vec2 g = mod(floor(gl_FragCoord.xy), 4.); if (k < .72 || mod(g.x + g.y * 2., 4.) > 0.) discard; } }`); }; m.customProgramCacheKey = () => 'see' + (sway ? 1 : 0); return m; };
-export const TREE = seeThrough({ vertexColors: true, flatShading: true }, 1), PROP = seeThrough({ vertexColors: true, side: THREE.DoubleSide });
+const seeThrough = (o, sway, floors) => { const m = new THREE.MeshLambertMaterial(o); m.onBeforeCompile = s => { dressUp(s, sway); s.uniforms.uCut = cut; s.fragmentShader = 'uniform float uCut;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+  if (vViewPosition.z < uCut - .9${floors ? ' && !(vW.y < cameraPosition.y && dot(normalize(vNormal), (viewMatrix * vec4(0., 1., 0., 0.)).xyz) > .8)' : ''}) { float k = length(vViewPosition.xy) / (.9 + vViewPosition.z * .22); if (k < 1. || vViewPosition.z < 1.2) { vec2 g = mod(floor(gl_FragCoord.xy), 4.); if (k < .72 || mod(g.x + g.y * 2., 4.) > 0.) discard; } }`); }; m.customProgramCacheKey = () => 'see' + (sway ? 1 : 0) + (floors ? 'f' : ''); return m; };
+export const TREE = seeThrough({ vertexColors: true, flatShading: true }, 1), PROP = seeThrough({ vertexColors: true, side: THREE.DoubleSide }), FLOORS = seeThrough({ vertexColors: true, side: THREE.DoubleSide }, 0, 1); // FLOORS: what you stand on stays
 
 // Shapes used again and again
 const flat = g => { g = g.toNonIndexed(); g.computeVertexNormals(); return g; };
