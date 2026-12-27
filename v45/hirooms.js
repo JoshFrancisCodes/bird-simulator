@@ -3,7 +3,8 @@ import { THREE, Mesher, G, SOFT, stick, label } from './kit.js';
 import { WEAR, cloth, weave, wearOf, garment, STAMPS, DYES8, leiInto } from './wear.js';
 import { ROOM_Y as Y } from './more.js';
 import { shell, dress, bouquet, shadows, BRASS, WHITE, CORAL, SAGE, OAK } from './boutique.js';
-export { shell };
+import { grillShell, grillRoom, hibachi } from './cooklook.js';
+export { shell, grillShell };
 
 const PI = Math.PI, bright = ['#ff5470', '#ffc93c', '#5cc8ea', '#8fd06a', '#b48bff', '#ff9ad5'];
 const box = (q, c, x, y, z, w, h, d, o = {}) => { q.m.add(G.box, c, { at: [x, y + h / 2, z], s: [w, h, d], rot: o.rot, top: o.top }); if (o.solid) q.solids.push([q.R.x + x, q.R.z + z, w / 2, d / 2, Y + y, Y + y + h]); };
@@ -55,6 +56,7 @@ export function mannequin(q, x, z, ry, key, lei) { // a wooden bird in a shop wi
 }
 const flower5 = (x, a, b, r, c, mid) => { for (let i = 0; i < 5; i++) { x.fillStyle = c; x.beginPath(); x.ellipse(a + Math.cos(i * 1.257 - 1.57) * r * .55, b + Math.sin(i * 1.257 - 1.57) * r * .55, r * .52, r * .3, i * 1.257 - 1.57, 0, 7); x.fill(); } x.fillStyle = mid; x.beginPath(); x.arc(a, b, r * .16, 0, 7); x.fill(); };
 export const FIT = {
+  grill: grillRoom,
   plumaria(q, F, S) {
     dress(q, F); for (const f of FIX) fixture(q, f); sew(q); const hi = S.hi || {};
     // the till, with a bag wall behind it
@@ -99,6 +101,7 @@ export const FIT = {
 };
 // ---------- prizes for your nest or anywhere outside ----------
 export const HOME = {
+  hibachi,
   // from the furniture page of your home in Waikīkī
   lowsofa(q, x, z) { box(q, '#e8dcc8', x, 0, z, 2.7, .42, 1.2, { solid: 1 }); box(q, '#dccfb8', x, .3, z - .5, 2.7, .7, .3); for (const k of [1, -1]) { box(q, '#dccfb8', x + k * 1.25, .3, z, .25, .4, 1.2); box(q, '#f7efe0', x + k * .56, .42, z + .08, 1.08, .16, .84); } q.m.add(G.ball, '#ff8a6a', { at: [x - .85, .8, z - .22], rot: [-.3, .3, 0], s: [.3, .27, .12] }); q.m.add(G.ball, '#2fa39a', { at: [x + .8, .8, z - .22], rot: [-.3, -.2, 0], s: [.3, .27, .12] }); for (const k of [-.6, .6]) q.perch(x + k, .6, z + .1); },
   swingchair(q, x, z) { q.m.add(G.disc, '#3a3a44', { at: [x, .05, z - .5], s: [.8, .1, .8] }); stick(q.m, [x, 0, z - .95], [x, 2.5, z - .95], .06, '#3a3a44', G.tube); stick(q.m, [x, 2.5, z - .95], [x, 2.75, z - .1], .055, '#3a3a44', G.tube); stick(q.m, [x, 2.75, z - .1], [x, 2.3, z - .1], .02, '#8d5c33', G.tube); for (let i = 0; i < 13; i++) { const a = -2.4 + i * .4; for (let j = 0; j < 5; j++) { const p = t => [x + Math.sin(a) * .85 * Math.sin(t), 1.35 - Math.cos(t) * 1, z - .1 - Math.cos(a) * .75 * Math.sin(t)]; stick(q.m, p(j * .62), p((j + 1) * .62), .03, i % 2 ? '#c99a5a' : '#dcb070', G.tube); } } q.m.add(G.ball, '#ffffff', { at: [x, .6, z], s: [.62, .18, .6], top: '#fff3d9' }); q.m.add(G.ball, '#ff9ab8', { at: [x, .95, z - .5], rot: [-.3, 0, 0], s: [.4, .34, .14] }); q.perch(x, .76, z + .05); },
