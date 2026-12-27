@@ -176,7 +176,7 @@ export class Bird {
   // s: {mode, speed, vy, flap, bank, dance, sing}
   pose(s, t, dt) {
     const { rig, body, head, tail, legs } = this, air = s.mode === 'fly' || s.mode === 'under', b = damp(12, dt), hov = SPECIES[this.sp].hover;
-    let y = 0, tilt = -.38, roll = 0, turn = 0, sx = 0, hx = .3, hy = 0, hz = 0, lift = 0, want = air ? 1 : 0, wa = 0, wt = 0, legSwing = 0, mz = 0, puff = 0, loop = s.loop || 0, wag = 0, cock = null, feet = null, bag = 0;
+    let y = 0, tilt = -.38, roll = 0, turn = 0, sx = 0, hx = .3, hy = 0, hz = 0, lift = 0, want = air ? 1 : 0, wa = 0, wt = 0, legSwing = 0, mz = 0, puff = 0, loop = s.loop || 0, wag = 0, cock = null, feet = null, splay = null, bag = 0;
     if (air) {
       this.ph += dt * (s.mode === 'under' ? 9 : hov ? 46 : s.flap ? 17 : s.speed > 4 ? 3 : 11) / Math.sqrt(this.scale);
       const amp = s.mode === 'under' ? .5 : hov ? .7 : s.flap ? .85 : s.speed > 4 ? .1 : .6;
@@ -190,6 +190,16 @@ export class Bird {
     if (s.whirl) { turn = s.whirl; want = 1; wa = .35; wt = .15; if (!air) { tilt = -.5; hx = .1; hy = 0; } } // twirling, wings out
     if (s.lean) { roll = s.lean; hz = 0; hy = s.lean * -1.6; hx = .12; }
     if (s.skate) { const k = s.skate; turn = -.8; want = k.open; wa = .3 + k.wave; wt = .12; tilt = -.42 + k.duck * .3; hx = .16; hy = .72; lift = 0; y = -k.duck * Math.min(.13, this.leg * .45) - k.grab * .03; roll = k.wave * .25; feet = [.2 + k.duck * .5 - k.push * .9, -.25 - k.duck * .5]; } // on a skateboard: sideways, knees bent, looking where it goes
+    if (s.roll) { // on roller skates: k.p is where the stride is, k.go how hard it pushes, k.fast from 0 to 1
+      const k = s.roll, q = sin(k.p), A = Math.max(0, q), B = Math.max(0, -q); turn = 0; lift = 0; hx = .2; want = k.open; wa = .28 + k.wave; wt = .14; tilt = -.36 + k.fast * .3 + k.duck * .2; roll = q * .13 * k.go + k.wave * .45; hy = k.back ? .95 : 0;
+      feet = [q * .5 * k.go + k.duck * .25, -q * .5 * k.go - k.duck * .25]; splay = [.07 + A * .32 * k.go, .07 + B * .32 * k.go];
+      if (k.wob) { feet[0] += sin(t * 6) * .34 * k.wob; feet[1] -= sin(t * 6 + .7) * .34 * k.wob; tilt += sin(t * 4.3) * .13 * k.wob; }
+      if (k.one) { feet = [0, -1.25]; splay = [0, .12]; tilt = .12; hx = -.2; want = 1; }
+      if (k.star) { const e = sin(Math.min(1, k.star) * PI); splay = [1.15 * e, 1.15 * e]; want = 1; wa = .9 * e; wt = .3; tilt = -.6; }
+      if (k.tuck) { feet = [.75, .55]; tilt = .1; want = .15; } if (k.grab) { feet = k.grab === 1 ? [.95, -.95] : k.grab === 2 ? [1.3, 1.3] : [.8, -1.1]; splay = [.25, .25]; }
+      if (k.fell) { feet = [sin(t * 27) * .9, sin(t * 27 + 2.4) * .9]; splay = [.35, .35]; want = 1; wa = sin(t * 31) * .7; hx = -.2; }
+      if (!k.air) y = -(this.leg + .1) * (1 - Math.cos(Math.min(...feet.map((v, i) => Math.hypot(v, splay[i])))));
+    }
     if (s.sing > 0) { hx = -.35 + sin(t * 30) * .06; }
     if (s.dance > 0) {
       const p = t * PI * 2 * 1.9, beat = p / (PI * 2); let n = s.dance - 1; if (n === 19) n = Math.floor(beat / 4) % 19; hx = .3; hy = 0; lift = 0; // 114 beats a minute, in step on every phone
@@ -230,7 +240,7 @@ export class Bird {
     if (this.spin) { const q = this.spin, e = v => v * v * (3 - 2 * v); head.rotation.y = PI * 1.5 * (q < .4 ? e(q / .4) : q < .6 ? 1 : e((1 - q) / .4)); head.rotation.x = -.08; } // a real owl can turn its head three quarters of the way round, and then has to turn it back
     if (this.glow) { const g = this.glee; this.glow.scale.set(1 + g * .9, 1 + g * .6, 1 + g * .3); if (g && !s.dance) head.rotation.z = sin(t * 21) * .13 * g; }
     if (this.glow) { const P = this.glow.geometry.attributes.position, R = this.glow.userData.rest, k = air ? .1 : .16; for (let i = 0; i < P.count; i++) { const z = R[i * 3 + 2]; P.setXYZ(i, R[i * 3] + sin(t * 3.1 + z * 2.1) * k * -z * .5, R[i * 3 + 1] + sin(t * 2.3 + z * 1.7) * k * -z * .5 + (air ? 0 : z * z * .07), z); } P.needsUpdate = true; }
-    legs.forEach((l, i) => { const fast = s.mode === 'fly' && s.speed > 2; l.visible = !(fast && !this.shod) && s.mode !== 'sit' && s.lie !== 2; l.rotation.x = feet ? -feet[i] : fast ? 1.15 + sin(t * 3 + i * 1.7) * .08 : (i ? -1 : 1) * legSwing + (lift && i ? 1.3 : 0); // shoes trail behind in the air, for everybody to see
+    legs.forEach((l, i) => { const fast = s.mode === 'fly' && s.speed > 2; l.visible = !(fast && !this.shod) && s.mode !== 'sit' && s.lie !== 2; l.rotation.x = feet ? -feet[i] : fast ? 1.15 + sin(t * 3 + i * 1.7) * .08 : (i ? -1 : 1) * legSwing + (lift && i ? 1.3 : 0); l.rotation.z = splay ? (i ? -1 : 1) * splay[i] : 0; if (this.skates && !this.skates.own) this.skates.l[i][2].rotation.x = s.roll?.air ? 0 : -l.rotation.x * .8; // shoes trail behind in the air, for everybody to see
       this.lit?.[i].set((i ? -1 : 1) * legSwing > .12 || fast && t * 2 % 2 < 1 === !i); });
   }
   dispose() { this.root.removeFromParent(); this.root.traverse(o => o.isMesh && o.geometry.dispose()); }
