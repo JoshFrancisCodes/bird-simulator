@@ -58,7 +58,7 @@ export function makeTricks(X) {
   btn.addEventListener('pointerdown', e => { from = { id: e.pointerId, x: e.clientX, y: e.clientY }; low = 0; armed = true; }); btn.addEventListener('pointermove', e => { if (from?.id === e.pointerId) aim(e.clientX - from.x, e.clientY - from.y); });
   const drop = e => { if (e && from?.id !== e.pointerId) return; from = pull = null; pad.x = pad.y = 0; ring.classList.remove('on'); btn.style.transform = ''; btn.classList.remove('trick'); }; for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) btn.addEventListener(n, drop);
   return {
-    drop: () => drop(), rise: () => up * (1 - t * .85), // how fast a hop is going up right now
+    drop: id => drop(id === undefined ? null : { pointerId: id }), rise: () => up * (1 - t * .85), // how fast a hop is going up right now
     leap,
     contact, boost, pop, did,
     // Out of the water: the faster you come up, the higher and faster you fly on
