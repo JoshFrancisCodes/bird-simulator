@@ -8,6 +8,8 @@ import { TOWER, CLINIC } from './extradata.js';
 import { PI } from './jobkit.js';
 import { makeRunway } from './runway.js';
 import { makeClinic } from './clinic.js';
+import { makeSafari } from './safari.js';
+import { makeNursery } from './nursery.js';
 
 export function makeExtra(A) {
   const { X, scene, world, near, by, ground, S, K } = A, now = () => performance.now() / 1000;
@@ -38,7 +40,7 @@ export function makeExtra(A) {
   }
   const places = { hawaii: [hawaii], home: [] };
   A.place = (sea, f) => places[sea].push(f);
-  const parts = [makeRunway(A), makeClinic(A)];
+  const parts = [makeRunway(A), makeClinic(A), makeSafari(A), makeNursery(A)];
 
   return {
     offers: f => parts.flatMap(p => p.offers?.(f) || []), acts(add) { for (const p of parts) p.acts?.(add); }, talked: f => parts.forEach(p => p.talked?.(f)),
