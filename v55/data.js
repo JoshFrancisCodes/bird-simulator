@@ -1,6 +1,7 @@
 import { INDOOR_FOLK, NEW_PROJECTS, ROOMS, ROOM_Y } from './more.js';
 import { HI_SPECIES, HI_FOLK, HI_HATS } from './hidata.js';
 import { X_FOLK, X_HATS } from './extradata.js';
+import { DJ_SPECIES, DJ_FOLK, DJ_HATS } from './djdata.js';
 // Everything you might want to tweak: birds, food, stones, jobs, styles, townsfolk.
 
 // look: s size, neck, leg, beak [type, colour, second colour, length], crest [type, colour],
@@ -233,14 +234,14 @@ export const STONES = [
   { name: 'Moonstone', c: '#cfd8ff', v: 12, w: 0, from: 'the Cloud Garden', note: 'A soft blue light seems to float inside it.' },
 ];
 
-Object.assign(SPECIES, HI_SPECIES);
+Object.assign(SPECIES, HI_SPECIES, DJ_SPECIES);
 export const REAL = Object.keys(SPECIES).filter(k => !SPECIES[k].myth); // everybody you could meet outside
 export const CRESTS = [['own', 'Natural'], ['smooth', 'Smooth'], ['mohawk', 'Mohawk'], ['swoop', 'Swoop'], ['poof', 'Poof'], ['curls', 'Curls'], ['fan', 'Peacock fan'], ['tails', 'Pigtails'], ['plume', 'Tall plume'], ['topknot', 'Topknot']];
 export const HATS = [['none', 'Nothing', 0], ['daisy', 'Daisy', 6], ['bow', 'Bow', 10], ['acorn', 'Acorn cap', 14], ['scarf', 'Scarf', 18], ['glasses', 'Sunglasses', 24], ['crown', 'Tiny crown', 40],
   ['santa', 'Santa hat', 5], ['party', 'Party hat', 8], ['beanie', 'Beanie', 16], ['flowers', 'Flower crown', 22], ['cowboy', 'Cowboy hat', 28], ['phones', 'Headphones', 34], ['wizard', 'Wizard hat', 45], ['pirate', 'Pirate hat', 50], ['halo', 'Halo', 70],
   // Not for sale: woven, won or given
   ['straw', 'Straw hat', 0], ['leafy', 'Leaf crown', 0], ['shells', 'Shell necklace', 0], ['cape', 'Feather cape', 0], ['chef', 'Chef hat', 0], ['tophat', 'Lucky top hat', 0], ['feelers', 'Bug feelers', 0], ['captain', 'Captain hat', 0], ['icecrown', 'Ice crown', 0], ['explorer', 'Explorer hat', 0], ['goggles', 'Desert goggles', 0], ['mask', 'Diving mask', 0], ['coconut', 'Coconut hat', 0], ['cloudhat', 'Little cloud', 0], ['goalie', 'Hockey helmet', 0]];
-HATS.push(...HI_HATS, ...X_HATS);
+HATS.push(...HI_HATS, ...X_HATS, ...DJ_HATS);
 // Left behind you as you fly
 export const TRAILS = [['none', 'No trail', 0], ['petal', 'Petals', 20], ['drop', 'Bubbles', 20], ['snow', 'Snowflakes', 25], ['note', 'Music notes', 30], ['heart', 'Hearts', 35], ['star', 'Stardust', 45], ['rainbow', 'Rainbow', 80]];
 
@@ -343,4 +344,4 @@ export const FOLK = [
   { id: 'juno', name: 'Juno', sp: 'ptarmigan', at: [24, -397], far: 1, hides: 1, likes: 'berry', lines: ['Shh. I am a snowball.', 'I am white in winter and brown in summer. I have never lost at hide and seek.', 'I will be somewhere else tomorrow. You will never guess.'] },
 ];
 FOLK.push(...HI_FOLK.map(f => { if (!f.in) return f; const R = ROOMS.find(r => r.id === f.in); return { ...f, at: [R.x + f.spot[0], R.z + f.spot[1], ROOM_Y] }; }));
-FOLK.push(...X_FOLK);
+FOLK.push(...X_FOLK, ...DJ_FOLK);
