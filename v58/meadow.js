@@ -6,7 +6,7 @@ import { SOLIDS } from './isles.js';
 
 const STEP = 1, R = 34, MAX = 2600, FMAX = 420, near = (x, z, a, b) => Math.hypot(x - a, z - b);
 // Paving, stages, paths and fields on Oʻahu, as boxes: middle x, z, half width, half depth
-const BARE = [[6, 92, 21, 9.5], [6, 104, 13, 4], [6, 109, 6.5, 6], [58, 101, 28, 1.7], [-52, 98, 24, 5], [48, 103, 4.4, 4.4]];
+const BARE = [[6, 92, 21, 9.5], [6, 104, 13, 4], [6, 109, 6.5, 6], [58, 101, 28, 1.7], [-52, 98, 24, 5], [48, 103, 4.4, 4.4], [-30.75, 52.75, 15, 20.5], [-42.6, 76.2, 3, 1.8]];
 const rnd = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
 export function makeMeadow(scene) {

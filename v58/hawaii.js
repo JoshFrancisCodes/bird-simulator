@@ -9,6 +9,7 @@ import { islandCannon } from './cannons.js';
 import { HX, HISLES, SEAS, POND, ALEKOKO, inPond } from './hiland.js';
 import { spotOf } from './hidata.js';
 import { buildTowers } from './towers.js';
+import { buildPark } from './park.js';
 
 const near = (x, z, a, b) => Math.hypot(x - a, z - b), PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), ids = Object.fromEntries(HISLES.map(I => [I.id, I]));
 const y0 = (x, z) => Math.max(0, height(x, z));
@@ -223,4 +224,4 @@ function molokai(w) { const I = ids.molokai, r = rng(850), L = (x, z) => spotOf.
 function floor(w) { const s = SEAS[1], o = new THREE.Mesh(new THREE.CircleGeometry(1150, 40).rotateX(-PI / 2), SEABED); o.position.set(s.x, -11.17, s.z); const g = group(w, s.x, s.z, 760); g.add(o); }
 
 const A = ids.oahu, step = (x, z, build) => ({ x, z, build });
-export const HBUILD = [step(SEAS[1].x, SEAS[1].z, floor), step(A.x, A.z, oahuLand), step(...H(58, 94), waikiki), step(...H(6, 96), alaManu), step(...H(31, 30), manoa), step(...H(62, -70), kaneohe), step(...H(0, 0), oahuRest), step(ids.maui.x, ids.maui.z, maui), step(ids.bigisle.x, ids.bigisle.z, bigIsland), step(ids.kauai.x, ids.kauai.z, kauaiAll), step(ids.molokai.x, ids.molokai.z, molokai)];
+export const HBUILD = [step(SEAS[1].x, SEAS[1].z, floor), step(A.x, A.z, oahuLand), step(...H(58, 94), waikiki), step(...H(6, 96), alaManu), step(...H(31, 30), manoa), step(...H(62, -70), kaneohe), step(...H(0, 0), oahuRest), step(ids.maui.x, ids.maui.z, maui), step(ids.bigisle.x, ids.bigisle.z, bigIsland), step(ids.kauai.x, ids.kauai.z, kauaiAll), step(ids.molokai.x, ids.molokai.z, molokai), step(...H(-31, 53), w => buildPark(w, { group, lights, sign, lamp, palm, addSolid, rng }))];
