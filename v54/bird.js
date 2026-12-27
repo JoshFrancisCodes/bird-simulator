@@ -124,7 +124,7 @@ export class Bird {
     if (neck > .1) { // long necks are an S of balls
       m = new Mesher(); const n = 7 + neck * 6 | 0; for (let i = 0; i <= n; i++) { const t = i / n; m.add(G.ball, fuzz(L.collar && t > .55 && t < .8 ? L.collar : t < .55 && L.chest ? L.chest : headC), { at: [0, lerp(.1, hy, t), lerp(.36, hz, t) + sin(t * PI * 2) * .1 * neck], s: lerp(neck > .5 ? .15 : .2, neck > .5 ? .095 : .19, Math.min(1, t * 1.4)) }); } this.add(body, m);
     } else if (L.collar) { m = new Mesher().add(G.ball, L.collar, { at: [0, .2, .33], s: [.25, .22, .25] }); this.add(body, m); }
-    this.hr = hr; const head = this.head = new THREE.Group(); head.position.set(0, hy, hz); body.add(head);
+    this.hr = hr; this.doze = this.spin = this.glee = 0; const head = this.head = new THREE.Group(); head.position.set(0, hy, hz); body.add(head);
     m = new Mesher(); m.add(G.ball, fuzz(shade(headC, -.08)), { s: [hr, hr * .97, hr], top: fuzz(headC) });
     if (!chick) for (const [c, x, y, z, a, b, d] of L.patch || []) m.add(G.ball, c, { at: [x, y, z], s: [a, b, d] });
     if (L.face && !chick) for (const x of [1, -1]) { m.add(G.ball, shade(L.face, -.3), { at: [x * hr * .36, .02, hr * .62], rot: [0, x * .35, x * -.3], s: [hr * .6, hr * .78, hr * .34] }); m.add(G.ball, L.face, { at: [x * hr * .35, .02, hr * .69], rot: [0, x * .35, x * -.3], s: [hr * .54, hr * .72, hr * .33] }); }
@@ -135,6 +135,7 @@ export class Bird {
       if (L.brow) m.add(G.box, L.brow, { at: [x * ex * .98, ey + .075, ez], rot: [.2, x * .75, x * -.25], s: [.05, .035, .17] });
       if (chick) m.add(G.small, '#ffb3a8', { at: [x * hr * .8, -hr * .2, hr * .5], s: [.03, .035, .05] });
     }
+    if (L.lids && !chick) { const l = new Mesher(); for (const x of [1, -1]) { l.add(G.ball, L.lids, { at: [x * ex, ey, ez], s: er * 1.18 }); l.add(G.small, shade(L.lids, -.55), { at: [x * ex, ey - er * .35, ez + er * .98], s: [er * .8, er * .12, er * .3] }); } this.lids = this.add(head, l); this.lids.visible = false; }
     beak(m, chick ? ['cone', L.beak[1], 0, .14] : L.beak, L.beak[0] === 'needle' ? .02 : -.02, hr * .88 + (L.face ? .06 : 0));
     const cr = st.crest && st.crest !== 'own' ? [st.crest, st.crestC || L.crest?.[1] || headC] : L.crest ? [L.crest[0], st.crestC || L.crest[1]] : null;
     if (chick && (!st.hat || st.hat === 'none')) crest(m, 'plume', fuzz(headC), hr * .55, hr * .35, 0); else if (cr && !chick) crest(m, cr[0], cr[1], hr, 0, 0);
@@ -221,6 +222,10 @@ export class Bird {
     body.rotation.x = lerp(body.rotation.x, tilt, s.dance ? 1 : b); head.rotation.x = lerp(head.rotation.x, hx, s.dance || s.sing ? 1 : b); head.rotation.y = lerp(head.rotation.y, hy, damp(s.dance > 5 ? 22 : 8, dt)); head.position.z = .4 + this.L.neck * .12 + hz;
     if (this.L.bob && !air && s.mode !== 'swim' && !s.dance && !s.loop && !s.rolling) { const k = sin(t * 6.5) * (s.speed > .3 ? .11 : sin(t * .35 + this.ph) > .3 ? .07 : 0); rig.position.z = k * this.scale; rig.position.y -= Math.abs(k) * .12; head.position.z -= k; } // the body rocks, the head stays where it is
     tail.rotation.x = lerp(tail.rotation.x, cock ?? (air ? 0 : .15), b); tail.rotation.y = wag;
+    if (this.doze > .01) { const k = this.doze, n = sin(t * 1.5 + this.ph); head.rotation.x = lerp(head.rotation.x, .42 + n * .07, k); head.rotation.y *= 1 - k; head.rotation.z = .16 * k; rig.position.y += n * .012 * k; } else head.rotation.z = 0; // nodding off
+    if (this.lids) this.lids.visible = !this.spin && (this.doze > .5 || !s.sing && (t + this.ph) % 4.3 < .13);
+    if (this.spin) { const q = this.spin, e = v => v * v * (3 - 2 * v); head.rotation.y = PI * 1.5 * (q < .4 ? e(q / .4) : q < .6 ? 1 : e((1 - q) / .4)); head.rotation.x = -.08; } // a real owl can turn its head three quarters of the way round, and then has to turn it back
+    if (this.glow) { const g = this.glee; this.glow.scale.set(1 + g * .9, 1 + g * .6, 1 + g * .3); if (g && !s.dance) head.rotation.z = sin(t * 21) * .13 * g; }
     if (this.glow) { const P = this.glow.geometry.attributes.position, R = this.glow.userData.rest, k = air ? .1 : .16; for (let i = 0; i < P.count; i++) { const z = R[i * 3 + 2]; P.setXYZ(i, R[i * 3] + sin(t * 3.1 + z * 2.1) * k * -z * .5, R[i * 3 + 1] + sin(t * 2.3 + z * 1.7) * k * -z * .5 + (air ? 0 : z * z * .07), z); } P.needsUpdate = true; }
     legs.forEach((l, i) => { l.visible = !(s.mode === 'fly' && s.speed > 2) && s.mode !== 'sit' && s.lie !== 2; l.rotation.x = feet ? -feet[i] : (i ? -1 : 1) * legSwing + (lift && i ? 1.3 : 0); });
   }
