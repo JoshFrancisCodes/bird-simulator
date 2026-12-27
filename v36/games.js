@@ -14,6 +14,7 @@ function open(title, kids, onclose) { closeGame(); stop = onclose || null; const
 function run(id, f) { let t0 = 0, last = 0; const go = ms => { if (id !== live) return; t0 = t0 || ms; const t = (ms - t0) / 1000; f(t, Math.min(.1, t - last)); last = t; requestAnimationFrame(go); }; requestAnimationFrame(go); }
 const later = (id, ms, f) => setTimeout(() => { if (id === live) f(); }, ms);
 const tapper = (label, fn, cls = '') => { const b = h('button.btn' + cls, label); b.addEventListener('pointerdown', e => { e.preventDefault(); fn(); }); return b; };
+export const kit = { open, run, later, tapper, rnd, mix, live: id => id === live, end() { stop = null; closeGame(); } }; // for games in other files
 
 // ---------- the loom ----------
 export function weave(recipe, easy, done) {

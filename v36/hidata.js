@@ -187,7 +187,7 @@ export const HI_ROOMS = [
   R(4, { id: 'foodhall', name: 'Ala Manu Food Court', door: [...at(17, 91.2), 0, 1], w: 9, d: 7.4, h: 6, wall: '#fff2d9', wall2: '#ff9f6a', floor: '#cfe0dc', spots: [['eats', 'Order something', 0, -3.4]] }),
   R(5, { id: 'tube', name: 'The Lava Tube', door: [...big(62, 24), 0, 1], round: 0, w: 5.4, d: 12, h: 5.6, wall: '#4a3f46', wall2: '#2f282e', floor: '#3a3238', dark: 1, spots: [['tubeend', 'Look at the far wall', 0, -10]] }),
   R(6, { id: 'coffee', name: 'The Coffee Mill', door: [...big(-76, 0), -1, 0], w: 7, d: 6.4, h: 5.8, wall: '#e0c8a4', wall2: '#7a5236', floor: '#8d6242', spots: [['roast', 'Roast coffee', 0, -2.6]] }),
-  R(7, { id: 'seacave', name: 'The Wet Cave', door: [...kauai(-10, -70), 0, -1], round: 1, w: 7.6, d: 7.6, h: 6.4, wall: '#4f7a78', wall2: '#2f5458', floor: '#7f9a90', dark: 1, spots: [['cavepool', 'Look in the pool', 0, -1.4]] }),
+  R(7, { id: 'seacave', name: 'The Wet Cave', door: [...kauai(-10, -78), 0, -1], round: 1, w: 7.6, d: 7.6, h: 6.4, wall: '#4f7a78', wall2: '#2f5458', floor: '#7f9a90', dark: 1, spots: [['cavepool', 'Look in the pool', 0, -1.4]] }),
 ];
 export const HI_HATS = [['shortboard', 'Surfer shades', 0], ['ilimahat', 'Lauhala hat', 0], ['suncrown', 'Sun crown', 0], ['lehuacrown', 'Lehua crown', 0], ['mokicrown', 'Fern crown', 0]];
 export const HI_RECIPES = [['longboard', 'Longboard'], ['whaletub', 'Whale bath'], ['lavalamp', 'Lava lamp'], ['kaloplant', 'Kalo in a pot'], ['ukulele', 'ʻUkulele stand'], ['suitcase', 'The well-traveled suitcase'], ['naupakav', 'Naupaka in a vase'], ['sharkrug', 'Shark rug'], ['firepot', 'Kahoe\'s cooking pot'], ['mannequin', 'Your own mannequin']].map(([id, name]) => ({ id, kind: 'home', name, in: {}, prize: 1, hi: 1 }));

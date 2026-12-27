@@ -67,4 +67,4 @@ export function label(text, { size = 44, color = '#3b1f3f', bg = 'rgba(255,255,2
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true, fog: false }));
   const k = .62 / h; s.scale.set(w * k, h * k, 1); s.renderOrder = 5; let full; s.onBeforeRender = (_, __, cam) => { full = full || s.scale.clone(); const d = tagP.setFromMatrixPosition(s.matrixWorld).distanceTo(cam.position); s.scale.copy(full).multiplyScalar(Math.min(1, d / 11)); s.updateMatrixWorld(); }; return s; // never fills the screen when you stand close
 }
-export function drop(o) { o.removeFromParent(); o.traverse(m => { if (m.isSprite) { m.material.map?.dispose(); m.material.dispose(); } else if (m.isMesh && !m.userData.shared) m.geometry.dispose(); }); }
+export function drop(o) { o.removeFromParent(); o.traverse(m => { if (m.isSprite) { m.material.map?.dispose(); m.material.dispose(); } else if (m.isMesh && !m.userData.shared) { m.geometry.dispose(); if (m.userData.own) { m.material.map?.dispose(); m.material.dispose(); } } }); }
