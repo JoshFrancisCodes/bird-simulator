@@ -105,7 +105,7 @@ export class Bird {
     const fuzz = c => chick ? shade(own(c), .38) : c;
     const root = this.root = new THREE.Group(), rig = this.rig = new THREE.Group(); root.add(rig);
     this.scale = L.s * (chick ? .5 : 1); rig.scale.setScalar(this.scale);
-    this.leg = L.leg * (chick ? .6 : 1); const neck = chick ? L.neck * .4 : L.neck;
+    this.leg = L.leg * (chick ? .6 : 1); const neck = this.neck = chick ? L.neck * .4 : L.neck; this.wingK = chick ? .5 : 1; // clothes need both
     const body = this.body = new THREE.Group(); body.position.y = this.leg + .34; rig.add(body);
 
     let m = new Mesher(); const W = L.slim && !chick && !st.top ? L.slim : 1; // clothes are cut for the usual width
@@ -161,7 +161,7 @@ export class Bird {
       m.add(G.ball, fuzz(wingC), { rot: [-.12, x * .1, 0], s: [.075, .19, .42] }); m.add(G.ball, fuzz(shade(wingC, .22)), { at: [x * .012, .07, .12], rot: [-.12, x * .1, 0], s: [.076, .11, .24] }); if (!chick) m.add(G.ball, fuzz(tipC), { at: [0, -.06, -.3], rot: [-.1, x * .16, 0], s: [.055, .09, .32] });
       this.add(f, m); this.folds.push(f);
     }
-    if (!chick && (st.top || st.lei)) wearOn(this, st);
+    if (st.top || st.lei) wearOn(this, st);
     this.legs = [];
     for (const x of [1, -1]) {
       const g = new THREE.Group(); g.position.set(x * .13, this.leg + .1, 0); rig.add(g); m = new Mesher(); const y = this.leg + .1;
