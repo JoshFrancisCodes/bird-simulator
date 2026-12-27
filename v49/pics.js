@@ -5,6 +5,7 @@ import { drawNest } from './nestart.js';
 import { h } from './ui.js';
 import { LIE } from './cozy.js';
 import { garment, leiInto } from './wear.js';
+import { COOK_PICS } from './cooklook.js';
 
 const SIZE = 144, V3 = (x, y, z) => new THREE.Vector3(x, y, z), ball = (m, c, x, y, z, s, top) => m.add(G.ball, c, { at: [x, y, z], s, top });
 // Things you hold or sell, which never stand in the world
@@ -21,6 +22,8 @@ const SMALL = {
   'sell:pot'(m) { ball(m, '#c9794f', 0, -.05, 0, [.46, .42, .46], '#eab08a'); m.add(G.tube, '#b8683f', { at: [0, .38, 0], s: [.24, .22, .24] }); m.add(G.disc, '#dc946a', { at: [0, .5, 0], s: [.32, .08, .32] }); m.add(G.disc, '#fff1dc', { at: [0, 0, 0], s: [.475, .07, .475] }); },
   'sell:blanket'(m) { for (let i = 0; i < 3; i++) m.add(G.box, ['#a9dcff', '#ffffff', '#c9e8ff'][i], { at: [0, i * .17, 0], s: [1.1 - i * .03, .16, .8 - i * .03] }); for (let i = 0; i < 7; i++) ball(m, '#ffffff', (i - 3) * .16, .45, .1 + (i % 2) * .12, .13); },
 };
+
+Object.assign(SMALL, COOK_PICS);
 
 export function makePics(X) {
   const { gl, out, S } = X, done = new Map(), wait = new Map(), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, .05, 100), cv = document.createElement('canvas'), ctx = cv.getContext('2d'); cv.width = cv.height = SIZE;
