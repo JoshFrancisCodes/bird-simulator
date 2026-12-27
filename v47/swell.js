@@ -4,7 +4,7 @@ import { THREE, Mesher, G, SOFT, clamp, lerp, smooth } from './kit.js';
 
 const PI = Math.PI, sin = Math.sin, cos = Math.cos, TH = 1.62, NA = 13, NL = 9, NB = 7, NF = 4, ROW = NF + NA + NL + NB; // front, face, lip (inside), then lip and back (outside)
 const COLS = []; for (let g = -30; g < 104;) { COLS.push(g); g += g < -14 ? 2 : g < 22 ? .85 : lerp(1, 5, smooth(22, 90, g)); } const NX = COLS.length;
-const time = { value: 0 }, dark = { value: 0 }; let foamTex = null;
+const time = { value: 0 }, dark = { value: 0 }, bird = { value: new THREE.Vector4(0, 0, 0, 0) }; let foamTex = null;
 
 function streaks() { // white lines that the water draws while it is pulled up the face
   const c = document.createElement('canvas'), n = c.width = c.height = 256, x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, n, n); let q = 7; const r = () => (q = q * 16807 % 2147483647) / 2147483647; x.lineCap = 'round';
@@ -13,8 +13,9 @@ function streaks() { // white lines that the water draws while it is pulled up t
 }
 function water() {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true }); foamTex = foamTex || streaks();
-  m.onBeforeCompile = s => { s.uniforms.uF = { value: foamTex }; s.uniforms.uT = time; s.uniforms.uD = dark; s.vertexShader = 'attribute vec4 how; varying vec4 vO;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vO = how;');
-    s.fragmentShader = 'uniform sampler2D uF; uniform float uT, uD; varying vec4 vO; float fo;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  m.onBeforeCompile = s => { s.uniforms.uF = { value: foamTex }; s.uniforms.uT = time; s.uniforms.uD = dark; s.uniforms.uB = bird; s.vertexShader = 'attribute vec4 how; attribute float lid; varying float vL; varying vec4 vO; varying vec3 vP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vO = how; vP = position; vL = lid;');
+    s.fragmentShader = 'uniform sampler2D uF; uniform float uT, uD; varying vec4 vO; varying vec3 vP; varying float vL; uniform vec4 uB; float fo;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+  if (uB.w > 0. && vL > .5) { vec3 d = uB.xyz - cameraPosition, e = vP - cameraPosition; float t = dot(e, d) / dot(d, d), r = length(e - d * t) / (.35 + 1.75 * t); if (t < .9 && r < 1.) { vec2 g = mod(floor(gl_FragCoord.xy), 2.); if (r < .8 || g.x + g.y > .5) discard; } } // water never hides the bird`).replace('#include <color_fragment>', `#include <color_fragment>
   { float a = texture2D(uF, vO.xy * vec2(.085, .3) - vec2(0., uT * .11)).r, b = texture2D(uF, vO.xy * vec2(.19, .62) - vec2(.02 * uT, uT * .2)).r; float line = smoothstep(.3, .75, a * .75 + b * .45);
     fo = clamp(vO.z * 1.7 - .35 + (a + b - .7) * 1.1 * smoothstep(.08, .4, vO.z), 0., 1.); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.72, .95, .93), line * .42 * clamp(vO.w + .25, 0., 1.)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.), fo); fo = max(fo, line * .5 * vO.w); }`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * (vO.w * .34 + fo * .16) * (1. - uD * .75) + vec3(.05, .75, .95) * fo * uD * .6;'); }; return m;
@@ -35,7 +36,7 @@ const lip = (q, t) => { t *= q.L; return [q.H * (1 + .34 * t - 1.36 * t * t), -q
 
 export function makeWave(scene, puffs = 80) {
   if (!MAT) { MAT = water(); WHITE = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#9fd8e6', emissiveIntensity: .3 }); }
-  const N = NX * ROW, geo = new THREE.BufferGeometry(), pos = new Float32Array(N * 3), col = new Float32Array(N * 4), how = new Float32Array(N * 4), idx = []; for (const [n, a, k] of [['position', pos, 3], ['normal', new Float32Array(N * 3), 3], ['color', col, 4], ['how', how, 4]]) geo.setAttribute(n, new THREE.BufferAttribute(a, k).setUsage(THREE.DynamicDrawUsage));
+  const N = NX * ROW, geo = new THREE.BufferGeometry(), pos = new Float32Array(N * 3), col = new Float32Array(N * 4), how = new Float32Array(N * 4), lid = new Float32Array(N), idx = []; for (const [n, a, k] of [['position', pos, 3], ['normal', new Float32Array(N * 3), 3], ['color', col, 4], ['how', how, 4], ['lid', lid, 1]]) geo.setAttribute(n, new THREE.BufferAttribute(a, k).setUsage(THREE.DynamicDrawUsage));
   for (let i = 0; i < NX - 1; i++) for (let j = 0; j < ROW - 1; j++) { const a = i * ROW + j, b = a + ROW; idx.push(a, a + 1, b, b, a + 1, b + 1); } geo.setIndex(idx);
   const o = new THREE.Mesh(geo, MAT); o.frustumCulled = false; const foam = new THREE.InstancedMesh(PUFF, WHITE, puffs); foam.frustumCulled = false; const all = new THREE.Group(); all.add(o, foam); all.visible = false; scene.add(all);
   const DEEP = new THREE.Color('#0b5f8c'), MID = new THREE.Color('#0fa3b8'), LIT = new THREE.Color('#6ff0d6'), BACK = new THREE.Color('#1b86a8'), C = new THREE.Color(), P = Array.from({ length: puffs }, (_, i) => [((i * .618) % 1), ((i * .414) % 1), ((i * .732) % 1)]);
@@ -44,11 +45,11 @@ export function makeWave(scene, puffs = 80) {
     all.visible = true; time.value = t; const x0 = Math.round(here / 2) * 2;
     for (let i = 0; i < NX; i++) {
       const s = x0 + COLS[i], q = at(w, s), { g, H, W, ww } = q, end = smooth(103, 80, COLS[i]) * smooth(-30, -24, COLS[i]); let k = i * ROW;
-      const put = (y, z, v, f, gl, al, c) => { const r = ww * f; if (r > 0) { const b = sin(s * 1.9 + t * 8 + v * 5) * .2 + sin(s * .8 - t * 6 + v * 9) * .24; y += b * r; z += b * r; } pos[k * 3] = ox + s; pos[k * 3 + 1] = y + .05; pos[k * 3 + 2] = oz + z; col[k * 4] = c.r; col[k * 4 + 1] = c.g; col[k * 4 + 2] = c.b; col[k * 4 + 3] = al * end; how[k * 4] = s; how[k * 4 + 1] = v; how[k * 4 + 2] = f; how[k * 4 + 3] = gl; k++; };
+      const put = (y, z, v, f, gl, al, c) => { const r = ww * f; if (r > 0) { const b = sin(s * 1.9 + t * 8 + v * 5) * .2 + sin(s * .8 - t * 6 + v * 9) * .24; y += b * r; z += b * r; } pos[k * 3] = ox + s; pos[k * 3 + 1] = y + .05; pos[k * 3 + 2] = oz + z; col[k * 4] = c.r; col[k * 4 + 1] = c.g; col[k * 4 + 2] = c.b; col[k * 4 + 3] = al * end; how[k * 4] = s; how[k * 4 + 1] = v; how[k * 4 + 2] = f; how[k * 4 + 3] = gl; lid[k] = over; k++; }; let over = 0;
       const z0 = face(q, 0)[1], hit = smooth(.55, 1, q.L) * (1 - ww); for (let j = 0; j < NF; j++) put(0, z0 - [15, 8, 3.4, 1][j], -1 - (3 - j) * .8, j ? ww * .9 + (j > 1 ? hit * .75 : 0) : 0, 0, j ? j > 1 ? 1 : .75 : 0, DEEP);
-      for (let j = 0; j < NA; j++) { const a = j / (NA - 1), [y, z] = face(q, a); C.lerpColors(DEEP, MID, smooth(0, .55, a)); if (a > .4) C.lerp(LIT, smooth(.4, 1, a) * .85); put(y, z, a * H * .8, .04 + ww + smooth(.5, 0, a) * hit * .7 * (a < .3 ? 1 : 0) + smooth(20, 2, g) * smooth(.86, 1, a) * (1 - q.L) * .7, smooth(.25, 1, a) * smooth(.3, 1, H / 2), 1, C); }
-      for (let j = 0; j < NL; j++) { const u = (j + 1) / NL, [y, z] = lip(q, u); C.lerpColors(LIT, MID, u * .4); put(Math.max(.02, y - .05), z + .04, H * .8 + u * 2, .1 + ww + smooth(.55, 1, u) * smooth(.05, .3, q.L), .9, 1, C); }
-      for (let j = 0; j < NB; j++) { const u = 1 - (j + .3) / (NB - 2.6), b = -u; let y, z, f; if (u > 0) { [y, z] = lip(q, u); y += .14; f = .1 + ww + smooth(.5, 1, u) * smooth(.05, .3, q.L); C.lerpColors(MID, LIT, u * .7); } else { z = b * b * 7 + b * 4.5; y = H * (1 - smooth(0, 1.25, b)) + .1 * (b < 1 ? 1 : 0); f = .05 + ww * (1 - b * .7) + smooth(9, 1, g) * smooth(.8, 0, b) * .5; C.lerpColors(MID, BACK, smooth(0, .8, b)); } put(y, z, H + 2 + b * 6, Math.max(0, f), u > 0 ? .55 : .15, j === NB - 1 ? 0 : 1, C); }
+      over = ww > .25 ? 1 : 0; for (let j = 0; j < NA; j++) { const a = j / (NA - 1), [y, z] = face(q, a); C.lerpColors(DEEP, MID, smooth(0, .55, a)); if (a > .4) C.lerp(LIT, smooth(.4, 1, a) * .85); put(y, z, a * H * .8, .04 + ww + smooth(.5, 0, a) * hit * .7 * (a < .3 ? 1 : 0) + smooth(20, 2, g) * smooth(.86, 1, a) * (1 - q.L) * .7, smooth(.25, 1, a) * smooth(.3, 1, H / 2), 1, C); }
+      over = 1; for (let j = 0; j < NL; j++) { const u = (j + 1) / NL, [y, z] = lip(q, u); C.lerpColors(LIT, MID, u * .4); put(Math.max(.02, y - .05), z + .04, H * .8 + u * 2, .1 + ww + smooth(.55, 1, u) * smooth(.05, .3, q.L), .9, 1, C); }
+      for (let j = 0; j < NB; j++) { const u = 1 - (j + .3) / (NB - 2.6), b = -u; let y, z, f; over = u > -.2 || ww > .25 ? 1 : 0; if (u > 0) { [y, z] = lip(q, u); y += .14; f = .1 + ww + smooth(.5, 1, u) * smooth(.05, .3, q.L); C.lerpColors(MID, LIT, u * .7); } else { z = b * b * 7 + b * 4.5; y = H * (1 - smooth(0, 1.25, b)) + .1 * (b < 1 ? 1 : 0); f = .05 + ww * (1 - b * .7) + smooth(9, 1, g) * smooth(.8, 0, b) * .5; C.lerpColors(MID, BACK, smooth(0, .8, b)); } put(y, z, H + 2 + b * 6, Math.max(0, f), u > 0 ? .55 : .15, j === NB - 1 ? 0 : 1, C); }
     }
     for (const n in geo.attributes) if (n !== 'normal') geo.attributes[n].needsUpdate = true; geo.computeVertexNormals();
     // foam: a tumbling front, the splash where the lip lands, and the ball at the back of a barrel
@@ -60,6 +61,8 @@ export function makeWave(scene, puffs = 80) {
   }
   return { draw, hide() { all.visible = false; }, get on() { return all.visible; } };
 }
+// The bird that must stay in sight, or nothing
+export const watch = p => { if (p) bird.value.set(p.x, p.y + .5, p.z, 1); else bird.value.w = 0; };
 export const night = v => { dark.value = v; if (WHITE) { WHITE.emissive.set(v > .5 ? '#1fb8e0' : '#9fd8e6'); WHITE.emissiveIntensity = .3 + v * .25; } };
 
 // The white line a board draws on the water
