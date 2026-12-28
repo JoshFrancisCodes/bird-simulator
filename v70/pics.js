@@ -10,7 +10,7 @@ import { COOK_PICS } from './cooklook.js';
 
 const SIZE = 144, V3 = (x, y, z) => new THREE.Vector3(x, y, z), ball = (m, c, x, y, z, s, top) => m.add(G.ball, c, { at: [x, y, z], s, top });
 // Things you hold or sell, which never stand in the world
-const SMALL = {
+export const SMALL = {
   'toy:ball'(m) { ball(m, '#79b74f', 0, 0, 0, .5, '#b5e07a'); for (let i = 0; i < 26; i++) { const y = 1 - i / 12.5, s = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.4; m.add(G.small, i % 3 ? '#5f9643' : '#a5dc62', { at: [Math.cos(a) * s * .48, y * .48, Math.sin(a) * s * .48], s: .1 }); } },
   'toy:rattle'(m) { stick(m, [0, -.8, 0], [0, 0, 0], .07, '#b98347', G.tube); ball(m, '#c9794f', 0, .25, 0, [.36, .32, .36], '#eab08a'); m.add(G.disc, '#ffd84d', { at: [0, .25, 0], s: [.375, .08, .375] }); for (let i = 0; i < 5; i++) m.add(G.small, '#f1d9a0', { at: [Math.cos(i * 1.26) * .28, .44, Math.sin(i * 1.26) * .28], s: .05 }); },
   'toy:kite'(m) { m.add(G.box, '#ff8fb8', { at: [0, .1, 0], rot: [0, 0, .785], s: [.85, .85, .04] }); m.add(G.box, '#ffc3da', { at: [0, .1, .02], rot: [0, 0, .785], s: [.5, .5, .04] }); stick(m, [0, -.5, .04], [0, .7, .04], .025, '#8d5c33', G.tube); stick(m, [-.6, .1, .04], [.6, .1, .04], .025, '#8d5c33', G.tube); for (let i = 0; i < 4; i++) m.add(G.small, i % 2 ? '#ffd84d' : '#ff5470', { at: [Math.sin(i * 1.4) * .16, -.62 - i * .16, 0], s: [.1, .05, .03] }); },
