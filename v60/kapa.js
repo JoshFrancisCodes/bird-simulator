@@ -82,7 +82,7 @@ export function makeKapa(A) {
     tick(dt, t) {
       const leo = A.folkOf('leo'); if (leo) leo.away = at('kapa6') < 3 ? 1 : 0; if (P.x < 750) return; if (!bow) bowBuild(); bow.visible = world.night < .5 && !me.room; sharkTick(dt, t);
       if (waits('kapa2', 'bow') && !me.room && D(P.x - BOW[0], P.z - BOW[1]) < 5.5 && P.y < ground(...BOW) + 8.5) { burst('star', P, 20, { spread: 2 }); T.event('bow'); toast('It is warm inside, and it smells of ginger', 3500); }
-      if (over('kapa7') && !S.birds.includes('oo')) { S.birds.push('oo'); if (!K.wear.includes('kihei.0')) K.wear.push('kihei.0'); if (K.mine && !K.wear.includes(K.mine)) touch(); setTimeout(() => toast('You can be a Kauaʻi ʻōʻō now! Menu, then Change bird', 7000), 6500); touch(); }
+      if (over('kapa7') && !S.birds.includes('oo')) { S.birds.push('oo'); if (!K.wear.includes('kihei.0')) K.wear.push('kihei.0'); if (K.mine && !K.wear.includes(K.mine)) touch(); setTimeout(() => toast('You can be a Kauaʻi ʻōʻō now! Tap your name, then Change bird', 7000), 6500); touch(); }
     },
   };
 }

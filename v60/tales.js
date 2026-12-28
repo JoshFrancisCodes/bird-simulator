@@ -6,7 +6,7 @@
 // locked it away: winter (Frostfeather), green (the jungle), sun (the mesa) and sea (the harbor). Whole again, it lights a
 // door in the clouds, and the First Bird is waiting behind it.
 import { THREE, Mesher, G, SOFT, stick } from './kit.js';
-import { h, toast, sheet } from './ui.js';
+import { h, toast, jot, sheet } from './ui.js';
 import { sfx, call } from './audio.js';
 import { ROOMS, ROOM_Y, RECIPES } from './more.js';
 import { HI_RARE, HI_TALES, HI_USE } from './kapatales.js';
@@ -121,7 +121,7 @@ export function makeTales(X) {
   const lie = TALES.flatMap(t => t.steps.map((s, i) => ({ t, s, i }))).filter(q => q.s.find).map(q => { const [x, y, z] = q.s.at, R = q.s.in && ROOMS.find(r => r.id === q.s.in), m = new Mesher(), o = new THREE.Group(); RARE[q.s.find][3](m); o.add(m.mesh(SOFT)); o.visible = false; scene.add(o); return { ...q, o, room: q.s.in || null, p: R ? V3(R.x + x, ROOM_Y + y, R.z + z) : V3(x, y ?? ground(x, z) + .1, z) }; }), out = q => at(q.t) <= q.i && !has(q.s.find);
   function next(t) { // moves a story on by one step
     const s = step(t); if (s.take) delete T.has[s.take]; for (const d of s.drop || []) delete T.has[d]; if (s.give) T.has[s.give] = 1; T.at[t.id] = at(t) + 1; burst('star', X.headOf(me), 12); while (step(t)?.find && has(step(t).find) || step(t)?.do && T.has['!' + step(t).do]) T.at[t.id]++;
-    if (s.give) { sfx.ring(); toast(`You got: ${RARE[s.give][0]}`, 3500); } if (step(t)) { earn(4, 2); if (!s.give) toast('New clue in your journal'); }
+    if (s.give) { sfx.ring(); toast(`You got: ${RARE[s.give][0]}`, 3500); } if (step(t)) { earn(4, 2); if (!s.give) jot(`${t.name}: the next clue is in your stories`); }
     else { earn(t.seeds, 10); if (t.home && !S.homeware.includes(t.home)) S.homeware.push(t.home); sfx.good(); burst('star', X.headOf(me), 30, { spread: 2, up: 5 }); setTimeout(() => toast(`${t.name}: finished! ${t.seeds} seeds${t.home ? ` and ${RECIPES.find(r => r.id === t.home).name.toLowerCase()} for your nest` : ''}`, 6000), s.give ? 2500 : 0); } touch();
   }
   // What a neighbor has said so far, story by story: unfinished ones first. fresh: nobody has said anything newer in that story
@@ -130,8 +130,8 @@ export function makeTales(X) {
   const letter = s => sheet('letter', s.head || 'A message from the First Flock', () => s.read.map(l => h('p', { style: { fontSize: '18px', lineHeight: '1.45' } }, s.head ? l : `“${l}”`)));
   // Where the next step is, for the arrow
   function where(s) { const door = id => { const d = play.doorAt(ROOMS.find(r => r.id === id)); return V3(d[0], (d[4] > 0 ? d[4] : Math.max(0, ground(d[0], d[1]))) + 3, d[1]); }; if (HI_USE[s.use || s.do]) { const [r, x, z] = HI_USE[s.use || s.do]; return r ? door(r) : V3(x, Math.max(0, ground(x, z)) + 3, z); } if (s.use === 'circle') return V3(38, ground(38, 78) + 3, 78); if (s.use === 'skydoor') return door('dawn'); if (s.talk) { const f = folk.find(f => f.id === s.talk); return f.in ? door(f.in) : X.headOf(f).add(V3(0, .8, 0)); } if (s.do === 'birds') return V3(-336, ground(-336, -47) + 4, -47); if (s.do === 'light' || s.use === 'paint') return door('echo'); if (s.do === 'raced') return V3(382, ground(382, 16) + 4, 16); if (s.do === 'bones' && world.dunes?.bones) { const b = world.dunes.bones.filter(b => !S.lands.bones[b.id]).sort((a, b) => a.p.distanceTo(me.p) - b.p.distanceTo(me.p))[0]; if (b) return b.p.clone().add(V3(0, 2, 0)); } if (s.use === 'fire') return V3(300, ground(300, 18) + 3, 18); if (s.do === 'wheel' || s.use === 'niche') return door('cabin'); if (s.use === 'dino' || s.do === 'bones') return V3(292, ground(292, -88) + 5, -88); if (s.find) { const q = lie.find(q => q.s === s); return q.room ? door(q.room) : q.p.clone().add(V3(0, 1.5, 0)); } return s.use === 'frozen' ? door('palace') : s.use === 'altar' ? door('vault') : V3(-50, ground(-50, -335) + 3, -335); }
-  // One floating mark for each neighbor who has something to say
-  const marks = new Map(), markFor = f => { if (!marks.has(f)) { const o = X.label('!', { bg: '#ffc93c', color: '#3b1f3f' }); scene.add(o); marks.set(f, o); } return marks.get(f); }; let list = [], slow = 9;
+  // A little “…” over each neighbor who has something to say, seen only from close by
+  const marks = new Map(), markFor = f => { if (!marks.has(f)) { const o = X.label('…', { size: 36 }); scene.add(o); marks.set(f, o); } return marks.get(f); }; let list = [], slow = 9;
   return {
     has, step, at, lie, next, where, told,
     // What somebody says when a story has reached them
@@ -144,11 +144,11 @@ export function makeTales(X) {
     pickables: P => lie.filter(q => out(q) && q.room === (me.room || null)).map(q => ({ d: q.p.distanceTo(P), max: 3, n: RARE[q.s.find][0].toLowerCase(), p: q.p, deep: 1, go() { const id = q.s.find; T.has[id] = 1; sfx.ring(); burst('star', q.p, 18, { up: 3 }); if (step(q.t) === q.s) { toast(`You found: ${RARE[id][0]}`, 3500); T.at[q.t.id]++; earn(4, 2); } else toast(`${RARE[id][0]}! ${RARE[id][2]} Who could need this?`, 5000); touch(); } })).filter(q => q.d < q.max),
     tick(dt, t) {
       for (const q of lie) { const v = out(q) && q.room === (me.room || null) && q.p.distanceTo(me.p) < 60; q.o.visible = v; if (v) { q.o.position.set(q.p.x, q.p.y + .1 + Math.sin(t * 2 + q.i) * .05, q.p.z); q.o.rotation.y = t; if (Math.random() < dt * 1.5) burst('star', q.p, 1, { size: .2, up: .8, life: 1 }); } }
-      if ((slow += dt) > .5) { slow = 0; list = folk.filter(f => TALES.some(t => { const s = ready(t) && step(t); return s && s.talk === f.id && (!s.take || has(s.take)); })); } for (const [f, o] of marks) if (!list.includes(f)) o.visible = false; for (const f of list) { const o = markFor(f); o.visible = f.tag.visible && !f.shy; if (o.visible) o.position.set(f.p.x, f.p.y + f.b.height + 1.15 + Math.sin(t * 3) * .08, f.p.z); }
+      if ((slow += dt) > .5) { slow = 0; list = folk.filter(f => TALES.some(t => { const s = ready(t) && step(t); return s && s.talk === f.id && (!s.take || has(s.take)); })); } for (const [f, o] of marks) if (!list.includes(f)) o.visible = false; for (const f of list) { const o = markFor(f); o.visible = f.tag.visible && !f.shy; o.material.opacity = f.tag.material.opacity; if (o.visible) o.position.set(f.p.x, f.p.y + f.b.height + 1.15 + Math.sin(t * 3) * .08, f.p.z); }
     },
     page() {
-      const far0 = t => t.hi && !S.hi?.flown && t.id !== 'kapa1', held = Object.keys(RARE).filter(has), on = TALES.filter(t => at(t) && step(t)), fresh = TALES.filter(t => !at(t) && ready(t) && !far0(t)), old = TALES.filter(t => !step(t)), far = s => h('button.btn.small.alt', { onclick: () => { X.lead(s.talk ? folk.find(f => f.id === s.talk).name : 'The next clue', () => where(s)); X.shut(); toast('Follow the yellow arrow', 3000); } }, 'Show me where');
-      return [h('p.dim', 'Rare things from one place open something in another. Look for neighbors with a yellow mark.'), held.length > 0 && h('div.gems', held.map(id => h('div.gem', h('i', { style: { background: `linear-gradient(135deg,#fff8,transparent 55%),${RARE[id][1]}` } }), RARE[id][0], h('small', RARE[id][2])))),
+      const far0 = t => t.hi && !S.hi?.flown && t.id !== 'kapa1', held = Object.keys(RARE).filter(has), on = TALES.filter(t => at(t) && step(t)), fresh = TALES.filter(t => !at(t) && ready(t) && !far0(t)), old = TALES.filter(t => !step(t)), far = s => h('button.btn.small.alt', { onclick: () => { X.lead(s.talk ? folk.find(f => f.id === s.talk).name : 'The next clue', () => where(s)); X.shut(); toast('Follow the yellow arrow', 2800); } }, 'Show me where');
+      return [h('p.dim', 'Rare things from one place open something in another. Some neighbors have something to tell you.'), held.length > 0 && h('div.gems', held.map(id => h('div.gem', h('i', { style: { background: `linear-gradient(135deg,#fff8,transparent 55%),${RARE[id][1]}` } }), RARE[id][0], h('small', RARE[id][2])))),
         ...on.map(t => h('div.card', h('b', t.name), h('small', t.part), h('p', step(t).clue), h('div.wrap', far(step(t)), again(t)), quote(t), h('small.did', t.steps.slice(0, at(t)).map(s => s.did).join(' ')))),
         fresh.length > 0 && h('h3', 'Rumors'), ...fresh.map(t => h('div.card', h('b', t.name), h('small', t.part), h('p', t.steps[0].clue), h('div.wrap', far(t.steps[0])))),
         old.length > 0 && h('h3', 'Finished'), ...old.map(t => h('div.card', h('b', `✓ ${t.name}`), t.more && h('p', t.more), h('small.did', t.steps.map(s => s.did).join(' ')), quote(t), again(t) && h('div.wrap', again(t))))];
