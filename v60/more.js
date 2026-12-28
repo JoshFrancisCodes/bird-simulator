@@ -1,4 +1,5 @@
 import { COZY_RECIPES } from './cozy.js';
+import { CASINO } from './spots.js';
 import { HI_FISH, HI_BUGS, HI_SHELLS, HI_ROOMS, HI_RECIPES, HI_PERKS } from './hidata.js';
 // Collections, crafting, crops, friendship perks: the lists behind js/play.js
 
@@ -200,9 +201,9 @@ export const INDOOR_FOLK = [
 ];
 
 export const NEW_PROJECTS = [
-  { id: 'casino', name: 'The Lucky Duck casino', text: 'Bird games for seeds: beetle races, slots, the egg shuffle and a free prize wheel.', need: { twig: 20, stone: 12, seeds: 80 } },
+  { id: 'casino', name: 'The Lucky Duck casino', text: 'Bird games for seeds, out in the dunes of Sunstone Mesa: beetle races, slots, the egg shuffle and a free prize wheel.', need: { twig: 20, stone: 12, seeds: 80 } },
   { id: 'cannon', name: 'Bird cannon', text: 'Climb in. Boom. Land on another island, probably.', need: { stone: 14, clay: 6, seeds: 60 } },
-  { id: 'wheel', name: 'Ferris wheel', text: 'Take a seat and see the whole island. It glows at night.', need: { twig: 24, vine: 6, seeds: 110 } },
+  { id: 'wheel', name: 'Ferris wheel', text: 'Take a seat and see all of Old Harbor from above. It glows at night.', need: { twig: 24, vine: 6, seeds: 110 } },
   { id: 'work', name: 'Weavers\' workshop', text: 'A big loom in town. Weaving here is easier and earns extra stars.', need: { twig: 16, grass: 12, silk: 5 } },
 ];
 
@@ -227,7 +228,7 @@ export const ROOMS = [
   { id: 'grotto', name: 'The Crystal Grotto', door: [-364, -8, 1, 0], round: 1, w: 9, d: 9, h: 7, wall: '#5f5a86', wall2: '#3f3a62', floor: '#6f6a92', dark: 1, spots: [['crystal', 'Chip the crystal', 0, -2]] },
   { id: 'igloo', name: 'Nilak\'s Igloo', door: [-24, -304.4, 0, -1], round: 1, w: 5, d: 5, h: 4.6, wall: '#eaf7fd', wall2: '#bfe0f0', floor: '#dcecf5', spots: [['cocoa', 'Drink cocoa', 2.4, .6]] },
   { id: 'tower', name: 'Tower Cellar', door: [-104, 51.4, 0, 1], w: 6.5, d: 6.5, h: 5, wall: '#8f8799', wall2: '#5f586b', floor: '#7f788c', dark: 1, spots: [['stash', 'Search the old barrels', 3.4, -3], ['hints', 'Read the wall', -4.6, 0]] },
-  { id: 'casino', name: 'The Lucky Duck', need: 'casino', door: [21.2, -38.4, -.6, .8], w: 9, d: 8, h: 6.5, wall: '#8a2f4f', wall2: '#5a1f3a', floor: '#c94a5f', spots: [['slots', 'Play the slots', -6.4, -2], ['race', 'Beetle races', 5.6, -2.6], ['eggs', 'Egg shuffle', 5.2, 3.4], ['spin', 'Prize wheel', -5.4, 3.8]] },
+  { id: 'casino', name: 'The Lucky Duck', need: 'casino', door: [CASINO[0] - 2.5, CASINO[1] + 3.4, -.6, .8], w: 9, d: 8, h: 6.5, wall: '#8a2f4f', wall2: '#5a1f3a', floor: '#c94a5f', spots: [['slots', 'Play the slots', -6.4, -2], ['race', 'Beetle races', 5.6, -2.6], ['eggs', 'Egg shuffle', 5.2, 3.4], ['spin', 'Prize wheel', -5.4, 3.8]] },
   { id: 'work', name: 'Weavers\' Workshop', need: 'work', door: [8.2, 7.4, 0, 1], w: 6.5, d: 6, h: 5.5, wall: '#f4e3c4', wall2: '#c08a4a', floor: '#c99a5f', spots: [['loom', 'Use the big loom', 0, -2.4]] },
   { id: 'palace', name: 'The Winter Palace', door: [34, -300.6, 0, -1], w: 10.5, d: 9, h: 9, wall: '#b9d4ff', wall2: '#8fa8ec', floor: '#dcecff', spots: [['flake', 'Cut a snowflake', 4, 3.2], ['frozen', 'The frozen door', -5, -7], ['icefolk', 'Ice friends', -8, -.6], ['icefolk', 'Ice friends', 8, -.6]] },
   { id: 'hollow', name: 'The Frozen Hollow', door: [-58.5, -379, -1, 0], round: 1, w: 7.5, d: 7.5, h: 7, wall: '#4f6490', wall2: '#33436b', floor: '#7f95bd', dark: 1, spots: [['lights', 'Touch the lanterns', 0, -.6]] },

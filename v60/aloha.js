@@ -4,7 +4,8 @@ import { THREE, clamp, damp, angle, smooth } from './kit.js';
 import { h, toast, jot } from './ui.js';
 import { sfx, hiss, tone } from './audio.js';
 import { Bird } from './bird.js';
-import { HX, HZ, inHawaii } from './hiland.js';
+import { HX, HZ, PARK_BY, inHawaii } from './hiland.js';
+import { KICKS } from './spots.js';
 import { spotOf } from './hidata.js';
 import { makeStore } from './store.js';
 import { makeSights } from './sights.js';
@@ -27,8 +28,8 @@ const PARTS = [['jobs', makeJobs], ['store', makeStore], ['sights', makeSights],
 export const freshHi = () => ({ flown: 0, wear: [], shoes: [], lei: {}, jobs: {}, done: {}, mine: null, best: {} });
 // Places > Show me, while you are in Hawaiʻi: [id, name, where, spot, room]
 export const HI_WHERE = [
-  ['hflight', 'Flights home', 'Captain Kaulana, at the runway on Oʻahu', o(-44, 92)], ['hstore', 'Plumaria, clothes and shifts', 'In the Ala Manu Center', o(-3, 92), 'plumaria'], ['hshoes', 'Fresh Feet, the shoe store', 'In the Ala Manu Center', o(7, 92), 'kicks'], ['heat', 'Food court', 'In the Ala Manu Center', o(17, 92), 'foodhall'], ['hstage', 'Center Stage', 'By the koi pond at Ala Manu', o(6, 111)], ['hdj', 'Sunset Sound, the DJ stage', 'DJ Shimmy, by the water at Ala Manu', o(8.4, 126.9)], ['hbirds', 'New birds to be', 'Auntie Momi, at the desk in Ala Manu', o(4, 100)],
-  ['hice', 'Snowcap Shave Ice', 'On the beach road in Waikīkī', o(37, 103)], ['hlei', 'Lei stand', 'Tūtū Rose in Waikīkī', o(80, 103)], ['hskate', 'Turnstone Skatepark', 'Ollie, between the runway and the Pineapple Maze', o(-37.6, 74.6)], ['hsurf', 'Surfing', 'Nalu, by the boards on Waikīkī beach', o(66, 110)], ['hhome', 'Homes in the towers', 'Four towers in Waikīkī, with a desk in every lobby', o(73, 83)], ['hpond', 'The fishpond', 'Kai, at Heʻeia near Kāneʻohe', o(30, -76)], ['htower', 'Runway tower', 'Terry, by the runway', o(-57, 87)], ['hclinic', 'Feather Clinic', 'Dr. Opal, between the fishpond and the lookout', o(30, -55)], ['hphoto', 'Photo ride', 'Kiʻi, in Mānoa', o(25, 42)],
+  ['hflight', 'Flights home', 'Captain Kaulana, at the runway on Oʻahu', o(-44, 92)], ['hstore', 'Plumaria, clothes and shifts', 'In the Ala Manu Center', o(-3, 92), 'plumaria'], ['hshoes', 'Fresh Feet, the shoe store', 'In Hilo, on the Big Island', KICKS, 'kicks'], ['heat', 'Food court', 'In the Ala Manu Center', o(17, 92), 'foodhall'], ['hstage', 'Center Stage', 'By the koi pond at Ala Manu', o(6, 111)], ['hdj', 'Sunset Sound, the DJ stage', 'DJ Shimmy, on the sunset side of the Big Island', spotOf.bigisle(-78, -22)], ['hbirds', 'New birds to be', 'Auntie Momi, at the desk in Ala Manu', o(4, 100)],
+  ['hice', 'Snowcap Shave Ice', 'At Big Wave Beach, on the north shore of Oʻahu', o(-56, -102)], ['hlei', 'Lei stand', 'Tūtū Rose in Waikīkī', o(80, 103)], ['hskate', 'Turnstone Skatepark', 'Ollie, on the north shore of Maui', o(-37.6 + PARK_BY[0], 74.6 + PARK_BY[1])], ['hsurf', 'Surfing', 'Nalu, by the boards on Waikīkī beach', o(66, 110)], ['hhome', 'Homes in the towers', 'Four towers in Waikīkī, with a desk in every lobby', o(73, 83)], ['hpond', 'The fishpond', 'Kai, at Heʻeia near Kāneʻohe', o(30, -76)], ['htower', 'Runway tower', 'Terry, by the runway', o(-57, 87)], ['hclinic', 'Feather Clinic', 'Dr. Opal, on the quiet west side of Kauaʻi', spotOf.kauai(-57, 46)], ['hphoto', 'Photo ride', 'Kiʻi, in Mānoa', o(25, 42)],
   ['hstudio', 'Hohonu Studio', 'In Kāneʻohe, on the windy side', o(56, -46), 'hohonu'], ['hcook', 'The Hungry Nēnē, cooking shifts', 'By the bay in Kāneʻohe', o(56, -61.4), 'grill'], ['hkonane', 'Kōnane and tea', 'The Rain House in Mānoa', o(38, 44), 'rainhouse'],
   ['hwhale', 'Whale watch', 'Captain Pōhaku, at Whale Harbor on Maui', spotOf.maui(-64, 32)], ['htag', 'Whale lab', 'Dr. Kilo, by the little dock at Whale Harbor on Maui', spotOf.maui(-65.5, 22)], ['hcoffee', 'Coffee farm', 'Old Kalani, above Kona on the Big Island', spotOf.bigisle(-80, 4)], ['hsled', 'Sled run', 'Loea, near the lava on the Big Island', spotOf.bigisle(20, 48)], ['hhens', 'Chicken herding', 'Big Red, on Kauaʻi', spotOf.kauai(30, 62)],
 ];

@@ -277,9 +277,9 @@ export const PROJECTS = [
   { id: 'houses', name: 'Birdhouse village', text: 'One of them is yours. Furnish it and invite your flock in.', need: { twig: 24, fluff: 10, stone: 8 } },
   { id: 'swings', name: 'Rope swings', text: 'Sit on one, pump it higher, then leap off and see how far you fly.', need: { twig: 10, moss: 10, seeds: 30 } },
   { id: 'garden', name: 'Community garden', text: 'Eight plots to plant, water and pick with your flock.', need: { moss: 12, stone: 6, seeds: 40 } },
-  { id: 'stage', name: 'Bandstand', text: 'Put on a show. Tap the notes in time and the crowd throws seeds.', need: { twig: 20, stone: 10, seeds: 60 } },
+  { id: 'stage', name: 'Bandstand', text: 'In the meadow by the Sunflower Field. Tap the notes in time and the crowd throws seeds.', need: { twig: 20, stone: 10, seeds: 60 } },
   { id: 'balloon', name: 'Hot air balloon', text: 'Ride around the island, spot hidden things with the spyglass and drop confetti.', need: { fluff: 18, twig: 15, seeds: 90 } },
-  { id: 'rocket', name: 'Firework tower', text: 'Design your own fireworks. The whole flock can see them.', need: { stone: 16, moss: 12, seeds: 120 } },
+  { id: 'rocket', name: 'Firework tower', text: 'On the hill southeast of town. Design your own fireworks, and the whole flock can see them.', need: { stone: 16, moss: 12, seeds: 120 } },
   { id: 'statue', name: 'Golden bird', text: 'Jobs pay 3 extra seeds. Polish it every day for a growing reward.', need: { stone: 25, fluff: 20, seeds: 200 } },
   ...NEW_PROJECTS,
 ];
@@ -302,7 +302,7 @@ export const DANCES = [
   { id: 'snap', name: 'Snap and hop', note: 'The superb bird-of-paradise hops around and snaps its feathers.', how: 'Cook a whole shift at the Hungry Nēnē in Kāneʻohe', who: 'kehau' },
   { id: 'balloon', name: 'Balloon', note: 'The ʻiwa blows up a red balloon under its beak.', how: 'Tag a whale or a dolphin from the research boat', who: 'kilo' },
   { id: 'jump', name: 'Jump for joy', note: 'Jackson\'s widowbirds leap out of the tall grass, again and again.', how: 'Bounce on all five bouncy clouds in one go, in the Cloud Garden', who: 'nimbus' },
-  { id: 'tail', name: 'Tail shake', note: 'Mallards shake their tails to say: look at me!', how: 'Work a shift at the Little Wings nursery, by the Grand Oak', who: 'topknot' },
+  { id: 'tail', name: 'Tail shake', note: 'Mallards shake their tails to say: look at me!', how: 'Work a shift at the Little Wings nursery, past the Blossom Grove', who: 'topknot' },
   { id: 'medley', name: 'Grand medley', note: 'Superb lyrebirds know a different dance for every song.', how: 'Learn twelve of the other special dances' },
 ];
 export const CHIRPS = ['Hi!', 'Follow me!', 'Yes!', 'No!', 'Let\'s dance!', 'Come see my nest!', 'Food over here!', 'Race you!', 'Wait for me!', 'I love you!', 'Look at this!', 'Good night!'];

@@ -1,22 +1,24 @@
-// Turnstone Skatepark on Oʻahu, between the runway and the Pineapple Maze. Its shape is plain arithmetic, so that wheels, feet and
+// Turnstone Skatepark on the north shore of Maui. Its shape is plain arithmetic, so that wheels, feet and
 // cameras all agree on it: parkAt() says how high the concrete is and how steep. The same numbers draw it (buildPark).
 import { THREE, Mesher, G, FLOORS, SOFT, stick, clamp, lerp, smooth } from './kit.js';
-import { HX, PARK } from './hiland.js';
+import { HX, PARK, PARK_BY } from './hiland.js';
 
-// Everything below is in metres from the middle of Oʻahu: x east, z south, and height above the slab
-const { x0: X0, x1: X1, z0: Z0, z1: Z1, y: Y0 } = PARK, PI = Math.PI, D = Math.hypot, EDGE = 1.2;
+// Everything below is in metres: x east, z south, and height above the slab. The numbers are from the place on Oʻahu where the
+// park was first drawn; BX and BZ carry it to where it stands, and only what other files see has that added
+const [BX, BZ] = PARK_BY, { x0: X0, x1: X1, z0: Z0, z1: Z1, y: Y0 } = PARK, PI = Math.PI, D = Math.hypot, EDGE = 1.2;
 // Ramps with a curved face: which way they run, where the lip is, which way the face falls, height, radius, from, to, how deep the deck behind is, stripes
 const QUARTERS = [['x', -42.5, 1, 2.6, 3.4, 49, 63, 2, ['#ff6f7d', '#ff9a5c', '#ffd05c', '#fff0c4']], ['x', -19.2, -1, 2.6, 3.4, 56.4, 61.7, 2.2, ['#5a63d2', '#8a7ae6', '#c79bf2', '#f3dcff']], ['x', -31, 1, 1.5, 2.1, 63.6, 71.4, 1.5, ['#ff7ab0', '#ffa3c7', '#ffd0e2']], ['x', -20.5, -1, 1.5, 2.1, 63.6, 71.4, 1.5, ['#38b7c4', '#7fdcd6', '#cdf5ec']]].map(([, lip, dir, H, R, a, b, deck, paint]) => ({ lip, dir, H, R, a, b, deck, paint, L: Math.sqrt(R * R - (R - H) ** 2) }));
 const BOWL = { x: -24.6, z: 40.2, r: 5.8, H: 2.4, R: 2.9 }; BOWL.L = Math.sqrt(BOWL.R ** 2 - (BOWL.R - BOWL.H) ** 2);
 const BLOCK = [-33, X1, Z0, 47]; // the raised deck around the bowl
 // Straight ramps: axis, from, height there, to, height there, and the two sides
 const BANKS = [['x', -38.5, 0, -33, 2.4, Z0, 47], ['z', 47, 2.4, 51.5, 0, -29.2, -25.2], ['x', -36, 0, -33.5, 1, 56.5, 60.5], ['x', -29.5, 1, -27, 0, 56.5, 60.5]], FLATS = [[-33.5, -29.5, 56.5, 60.5, 1]];
-export const inPark = (x, z, off = 0) => (x -= HX, x > X0 - off && x < X1 + off && z > Z0 - off && z < Z1 + off);
+export const inPark = (x, z, off = 0) => (x -= HX + BX, z -= BZ, x > X0 - off && x < X1 + off && z > Z0 - off && z < Z1 + off);
 
 const O = { h: 0, gx: 0, gz: 0, lip: null }; // reused, so that asking costs nothing
 const lipX = { x: 0, z: 0 };
 // The concrete at x, z in the world: height, slope (gx, gz), and near the top of a curved face the way out over its lip
-export function parkAt(X, z) {
+export const parkAt = (X, Z) => shape(X - BX, Z - BZ);
+function shape(X, z) {
   const x = X - HX; if (x < X0 - EDGE || x > X1 + EDGE || z < Z0 - EDGE || z > Z1 + EDGE) return null;
   O.h = Y0; O.gx = O.gz = 0; O.lip = null;
   { const ox = Math.max(X0 - x, x - X1, 0), oz = Math.max(Z0 - z, z - Z1, 0), o = Math.max(ox, oz); if (o > 0) { O.h = Y0 - o / EDGE * .3; const s = .3 / EDGE; if (ox >= oz) O.gx = x < X0 ? s : -s; else O.gz = z < Z0 ? s : -s; return O; } }
@@ -29,20 +31,21 @@ export function parkAt(X, z) {
 }
 // What you can grind: chains of points, in the world. name is what the trick is called there
 const P = (x, h, z) => [HX + x, Y0 + h, z], ring = Array.from({ length: 41 }, (_, i) => P(BOWL.x + Math.cos(i * PI / 20) * BOWL.r, BOWL.H + .05, BOWL.z + Math.sin(i * PI / 20) * BOWL.r));
-export const RAILS = [
+const RAILS0 = [
   ...QUARTERS.map(q => ({ name: 'coping', pts: [P(q.lip, q.H + .05, q.a), P(q.lip, q.H + .05, q.b)] })), { name: 'bowl', loop: 1, pts: ring },
   { name: 'rail', pts: [P(-36, .55, 64.6), P(-36, .55, 70.4)] }, { name: 'rail', pts: [P(-34.6, 1.5, 58.5), P(-28.4, 1.5, 58.5)] }, { name: 'stairs', pts: [P(-27.2, 3, 46.4), P(-27.2, 3, 47), P(-27.2, .6, 51.5), P(-27.2, .6, 52.1)] },
   ...[-29.45, -24.95].map(x => ({ name: 'stairs', pts: [P(x, 2.75, 46.4), P(x, 2.75, 47), P(x, .4, 51.5)] })), ...[56.5, 60.5].map(z => ({ name: 'ledge', pts: [P(-36, .04, z), P(-33.5, 1.04, z), P(-29.5, 1.04, z), P(-27, .04, z)] })),
   { name: 'ledge', pts: [P(-33, 2.44, 47), P(-29.6, 2.44, 47)] }, { name: 'ledge', pts: [P(-24.8, 2.44, 47), P(X1, 2.44, 47)] },
 ];
-export const LEDGES = [[-32.6, 53.4, 2, .4, .5], [-40.7, 67.7, 1.75, 1.75, .4]]; // low boxes: middle x, z, half width, half depth, height
-export const LETTERS = [['B', -41.9, 3.9, 56], ['I', -31.5, 2.9, 58.5], ['R', -27.2, 3.6, 49.2], ['D', -24.6, 1.3, 40.2], ['S', -21, 2.9, 67.5]].map(([c, x, h, z]) => [c, ...P(x, h, z)]);
-export const STAIRS = (x, z) => (x -= HX, x > -29.6 && x < -24.8 && z > 47 && z < 51.6);
-export const PARK_MID = [HX - 31, 54], KIT = [-37.6, 74.6];
+export const RAILS = RAILS0.map(r => ({ ...r, pts: r.pts.map(([x, y, z]) => [x + BX, y, z + BZ]) }));
+const LEDGES = [[-32.6, 53.4, 2, .4, .5], [-40.7, 67.7, 1.75, 1.75, .4]]; // low boxes: middle x, z, half width, half depth, height
+export const LETTERS = [['B', -41.9, 3.9, 56], ['I', -31.5, 2.9, 58.5], ['R', -27.2, 3.6, 49.2], ['D', -24.6, 1.3, 40.2], ['S', -21, 2.9, 67.5]].map(([c, x, h, z]) => [c, ...P(x + BX, h, z + BZ)]);
+export const STAIRS = (x, z) => (x -= HX + BX, z -= BZ, x > -29.6 && x < -24.8 && z > 47 && z < 51.6);
+export const PARK_MID = [HX - 31 + BX, 54 + BZ];
 
 // ---------- what it looks like ----------
-export function buildPark(w, { group, lights, sign, lamp, palm, addSolid, rng }) {
-  const g = group(w, ...PARK_MID, 300), m = new Mesher(), s = new Mesher(), T = new Mesher(), pts = [], c = new THREE.Color(), v = (x, h, z) => new THREE.Vector3(HX + x, Y0 + h, z), A = new THREE.Vector3(), B = new THREE.Vector3(), N = new THREE.Vector3();
+export function buildPark(world, { group, lights, sign, lamp, palm, addSolid: solid, rng }) {
+  const g = group(world, ...PARK_MID, 300), w = { perch: (x, y, z, yaw) => world.perch(x + BX, y, z + BZ, yaw) }, addSolid = (x, z, ...o) => solid(x + BX, z + BZ, ...o), m = new Mesher(), L = new Mesher(), s = new Mesher(), T = new Mesher(), pts = [], c = new THREE.Color(), v = (x, h, z) => new THREE.Vector3(HX + x, Y0 + h, z), A = new THREE.Vector3(), B = new THREE.Vector3(), N = new THREE.Vector3();
   // One flat patch with corners a, b, c, d; n gives a rounder light at each corner
   const quad = (a, b, d, e, col, n) => { A.subVectors(d, a); B.subVectors(e, b); N.crossVectors(A, B).normalize(); c.set(col); (n && N.dot(n[0]) < 0 ? [[a, 0], [d, 2], [b, 1], [a, 0], [e, 3], [d, 2]] : [[a, 0], [b, 1], [d, 2], [a, 0], [d, 2], [e, 3]]).forEach(([p, i]) => { const q = n ? n[i] : N; m.p.push(p.x, p.y, p.z); m.n.push(q.x, q.y, q.z); m.c.push(c.r, c.g, c.b); }); };
   const PALE = '#ece4dc', DECK = '#e2d5ca', SIDE = '#d3c3bb', flat = (a, b, z, d, h, col) => quad(v(a, h, z), v(a, h, d), v(b, h, d), v(b, h, z), col, null), wall = (a, z, b, d, h0, h1, col, h2 = h1, h3 = h0) => quad(v(a, h0, z), v(b, h3, d), v(b, h2, d), v(a, h1, z), col);
@@ -72,16 +75,17 @@ export function buildPark(w, { group, lights, sign, lamp, palm, addSolid, rng })
     for (const x of [s0 - .25, s1 + .25]) { const q = x - .25, r = x + .25; for (const e of [q, r]) wall(e, a - .6, e, a, 2.4, 2.71, '#ff9a5c'), wall(e, a, e, b, 0, 2.71, '#ff9a5c', .36, 0); quad(v(q, 2.71, a - .6), v(q, 2.71, a), v(r, 2.71, a), v(r, 2.71, a - .6), '#fff0c4'); quad(v(q, 2.71, a), v(q, .36, b), v(r, .36, b), v(r, 2.71, a), '#fff0c4'); wall(q, b, r, b, 0, .36, '#ff9a5c'); wall(q, a - .6, r, a - .6, 2.4, 2.71, '#ff9a5c'); }
   }
   for (const [a, b, z, d, h] of FLATS) { flat(a, b, z, d, h, '#fff0c4'); for (const q of [z, d]) wall(a, q, b, q, 0, h, '#ff9a5c'); m.add(G.disc, '#ff7ab0', { at: [HX + (a + b) / 2, Y0 + h + .01, 57.4], s: [.5, .02, .5] }); for (let i = 0; i < 5; i++) for (const Z of [57.4, 59.6]) m.add(G.disc, Z < 58 ? '#ff7ab0' : '#5cc8d8', { at: [HX + (a + b) / 2 + Math.cos(i * 1.257) * .42, Y0 + h + .012, Z + Math.sin(i * 1.257) * .42], s: [.3, .02, .3] }); for (const Z of [57.4, 59.6]) m.add(G.disc, '#ffd84d', { at: [HX + (a + b) / 2, Y0 + h + .02, Z], s: [.2, .02, .2] }); }
-  for (const r of RAILS) if (r.name === 'rail' || r.name === 'stairs' && r.pts.length === 4) { r.pts.forEach((p, i) => { const q = r.pts[i + 1]; if (q) pipe([p[0], p[1] - .06, p[2]], [q[0], q[1] - .06, q[2]], '#3f8fd8', .06); }); const e = r.pts[0], f = r.pts.at(-1); for (const t of r.pts.length > 2 ? [.12, .5, .88] : [.08, .5, .92]) { const x = lerp(e[0], f[0], t), z = lerp(e[2], f[2], t), y = r.pts.length > 2 ? lerp(r.pts[1][1], r.pts[2][1], clamp((z - 47) / 4.5, 0, 1)) : e[1]; pipe([x, parkAt(x, z).h, z], [x, y - .06, z], '#2f6fae', .05); } }
+  for (const r of RAILS0) if (r.name === 'rail' || r.name === 'stairs' && r.pts.length === 4) { r.pts.forEach((p, i) => { const q = r.pts[i + 1]; if (q) pipe([p[0], p[1] - .06, p[2]], [q[0], q[1] - .06, q[2]], '#3f8fd8', .06); }); const e = r.pts[0], f = r.pts.at(-1); for (const t of r.pts.length > 2 ? [.12, .5, .88] : [.08, .5, .92]) { const x = lerp(e[0], f[0], t), z = lerp(e[2], f[2], t), y = r.pts.length > 2 ? lerp(r.pts[1][1], r.pts[2][1], clamp((z - 47) / 4.5, 0, 1)) : e[1]; pipe([x, shape(x, z).h, z], [x, y - .06, z], '#2f6fae', .05); } }
   for (const [x, z, a, b, h] of LEDGES) { addSolid(HX + x, z, a, b, Y0 - 1, Y0 + h); m.add(G.box, a > 2 ? '#5cc8d8' : '#8fd8b0', { at: [HX + x, Y0 + h / 2 - .02, z], s: [a * 2, h - .04, b * 2] }); m.add(G.box, '#fffaf2', { at: [HX + x, Y0 + h - .03, z], s: [a * 2 + .06, .06, b * 2 + .06] }); }
   // two trees that were here first, each with a round bench
   for (const [x, z, r] of [[-23.3, 54.7, 1.15], [-33.3, 48.1, .7]]) { m.add(new THREE.TorusGeometry(r, .16, 6, 18).rotateX(PI / 2), '#c98a4a', { at: [HX + x, Y0 + .3, z] }); m.add(G.disc, '#7a5a42', { at: [HX + x, Y0 + .06, z], s: [r, .14, r] }); for (let i = 0; i < 9; i++) m.add(G.small, i % 2 ? '#5fae4f' : '#8fd06a', { at: [HX + x + Math.cos(i * 2.4) * r * .65, Y0 + .2, z + Math.sin(i * 2.4) * r * .65], s: [.24, .2, .24] }); }
   // the little shop by the way in, made of a shipping crate
   { const x = HX - 42.6, z = 76.2, y = Y0 - .25; m.add(G.box, '#38b7c4', { at: [x, y + 1.35, z], s: [5.2, 2.7, 2.6], top: '#62d3d6' }); addSolid(x, z, 2.6, 1.3, y - 1, y + 2.7); for (let i = -6; i < 7; i++) m.add(G.box, '#2f9fb0', { at: [x + i * .4, y + 1.35, z - 1.32], s: [.12, 2.5, .06] }); m.add(G.box, '#26333f', { at: [x + .3, y + 1.55, z - 1.33], s: [3.4, 1.5, .1] }); m.add(G.box, '#ffd9a0', { at: [x + .3, y + .78, z - 1.6], s: [3.7, .12, .7] }); for (let i = 0; i < 8; i++) m.add(G.box, i % 2 ? '#fffaf2' : '#ff6f7d', { at: [x - 1.45 + i * .5, y + 2.5, z - 1.75], rot: [-.35, 0, 0], s: [.5, .08, 1] });
-    ['#ff7ab0', '#ffd05c', '#8a7ae6', '#62cfd6', '#ff9a5c'].forEach((q, i) => deck(s, [q, '#fffaf2', '#26222e'], [x - .95 + i * .62, y + 1.6, z - 1.42], [PI / 2, 0, 0], .72)); w.perch(x, y + 2.75, z, PI); sign(g, w, 'Turnstone Skatepark', HX - 37.4, Y0 + 5.4, Z1 + 1.6); }
+    ['#ff7ab0', '#ffd05c', '#8a7ae6', '#62cfd6', '#ff9a5c'].forEach((q, i) => deck(s, [q, '#fffaf2', '#26222e'], [x - .95 + i * .62, y + 1.6, z - 1.42], [PI / 2, 0, 0], .72)); w.perch(x, y + 2.75, z, PI); sign(g, world, 'Turnstone Skatepark', HX - 37.4 + BX, Y0 + 5.4, Z1 + 1.6 + BZ); }
   { const z = Z1 + 1.6; for (const x of [-40.4, -34.4]) stick(m, [HX + x, Y0 - .6, z], [HX + x, Y0 + 4, z], .14, '#ff6f7d', G.tube); stick(m, [HX - 40.4, Y0 + 4, z], [HX - 34.4, Y0 + 4, z], .12, '#ff6f7d', G.tube); w.perch(HX - 37.4, Y0 + 4.14, z, PI); for (let i = 0; i < 13; i++) { const t = (i + .5) / 13; m.add(G.cone5, ['#ffd05c', '#62cfd6', '#ff7ab0', '#fffaf2'][i % 4], { at: [HX + lerp(-40.3, -34.5, t), Y0 + 3.55 - Math.sin(t * PI) * .45, z], rot: [PI, 0, 0], s: [.2, .4, .04] }); } }
-  for (const [x, z] of [[-45.4, 47.6], [-34, 32.6], [-16.2, 48.6], [-16.2, 62.6], [-33.6, 73]]) lamp(m, w, pts, HX + x, z); { const r = rng(905); for (const [x, z] of [[-47.5, 53], [-47.8, 62], [-15, 70.5]]) palm(T, w, HX + x, z, .95 + r() * .2, r); }
-  const o = m.mesh(FLOORS); o.castShadow = o.receiveShadow = true; g.add(o, s.mesh(SOFT)); const t = T.mesh(SOFT); g.add(t); lights(g, pts, w);
+  for (const [x, z] of [[-45.4, 47.6], [-34, 32.6], [-16.2, 48.6], [-16.2, 62.6], [-33.6, 73]]) lamp(L, world, pts, HX + x + BX, z + BZ); { const r = rng(905); for (const [x, z] of [[-47.5, 53], [-47.8, 62], [-15, 70.5]]) palm(T, world, HX + x + BX, z + BZ, .95 + r() * .2, r); }
+  for (const q of [m, s]) for (let i = 0; i < q.p.length; i += 3) { q.p[i] += BX; q.p[i + 2] += BZ; } g.add(L.mesh(SOFT)); // to where it stands
+  const o = m.mesh(FLOORS); o.castShadow = o.receiveShadow = true; g.add(o, s.mesh(SOFT)); const t = T.mesh(SOFT); g.add(t); lights(g, pts, world);
 }
 
 // ---------- boards ----------

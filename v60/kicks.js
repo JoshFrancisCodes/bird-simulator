@@ -1,4 +1,4 @@
-// Fresh Feet, the shoe store at Ala Manu: buying, trying on, making your own, and what shoes do while you walk.
+// Fresh Feet, the shoe store in Hilo: buying, trying on, making your own, and what shoes do while you walk.
 import { h, toast, sheet, refresh, shut, opened } from './ui.js';
 import { sfx, tone, hiss } from './audio.js';
 import { BRANDS, SHOES, BENCH, PAINT, BADGES, shoeOf, shoeName, mineShoe, freshMine, dropOf } from './shoes.js';
