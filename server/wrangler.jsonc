@@ -1,0 +1,19 @@
+{
+  // The private little server behind the living neighbors. See README.md next to this file.
+  "name": "featherwick-town",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": { "bindings": [{ "name": "TOWN", "class_name": "Town" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Town"] }],
+  // Settings made in the dashboard are left alone when a new version goes out
+  "keep_vars": true,
+  "observability": { "enabled": true },
+  "vars": {
+    "MIND_MODEL": "claude-haiku-5-5", // what a neighbor does next, and what they say to each other
+    "TALK_MODEL": "claude-opus-5-6", // talking with you
+    "MAKE_MODEL": "claude-opus-5-6", // making the things that are wished for
+    "SITES": "https://joshfranciscodes.github.io"
+  }
+  // Secrets, set in the dashboard and never written down here: ANTHROPIC_API_KEY, FLOCK_CODE.
+  // Optional, also set there: DAILY_USD (6 when not set) and MONTHLY_USD (180 when not set).
+}

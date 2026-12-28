@@ -345,3 +345,10 @@ export const FOLK = [
 ];
 FOLK.push(...HI_FOLK.map(f => { if (!f.in) return f; const R = ROOMS.find(r => r.id === f.in); return { ...f, at: [R.x + f.spot[0], R.z + f.spot[1], ROOM_Y] }; }));
 FOLK.push(...X_FOLK, ...DJ_FOLK);
+// Newcomers. Like Rio, Dot, Kip and Atlas they can come alive (town.js). These lines are for when they do not
+FOLK.push(
+  { id: 'inky', name: 'Inky', sp: 'woodcock', at: [-91, 55], far: 1, likes: 'worm', style: { hat: 'glasses' }, lines: ['I write down everything that happens here. Nothing is too small.', 'The tower fell down on a Tuesday. That is all anybody remembers.', 'Tell me something nobody else knows. I will change the names.'] },
+  { id: 'zip', name: 'Zip', sp: 'kestrel', at: [1838, -8], far: 1, hi: 1, likes: 'bug', lines: ['Fell off nine times today. Personal best.', 'You bend your knees, you do not think, and then you are up there.', 'I invented a trick. It has a name. The name is a secret.'] },
+  { id: 'cog', name: 'Cog', sp: 'cockatiel', at: [57, -88], far: 1, likes: 'nectar', lines: ['It is not broken. It is between two ideas.', 'Somebody left a camera here. I took it apart. I put it back. There was a piece left over.', 'What this island needs is a machine for finding the other sock. And socks.'] },
+  { id: 'tansy', name: 'Tansy', sp: 'mallard', at: [1736, -86], far: 1, hi: 1, likes: 'seed', style: { hat: 'bow' }, lines: ['I came with one suitcase. I still have not unpacked it.', 'I can start on Monday. I can start now, if you like.', 'One day I will have a shop of my own. I just do not know what is in it yet.'] },
+);

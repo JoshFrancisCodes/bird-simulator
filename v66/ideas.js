@@ -7,10 +7,12 @@ import { sfx } from './audio.js';
 
 const HOME = { id: 'home', name: 'the home island', x: 0, z: 0, r: 125 }, SIDES = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
 // [idea, a few words more, the place in Places (or a function), only when]. Two lists, one for each sea
+const ALIVE = [['Get to know somebody', 'Some neighbors have a mind of their own. Say anything to them', q => q.journal('wishes'), q => q.town()], ['Wish for something', 'A neighbor can make almost anything', q => q.journal('wishes'), q => q.town()], ['Read the story of the islands', 'It is being written right now', q => q.journal('story'), q => q.town()]];
 const HERE = [
   ['Learn a dance', 'You learn each one by doing something', q => q.journal('dances')],
   ['Try flying tricks', 'Hold Flap and drag it like a joystick', q => q.journal('moves')],
   ['Follow a rumor', 'The neighbors have a few', q => q.journal('tales')],
+  ...ALIVE,
   ['Play with your chicks', 'Tap one of them any time', null, q => q.S.fam.length],
   ['Go for a ride', 'Skateboard and roller skates work anywhere', q => q.skate()],
   ['Weave something', 'At the loom by the market', 'loom'], ['Look through the market', 'Jasper has treasure maps', 'market'], ['Take a dip at the Preen Parlour', 'New feathers, new hair, or just a splash', 'style'],
@@ -20,7 +22,7 @@ const HERE = [
   ['Fly to Hawaiʻi', 'Captain Mōlī leaves from the south beach', 'flight'],
   ['Have a picnic', 'Better with a friend', null, q => q.friends.size], ['Play hide and seek', 'It is on the Flock page', null, q => q.friends.size], ['Fly somewhere you have never been', 'The map has grey dots', q => q.map()],
 ], THERE = [
-  ['Learn a dance', 'You learn each one by doing something', q => q.journal('dances')], ['Follow a rumor', 'The neighbors have a few', q => q.journal('tales')], ['Lie on the beach', 'Just land in the sand', null],
+  ['Learn a dance', 'You learn each one by doing something', q => q.journal('dances')], ['Follow a rumor', 'The neighbors have a few', q => q.journal('tales')], ...ALIVE, ['Lie on the beach', 'Just land in the sand', null],
   ['Catch a wave', 'Nalu is by the boards in Waikīkī', 'hsurf'], ['Skate at Turnstone', 'On the north shore of Maui', 'hskate'], ['Play the evening at Sunset Sound', 'The sun goes down behind the decks. On the Big Island', 'hdj'], ['Try something at the food court', 'In the Ala Manu Center', 'heat'],
   ['Look for new clothes', 'Plumaria, in the Ala Manu Center', 'hstore'], ['Smell the new shoes', 'Fresh Feet, in Hilo on the Big Island', 'hshoes'], ['Get a shave ice', 'At Big Wave Beach, on the north shore', 'hice'], ['String a lei', 'With Tūtū Rose in Waikīkī', 'hlei'], ['Look at the towers', 'You can live up there', 'hhome'],
   ['Mend the fishpond', 'Kai is there most days', 'hpond'], ['Cook at the Hungry Nēnē', 'By the bay in Kāneʻohe', 'hcook'], ['Play kōnane and have tea', 'The Rain House in Mānoa', 'hkonane'], ['Help a hurt bird', 'Dr. Opal is on the quiet side of Kauaʻi', 'hclinic'], ['Take photos in the valley', 'Kiʻi is in Mānoa', 'hphoto'],
