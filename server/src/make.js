@@ -65,17 +65,20 @@ export const THING = shape({
 const nums = (l, n) => l.length === n && l.every(v => v !== '' && Number.isFinite(+v)), clip = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 // Checks what came back. Returns [thing, list of what is wrong with it]
 export function check(o) {
-  const bad = [], w = s => String(s).trim().split(/\s+/), groups = [], names = new Set();
+  const bad = [], w = s => String(s).trim().split(/\s+/), groups = [], names = new Set(), wrong = new Set(), slips = [];
   for (const g of (o.groups || []).slice(0, 24)) { const p = w(g); if (p.length === 4 && /^[A-Za-z]\w{0,15}$/.test(p[0]) && nums(p.slice(1), 3)) { groups.push(p.join(' ')); names.add(p[0]); } else bad.push(`group "${g}" should be "name x y z"`); }
-  const grp = (g, what) => { if (g !== '-' && !names.has(g)) bad.push(`${what} uses the group "${g}", which is not in groups`); };
-  const parts = (o.parts || []).map(s => { const p = w(s); if (p.length !== 13 || !SHAPES.includes(p[0]) || !/^#[0-9a-f]{6}!?$/i.test(p[1]) || !/^(-|#[0-9a-f]{6})$/i.test(p[2]) || !nums(p.slice(3, 12), 9)) bad.push(`part "${s}" should be "shape color top x y z rx ry rz sx sy sz group"`); else if (p.slice(3, 6).some(v => Math.abs(v) > 40) || p.slice(9, 12).some(v => Math.abs(v) > 30)) bad.push(`part "${s}" is too big or too far out`); else grp(p[12], `part "${s}"`); return p.join(' '); });
+  const slip = (i, s) => { wrong.add(i); slips.push(s); };
+  const parts = (o.parts || []).map((s, i) => { const p = w(s); if (p.length !== 13 || !SHAPES.includes(p[0]) || !/^#[0-9a-f]{6}!?$/i.test(p[1]) || !/^(-|#[0-9a-f]{6})$/i.test(p[2]) || !nums(p.slice(3, 12), 9)) slip(i, `part "${s}" should be "shape color top x y z rx ry rz sx sy sz group"`); else if (p.slice(3, 6).some(v => Math.abs(v) > 40) || p.slice(9, 12).some(v => Math.abs(v) > 30)) slip(i, `part "${s}" is too big or too far out`); else if (p[12] !== '-' && !names.has(p[12])) slip(i, `part "${s}" uses the group "${p[12]}", which is not in groups`); return p.join(' '); });
   if (parts.length > MOST_PARTS) bad.push(`${parts.length} parts is too many, the most is ${MOST_PARTS}`);
-  const list = (l, n, most, what, test) => (l || []).slice(0, most).map(s => { const p = w(s); if (!test(p)) bad.push(`${what} "${s}" should be "${n}"`); return p.join(' '); });
-  const seats = list(o.seats, 'x y z group', 12, 'seat', p => p.length === 4 && nums(p.slice(0, 3), 3) && (grp(p[3], 'a seat'), true));
+  const list = (l, n, most, what, test) => (l || []).slice(0, most).map(w).filter(p => test(p) || (console.warn('left out a', what, p.join(' '), 'should be', n), false)).map(p => p.join(' '));
+  const seats = list(o.seats, 'x y z group', 12, 'seat', p => p.length === 4 && nums(p.slice(0, 3), 3) && (p[3] === '-' || names.has(p[3])));
   const solids = list(o.solids, 'x z halfwidth halfdepth bottom top', 24, 'solid', p => nums(p, 6)), lamps = list(o.lamps, 'x y z', 8, 'lamp', p => nums(p, 3));
   const signs = list(o.signs, 'x y z size text', 4, 'sign', p => p.length > 4 && nums(p.slice(0, 4), 4)).map(s => s.slice(0, 90)), code = String(o.code || '').trim();
   if (code.length > MOST_CODE) bad.push(`the code is ${code.length} letters long, the most is ${MOST_CODE}`);
   const mid = (v, a, b, d) => Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : d;
-  return [{ name: clip(o.name, 32) || 'Something new', kind: o.kind === 'hat' ? 'hat' : 'thing', note: clip(o.note, 200), line: clip(o.line, 240), where: PLACES[o.where] && !PLACES[o.where].room ? o.where : 'here', on: o.on === 'water' ? 'water' : 'land', radius: mid(o.radius, 1, 14, 4), height: mid(o.height, 0, 60, 0), groups, parts, seats, solids, lamps, signs, code: o.kind === 'hat' ? '' : code }, bad.slice(0, 12)];
+  // A slip or two is not worth a second try, which costs as much as the first: those bits are left out, or stay still
+  const good = parts.filter((_, i) => !wrong.has(i)), few = parts.length - good.length <= Math.max(2, parts.length * .12) && good.length > 0;
+  if (few) { if (wrong.size) console.warn('left out', wrong.size, 'parts of', o.name); } else bad.push(...slips);
+  return [{ name: clip(o.name, 32) || 'Something new', kind: o.kind === 'hat' ? 'hat' : 'thing', note: clip(o.note, 200), line: clip(o.line, 240), where: PLACES[o.where] && !PLACES[o.where].room ? o.where : 'here', on: o.on === 'water' ? 'water' : 'land', radius: mid(o.radius, 1, 14, 4), height: mid(o.height, 0, 60, 0), groups, parts: good, seats, solids, lamps, signs, code: o.kind === 'hat' ? '' : code }, bad.slice(0, 12)];
 }
 export { bool };
