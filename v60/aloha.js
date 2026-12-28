@@ -1,7 +1,7 @@
 // Everything you can do in Hawaiʻi: the flight over, and one table that hands the time, the buttons and the talk to each
 // part of it (the clothes store, the island jobs, the pastimes, the kapa). What it looks like is in hawaii.js.
 import { THREE, clamp, damp, angle, smooth } from './kit.js';
-import { h, toast } from './ui.js';
+import { h, toast, jot } from './ui.js';
 import { sfx, hiss, tone } from './audio.js';
 import { Bird } from './bird.js';
 import { HX, HZ, inHawaii } from './hiland.js';
@@ -47,7 +47,7 @@ export function makeHawaii(X) {
     if (me.trip || me.rail) return; X.shut?.(); if (X.play.pal) X.play.bye(); const from = to === 'oahu' ? 'home' : 'oahu', cap = folkOf(to === 'oahu' ? 'molihome' : 'moli'); me.trip = to; me.rail = 1; me.perch = me.goal = null; me.dance = 0; me.v.set(0, 0, 0); X.lands.stamp; const b = new Bird('moli', { hat: 'captain' }); b.root.scale.setScalar(2); scene.add(b.root); if (cap) cap.away = 1;
     ride = { to, ph: 0, t: 0, b, a: curve(OUT[from]), c: curve(IN[to]), cap }; me.mode = 'sit'; toast(to === 'oahu' ? 'Hold on to my feathers! Next stop, Oʻahu' : 'All aboard! Next stop, the home island', 3000); sfx.flap(1); document.body.classList.add('trip');
   }
-  function land() { const r = ride; ride = null; me.trip = null; me.rail = 0; r.b.dispose(); if (r.cap) r.cap.away = 0; me.mode = 'walk'; P.y = floor(P.x, P.z, P.y + 2); me.v.set(0, 0, 0); veil.hidden = true; document.body.classList.remove('trip'); burst('puff', P, 14, { size: .5 }); sfx.good(); const first = !K.flown; K.flown++; if (r.to === 'oahu') { toast(first ? 'Aloha! Welcome to Oʻahu, in the Hawaiian islands' : 'Aloha, welcome back!', 4500); if (first) toast('Ala Manu Center is just east, past the palms. Say hello to Auntie Momi at the desk', 5500); } else toast('Home again', 2500); touch(); }
+  function land() { const r = ride; ride = null; me.trip = null; me.rail = 0; r.b.dispose(); if (r.cap) r.cap.away = 0; me.mode = 'walk'; P.y = floor(P.x, P.z, P.y + 2); me.v.set(0, 0, 0); veil.hidden = true; document.body.classList.remove('trip'); burst('puff', P, 14, { size: .5 }); sfx.good(); const first = !K.flown; K.flown++; if (r.to === 'oahu') { toast(first ? 'Aloha! Welcome to Oʻahu, in the Hawaiian islands' : 'Aloha, welcome back!', 4500); if (first) jot('Ala Manu Center is just east, past the palms. Auntie Momi is at the desk'); } else toast('Home again', 2500); touch(); }
   const at = V3(), dir = V3();
   function fly(dt) {
     const r = ride; if (!r) { me.trip = null; me.rail = 0; return; } r.t += dt; const L = r.ph ? 12 : 7.5, q = r.ph === 1 ? r.b2 : 0;
@@ -60,14 +60,14 @@ export function makeHawaii(X) {
   }
   const api = { ...X, X, S, K, P, V3, D, near, by, folkOf, o, spotOf, touch, get clock() { return X.clock; }, get camYaw() { return X.camYaw; }, stamp: (k, id) => X.lands.stamp(k, id), paid: (id, v, low) => { const b = K.best[id]; if (b == null || (low ? v < b : v > b)) { K.best[id] = v; touch(); return b != null; } return false; } };
   const parts = Object.fromEntries(PARTS.map(([id, make]) => [id, make(api)])), all = Object.values(parts); Object.assign(api, { parts }); for (const k of ['oahu', 'maui', 'bigisle', 'kauai']) X.lands.packs[k].extra = () => parts.sights.page(k); Object.assign(X.lands.DO, ...all.map(p => p.DO || {}));
-  let hum = 0, hinted = 0;
+  
   return {
     api, parts, takeOff, fly, closet: (set, st) => parts.store.closet(set, st), get trying() { return parts.kicks.trying; }, get pace() { return parts.kicks.pace; }, film: () => parts.surf.film() || parts.dj.film(), get music() { return parts.dj.sound; }, time: p => parts.dj.time(p), get riding() { return all.some(p => p.riding); }, ride: (dt, x, y) => all.find(p => p.riding).ride(dt, x, y), flap: () => all.find(p => p.riding)?.flap?.(), flapped: () => parts.cook.flap(), camera: cam => me.room === 'grill' && parts.cook.camera(cam), get shut() { return parts.cook.locked(); }, busy: () => { for (const p of all) { const b = p.busy?.(); if (b) return b; } return me.trip ? [] : null; },
     acts(add) { if (by('molihome', 5)) add('Fly to Hawaiʻi', () => takeOff('oahu'), .2); if (by('moli', 5)) add('Fly home', () => takeOff('home'), .6); for (const p of all) p.acts?.(add); },
     offers: f => [f.id === 'molihome' && h('button.btn.small.gold', { onclick: () => { X.shut?.(); takeOff('oahu'); } }, 'Fly to Hawaiʻi'), f.id === 'moli' && h('button.btn.small.gold', { onclick: () => { X.shut?.(); takeOff('home'); } }, 'Fly home'), ...all.flatMap(p => p.offers?.(f) || [])],
     talked: f => all.forEach(p => p.talked?.(f)), msg: (f, m) => all.forEach(p => p.msg?.(f, m)), extra: () => Object.assign({}, ...all.map(p => p.extra?.() || {})),
     tick(dt, t) {
-      for (const p of all) p.tick?.(dt, t); if (!K.flown && !hinted && t > 14 && S.step === undefined || (!K.flown && !hinted && t > 14 && S.spot && !me.room && !inHawaii(P.x) && S.xp > 20)) { hinted = 1; toast('New islands! Captain Mōlī on the south beach flies to Hawaiʻi. Menu > Places shows the way', 7000); }
+      for (const p of all) p.tick?.(dt, t);
     },
   };
 }

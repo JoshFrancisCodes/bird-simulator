@@ -131,7 +131,7 @@ export function makeHomes(A) {
   // ---------- window washing ----------
   const washing = () => A.office('glass', ['You hang outside on a little wooden seat, with a bucket.', 'Wipe the whole pane. The brown spots are from gulls, and need a few more strokes.', 'Do not stare at the people inside. They are staring at you anyway.'], () => wash(A));
 
-  let slow = 9, hello = 0;
+  let slow = 9;
   return {
     api: { mine, living, homeAt }, may, page, store, list, lift, start, cabOf, get party() { return party; }, get riding() { return !!trip; }, ride, flap() { },
     home: () => K.apt && { name: title(K.apt.i), go() { const r = ROOMS8[K.apt.i]; X.warp(V3(r.x, r.y + .05, r.z + 2)); } },
@@ -151,7 +151,6 @@ export function makeHomes(A) {
     tick(dt, t) {
       if ((slow += dt) > 1) { slow = 0; look(); } if (party) partyTick(dt, t); if (P.x > 1500 && P.x < 1600) poolTick(dt);
       if (P.x > 1500 && P.x < 1600 && !me.room) for (const t2 of TOWERS) { const c = cabOf(t2), [x, z] = shaft(t2); for (const f of friends.values()) if (f.name && !f.room && hyp(f.p.x - x, f.p.z - z) < .6 && trip?.t !== t2) c.y = f.p.y; c.g.position.y = lerp(c.g.position.y, c.y, trip?.t === t2 ? 1 : damp(12, dt)); }
-      if (!hello && !K.apt && here()?.i >= 0) { hello = 1; toast('You can live here! Press “Rent this home”, or ask at the desk in the lobby', 5000); }
     },
   };
 }

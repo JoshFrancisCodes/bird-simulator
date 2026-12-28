@@ -4,7 +4,7 @@
 // Speed (me.zip) comes from diving, from bouncing at the right moment and from tight gaps. It carries over the ground, along the water,
 // under it and out again. Beginners rarely have any, and then nothing here changes how the bird moves.
 import { angle, clamp, damp, lerp } from './kit.js';
-import { h, toast } from './ui.js';
+import { h, toast, jot } from './ui.js';
 import { hiss, tone, sfx } from './audio.js';
 
 const START = 20, WIDE = 84, HIGH = 112, MOST = 2.2, TAU = Math.PI * 2, NAMES = { loop: 'Loop the loop', roll: 'Barrel roll', dive: 'Power dive', big: 'Rocket loop', twirl: 'Twirl', spin: 'Spin jump', bounce: 'Dive bounce', leap: 'Dolphin leap', skip: 'Water bounce', skim: 'Skim', swift: 'Speed swim', gap: 'Tight gap', stop: 'Quick stop' };
@@ -81,7 +81,7 @@ export function makeTricks(X) {
         if (kind) end(); me.trick = 0; air = 0; me.zip = Math.max(0, me.zip - dt * (Math.hypot(sx, sy) < .15 && !pull && !me.flap ? .4 : X.racing() ? .13 : .2) * (.6 + me.zip * .6)); if (me.zip > .3) { if ((swift += dt) > 1 && swift - dt <= 1) did('swift'); if ((blow -= dt) < 0) { blow = .06; burst('drop', me.p, 1, { size: .16, spread: .7, up: .4, life: .9 }); } } else swift = 0; return pull ? 'stick' : null;
       } swift = 0;
       if (!can()) { if (kind) end(); me.trick = me.twirl > 0 ? 5 : 0; me.zip = Math.max(0, me.zip - dt * 2); air = 0; return null; }
-      if ((air += dt) > 7 && !S.tricks.told && X.ready() && !Object.keys(S.tricks).length) { S.tricks.told = 1; toast('Try this: hold Flap and drag it. It turns into a joystick for flying: down dives, up climbs, sideways turns. Your journal has all the moves', 7000); touch(); }
+      if ((air += dt) > 7 && !S.tricks.told && X.ready() && !Object.keys(S.tricks).length) { S.tricks.told = 1; jot('Hold Flap and drag it: it turns into a joystick for flying. Your journal has all the moves'); touch(); }
       const down = pull && pad.y < -.55 && !kind; if (!down && !kind) t = 0; else if (down && !t) hiss(.5, 1100, { v: .2 }); me.trick = kind ? me.trick : down ? 4 : me.twirl > 0 ? 5 : 0; if (down) { const was = t; t += dt; me.zip = Math.max(me.zip, Math.min(1.5, me.zip + dt * .9 * -pad.y)); if (was < 1 && t >= 1) did('dive'); } else if (me.dive && me.v.y < -11) me.zip = Math.max(me.zip, Math.min(1, me.zip + dt * .5)); else me.zip = Math.max(0, me.zip - dt * (kind === 'bounce' || kind === 'leap' ? 0 : X.racing() && pull && pad.y < .3 ? .15 : me.flap ? .4 : .22) * (.6 + me.zip * .6));
       if (me.zip > .35 && (blow -= dt) < 0) { blow = .07; burst('puff', me.p, 1, { size: .16 + me.zip * .1, spread: .8, up: 0, life: .5 }); if (me.p.y < 1.6 && X.ground(me.p.x, me.p.z) < -.5) burst('drop', me.p, 3, { up: 2.5, fall: 7, spread: .8 }); }
       if (kind === 'roll') { t += dt / .65; const e = clamp(t, 0, 1); me.rolling = side * TAU * (e * e * (3 - 2 * e)); const s = Math.sin(e * Math.PI) * 13 * dt * side; me.p.x -= Math.cos(me.yaw) * s; me.p.z += Math.sin(me.yaw) * s; if (t >= 1) end(1); }
