@@ -23,9 +23,10 @@ import { makeDj } from './dj.js';
 import { makeKicks } from './kicks.js';
 import { makeSkate } from './skate.js';
 import { makeAtelier } from './atelier.js';
+import { makeRail } from './rail.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), D = Math.hypot, o = (x, z) => spotOf.oahu(x, z);
-const PARTS = [['jobs', makeJobs], ['store', makeStore], ['sights', makeSights], ['work', makeWork], ['tag', makeTagging], ['waves', makeWaves], ['surf', makeSurf], ['play', makePlay], ['kapa', makeKapa], ['homes', makeHomes], ['cook', makeCook], ['extra', makeExtra], ['dj', makeDj], ['kicks', makeKicks], ['skate', makeSkate], ['sew', makeAtelier]];
+const PARTS = [['jobs', makeJobs], ['store', makeStore], ['sights', makeSights], ['work', makeWork], ['tag', makeTagging], ['waves', makeWaves], ['surf', makeSurf], ['play', makePlay], ['kapa', makeKapa], ['homes', makeHomes], ['cook', makeCook], ['extra', makeExtra], ['dj', makeDj], ['kicks', makeKicks], ['skate', makeSkate], ['sew', makeAtelier], ['rail', makeRail]];
 export const freshHi = () => ({ flown: 0, wear: [], shoes: [], lei: {}, jobs: {}, done: {}, mine: null, best: {} });
 // Places > Show me, while you are in Hawaiʻi: [id, name, where, spot, room]
 export const HI_WHERE = [

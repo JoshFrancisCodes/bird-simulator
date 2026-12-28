@@ -6,6 +6,7 @@ import { shell, dress, bouquet, shadows, BRASS, WHITE, CORAL, SAGE, OAK } from '
 import { grillShell, grillRoom, hibachi } from './cooklook.js';
 import { kicksRoom } from './kicklook.js';
 import { atelierRoom, plumRail } from './atelook.js';
+import { isSewn, designOf } from './sewcloth.js';
 export { shell, grillShell };
 
 const PI = Math.PI, bright = ['#ff5470', '#ffc93c', '#5cc8ea', '#8fd06a', '#b48bff', '#ff9ad5'];
@@ -20,14 +21,14 @@ export const write = (x, t, a, b, size, c = '#3b1f3f', w = 600) => { x.font = `$
 // Every style has its own spot in the store: [id, x, z, turned, kind, hint for the staff]
 export const FIX = [
   ['edit', -3.6, 6, 0, 'table', 'the tables by the door, left'], ['contour', 2.6, 6, 0, 'table', 'the tables by the door, right'], ['boat', -3.6, 2.3, 0, 'table', 'the middle table on the left'],
-  ['picnic', .2, 2.3, 0, 'rail', 'the front rail in the middle'], ['aloha', 4, 2.3, 0, 'rail', 'the front rail on the right'],
+  ['picnic', .2, 2.3, 0, 'rail', 'the front rail'], ['aloha', 5, -5, 0, 'rail', 'the back row, right'],
   ['nana', -5.4, -1.4, 0, 'rail', 'the second row, far left'], ['cloud', -1.8, -1.4, 0, 'rail', 'the second row, left of the middle'], ['nestday', 1.8, -1.4, 0, 'rail', 'the second row, right of the middle'], ['twirl', 5.4, -1.4, 0, 'rail', 'the second row, far right'],
   ['slip', -3.2, -5, 0, 'rail', 'the back row, left'], ['golden', .4, -5, 0, 'rail', 'the back row, middle'], ['perch', 10, 1.4, 1, 'rail', 'the right wall'], ['trench', -10, -1.4, 1, 'rail', 'the left wall'], ['fluff', 10, -3, 1, 'rail', 'the right wall, near the back'],
 ];
 export const BOOTHS = [[4.4, -9.4], [7, -9.4], [9.6, -9.4]], TILL = [6.6, 5.6], QUEUE = [[6.6, 7.9], [4.9, 8.5], [3.4, 8.9], [2, 9.4]], STOCK = [-8.4, -8], GOBACK = [2, -8.6], STEAM = [-4.2, -8.6], DUMMY = [[-5.6, 9.2], [5, 9.9]], MIRROR = [0, -10.8];
 export const SIL = { tee: [.42, .95, .3], tank: [0, .9, .24], shirt: [.8, 1, .34], aloha: [.5, 1.02, .36], knit: [.95, .95, .36], cardi: [.95, 1, .34], hoodie: [.95, 1, .38], skirt: [0, .75, .2], dress: [0, 1.35, .24], blazer: [.95, 1.1, .36], coat: [.95, 1.4, .36], puffer: [.95, 1, .42] };
 export function hanging(key) { // one piece of clothing on a hanger, seen from the front
-  const o = wearOf(key), cut = o.w.cut, [sl, len, sh] = SIL[cut] || SIL.tee, k = len / 2, s = new THREE.Shape(), skirt = cut === 'skirt', hem = cut === 'dress' ? .46 : skirt ? .5 : cut === 'coat' ? .42 : .33; if (skirt) { s.moveTo(-.22, 0); s.lineTo(.22, 0); s.lineTo(hem, -len); s.quadraticCurveTo(0, -len - .08, -hem, -len); } else {
+  const d = isSewn(key) && designOf(key), cut = d ? [d.sl ? d.sl > 2 ? 'knit' : 'tee' : 'tank', 'dress', 'skirt', 'tank', 'cardi', 'coat', 'dress', 'dress'][d.sh] : wearOf(key).w.cut, [sl, len, sh] = SIL[cut] || SIL.tee, k = len / 2, s = new THREE.Shape(), skirt = cut === 'skirt', hem = cut === 'dress' ? .46 : skirt ? .5 : cut === 'coat' ? .42 : .33; if (skirt) { s.moveTo(-.22, 0); s.lineTo(.22, 0); s.lineTo(hem, -len); s.quadraticCurveTo(0, -len - .08, -hem, -len); } else {
     s.moveTo(-.1, 0); s.quadraticCurveTo(0, -.12, .1, 0); s.lineTo(sh, -.07); if (sl) { s.lineTo(sh + .1 + sl * .16, -.2 - sl * .5); s.lineTo(sh - .06 + sl * .14, -.26 - sl * .5); s.lineTo(sh - .06, -.3); } else s.lineTo(sh - .03, -.24); s.lineTo(hem, -len); s.lineTo(-hem, -len); if (sl) { s.lineTo(-sh + .06, -.3); s.lineTo(-sh + .06 - sl * .14, -.26 - sl * .5); s.lineTo(-sh - .1 - sl * .16, -.2 - sl * .5); } else s.lineTo(-sh + .03, -.24); s.lineTo(-sh, -.07); }
   s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: cut === 'puffer' ? .16 : .07, bevelEnabled: false }).translate(0, 0, -.04);
 }
@@ -60,7 +61,7 @@ const flower5 = (x, a, b, r, c, mid) => { for (let i = 0; i < 5; i++) { x.fillSt
 export const FIT = {
   grill: grillRoom, kicks: kicksRoom, atelier: (q, F, S) => atelierRoom(q, F, S, { mannequin }),
   plumaria(q, F, S) {
-    dress(q, F); for (const f of FIX) fixture(q, f); sew(q); const hi = S.hi || {}; plumRail(q, S, { mannequin });
+    dress(q, F); for (const f of FIX) fixture(q, f); sew(q); const hi = S.hi || {}; plumRail(q, { hanging });
     // the till, with a bag wall behind it
     box(q, CORAL, 6.6, 0, 5.6, 3.6, 1.02, 1, { solid: 1 }); for (let i = 0; i < 18; i++) q.m.add(G.tube, i % 2 ? '#ffa394' : '#ff9a8a', { at: [4.9 + i * .2, .5, 6.08], s: [.1, 1, .1] }); box(q, WHITE, 6.6, 1.02, 5.6, 3.9, .1, 1.3); bouquet(q.m, 5.2, 1.1, 5.5); box(q, '#f6f1e6', 6.2, 1.1, 5.6, .7, .5, .5); box(q, '#8fe0d4', 6.2, 1.36, 5.88, .5, .22, .04); for (let i = 0; i < 4; i++) box(q, ['#2b2733', '#f6f1e6', '#e8b8b0', '#2b2733'][i], 7.3 + i * .22, 1.1, 5.5, .06, .5, .4); 
     // the stockroom, back left

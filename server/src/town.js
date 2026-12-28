@@ -100,7 +100,7 @@ export class Town extends DurableObject {
     if (m.t === 'hi') {
       const id = clip(m.id, 24); if (!id) return; const first = !this.phones().length; me = { id, name: clip(m.name, 12) || 'A bird', sp: clip(m.sp, 30), x: fin(m.x, -1000, 3000), z: fin(m.z, -1000, 1000), room: clip(m.room, 24) }; ws.serializeAttachment(me);
       const last = this.get('last', now); if (first) { let i = 0; for (const id of this.ids) { const w = this.who[id]; w.due = now + (2500 + i++ * 6000) / this.speed; if (now - last > 2 * HOUR) this.note(id, `(About ${Math.round((now - last) / HOUR)} hours went by. You slept, ate and did your usual things.)`); } }
-      this.tell(ws, this.hello()); this.all({ t: 'who', players: this.players().map(p => ({ id: p.id, name: p.name })) }); this.retry(); this.keepWho(); return this.wake();
+      this.tell(ws, this.hello()); this.tell(ws, { t: 'rails', rails: this.get('rails', {}) }); { const l = this.get('slips:' + id, []); if (l.length) this.tell(ws, { t: 'slips', l }); } this.all({ t: 'who', players: this.players().map(p => ({ id: p.id, name: p.name })) }); this.retry(); this.keepWho(); return this.wake();
     }
     if (!me) return; const f = this['on_' + m.t]; if (typeof m.t === 'string' && f) { await f.call(this, ws, me, m, now); this.wake(); }
   }
@@ -117,6 +117,18 @@ export class Town extends DurableObject {
   // Something a player did that the birds around them would notice
   on_did(ws, me, m) { const s = clip(m.what, 140); if (!s || !this.often(me.id + 'did', 6)) return; for (const id of this.around(me)) this.note(id, `${me.name}, right here: ${s}`); const d = this.get('did', []); d.push(`${me.name}: ${s}`); this.put('did', d.slice(-30)); }
   on_save(ws, me, m) { const o = this.things.get(m.id), k = clip(m.k, 40), v = JSON.stringify(m.v ?? null); if (!o || !k || v.length > 2000 || !this.often(me.id + 'save', 120)) return; const has = this.sql.exec('SELECT k FROM shared WHERE id = ?', o.id).toArray(); if (has.length >= 20 && !has.some(r => r.k === k)) return; this.sql.exec('INSERT OR REPLACE INTO shared VALUES (?, ?, ?)', o.id, k, v); this.all({ t: 'saved', id: o.id, k, v: m.v ?? null }, ws); }
+  // The local artists' rail at Plumaria: what everybody hung up there, kept for when they are not playing. The game checks what the clothes look like, here it only has to be the right kind of word
+  on_rail(ws, me, m) {
+    const o = m.rail, all = this.get('rails', {}); if (!o || typeof o !== 'object' || !this.often(me.id + 'rail', 40)) return; const b = o.b && typeof o.b === 'object' ? o.b : {}, t = fin(o.t, 0, Date.now() + 864e5), l = (Array.isArray(o.l) ? o.l : []).filter(q => Array.isArray(q) && /^sew\.[0-9A-Za-z_~-]{21,535}$/.test(q[0])).slice(0, 3).map(q => [q[0], clip(q[1], 24)]);
+    if (t < (all[me.id]?.t || 0)) return; const r = { t, n: me.name, b: { name: clip(b.name, 18), lg: fin(b.lg, 0, 35) | 0, lc: fin(b.lc, 0, 99) | 0, dr: /^[0-9A-Za-z_-]{0,250}$/.test(b.dr || '') ? b.dr || '' : '' }, l }; if (JSON.stringify(r) === JSON.stringify(all[me.id])) return;
+    delete all[me.id]; all[me.id] = r; const ks = Object.keys(all); if (ks.length > 24) delete all[ks[0]]; this.put('rails', all); this.all({ t: 'rails', rails: { [me.id]: r } }, ws);
+  }
+  // Pay for a maker. It waits here until their phone says it has it
+  on_slip(ws, me, m) {
+    const o = m.slip, id = o && /^[a-z0-9]{6,24}$/.test(o.id) ? o.id : '', to = clip(o?.to, 24); if (!id || !to || !this.often(me.id + 'slip', 60)) return; const k = 'slips:' + to, l = this.get(k, []), s = { id, sum: fin(o.sum, 1, 400) | 0, nm: clip(o.nm, 24), who: clip(o.who, 24) };
+    if (!l.some(q => q.id === id)) { l.push(s); this.put(k, l.slice(-60)); const p = this.phoneOf(to); if (p) this.tell(p, { t: 'slips', l: [s] }); } this.tell(ws, { t: 'slipped', id });
+  }
+  on_cashed(ws, me, m) { const k = 'slips:' + me.id, ids = Array.isArray(m.ids) ? m.ids : [], l = this.get(k, []); if (l.some(q => ids.includes(q.id))) this.put(k, l.filter(q => !ids.includes(q.id))); }
   on_purse(ws) { this.tell(ws, { t: 'purse', purse: this.purse() }); }
   on_wear(ws, me, m) { const o = this.things.get(m.id); if (o?.kind === 'hat') this.wear[me.id] = o.id; else delete this.wear[me.id]; this.put('wear', this.wear); this.all({ t: 'wear', wear: this.wear }); }
   on_put(ws, me, m) { const o = this.things.get(m.id); if (!o || !['live', 'down'].includes(o.state)) return; if (m.down) this.takeDown(o); else { o.state = 'live'; o.off = 0; this.keepThing(o); this.all({ t: 'thing', o: this.show(o) }); } }
