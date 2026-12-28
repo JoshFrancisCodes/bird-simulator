@@ -25,7 +25,7 @@ export function makeLands(X) {
   const done = (k, id) => !!L.st[`${k}.${id}`], count = k => LANDS[k].stamps.filter(s => done(k, s[0])).length, near = (x, z, r, up = 5) => !me.room && Math.hypot(me.p.x - x, me.p.z - z) < r && Math.abs(me.p.y - ground(x, z)) < up;
   function stamp(k, id) {
     X.did?.(`${k}.${id}`);
-    if (done(k, id)) return false; const I = LANDS[k]; L.st[`${k}.${id}`] = 1; const n = count(k), all = I.stamps.length; earn(5, 3); sfx.good(); burst('star', X.headOf(me), 14); toast(`${I.name} stamp ${n} of ${all}: ${I.stamps.find(s => s[0] === id)[1]}`, 4200);
+    if (done(k, id)) return false; const I = LANDS[k]; L.st[`${k}.${id}`] = 1; const n = count(k), all = I.stamps.length; earn(5, 3); sfx.good(); burst('star', X.headOf(me), 14); toast(`New stamp: ${I.stamps.find(s => s[0] === id)[1]}`, 4200);
     if (n >= I.half && !L.won[k + 1]) { L.won[k + 1] = 1; if (!S.homeware.includes(I.home)) S.homeware.push(I.home); earn(20); toast(`${n} stamps! You won ${RECIPES.find(r => r.id === I.home).name.toLowerCase()} for your nest or anywhere outside`, 5500); }
     if (n >= all && !L.won[k + 2]) { L.won[k + 2] = 1; earn(100, 10); X.wear(I.hat); toast(`Every stamp on ${I.name}! 100 seeds and the ${HATS.find(q => q[0] === I.hat)[1].toLowerCase()}`, 6000); burst('star', X.headOf(me), 30, { spread: 2, up: 5 }); }
     touch(); return true;
@@ -34,7 +34,7 @@ export function makeLands(X) {
   // ---------- hidden charms ----------
   const charms = []; for (const [k, I] of Object.entries(LANDS)) I.charms.forEach(([id, name, x, z, y, room], i) => { const R = room && ROOMS.find(r => r.id === room), m = new Mesher(); I.charm(m, id); const o = m.mesh(I.glow ? new THREE.MeshLambertMaterial({ vertexColors: true, emissive: I.glow, side: THREE.DoubleSide }) : SOFT), g = new THREE.Group(); g.add(o); g.visible = false; scene.add(g); const p = R ? V3(R.x + x, ROOM_Y + (y || 0), R.z + z) : V3(x, y ?? ground(x, z), z); charms.push({ k, id, name, p, g, o, room: room || null, i }); });
   const has = c => L.ch[c.k]?.includes(c.id);
-  function take(c) { if (has(c)) return; (L.ch[c.k] = L.ch[c.k] || []).push(c.id); c.g.visible = false; const I = LANDS[c.k], n = L.ch[c.k].length; burst('star', c.p, 16, { up: 3 }); sfx.ring(); earn(4, 1); toast(`${c.name}! ${n} of ${I.charms.length} ${I.charmWord}`, 3500); if (n === I.charms.length) stamp(c.k, 'charms'); touch(); }
+  function take(c) { if (has(c)) return; (L.ch[c.k] = L.ch[c.k] || []).push(c.id); c.g.visible = false; const I = LANDS[c.k], n = L.ch[c.k].length; burst('star', c.p, 16, { up: 3 }); sfx.ring(); earn(4, 1); toast(`${c.name}!`, 3000); if (n === I.charms.length) stamp(c.k, 'charms'); touch(); }
 
   // ---------- rides: slides, ropes and rails ----------
   let ride = null;
@@ -51,7 +51,7 @@ export function makeLands(X) {
 
   const api = { ...X, X, S, L, V3, near, stamp, done, go, ride: () => ride, has: (k, id) => !!L.ch[k]?.includes(id), best(id, v, low) { const b = L.best[id]; if (b == null || (low ? v < b : v > b)) { L.best[id] = v; touch(); return b != null; } return false; } };
   const packs = Object.entries(PACKS).map(([k, p]) => [k, p.play(api)]);
-  let slow = 0; const told = {};
+
   return {
     step: (dt, steer) => step(dt, steer), off: () => off(0), stamp, get ride() { return ride; }, charms, api, packs: Object.fromEntries(packs),
     busy: () => ride ? [] : null, slick: () => packs.some(([, p]) => p.slick?.()), talked: f => packs.forEach(([, p]) => p.talked?.(f)), caught: f => packs.forEach(([, p]) => p.caught?.(f)), DO: Object.assign({}, ...packs.map(([, p]) => p.DO || {})),
@@ -59,8 +59,7 @@ export function makeLands(X) {
     pickables: P => charms.filter(c => !has(c) && c.room === (me.room || null)).map(c => ({ d: c.p.distanceTo(P), max: 3, n: c.name.toLowerCase().replace(/^the /, ''), p: c.p, go: () => take(c) })).filter(q => q.d < q.max),
     tick(dt, t) {
       for (const c of charms) { const v = !has(c) && c.room === (me.room || null) && c.p.distanceTo(me.p) < 70; c.g.visible = v; if (v) { c.g.position.set(c.p.x, c.p.y + .1 + Math.sin(t * 2 + c.i) * .06, c.p.z); c.g.rotation.y = t * .8 + c.i; } }
-      for (const [, p] of packs) p.tick?.(dt, t); if ((slow += dt) < 1) return; slow = 0;
-      if (!me.room) for (const k in LANDS) if (!told[k] && (LANDS[k].at ? LANDS[k].at(me.p) : X.isle(k))) { told[k] = 1; if (count(k) < LANDS[k].stamps.length) toast(`${LANDS[k].name}: ${count(k)} of ${LANDS[k].stamps.length} things done. Your journal has the list`, 4500); }
+      for (const [, p] of packs) p.tick?.(dt, t);
     },
     // A page in the journal: what there is to do, and riddles for the charms nobody has found yet
     page: () => [h('p.dim', 'Each island has its own things to do. Stamps win something for your nest, then something to wear.'), ...Object.entries(LANDS).sort((a, b) => (me.p.x > 750) * (/oahu|maui|bigisle|kauai/.test(b[0]) - /oahu|maui|bigisle|kauai/.test(a[0]))).flatMap(([k, I]) => { const n = count(k), got = L.ch[k] || []; return [h('h3', I.name), h('p', I.about), bar(n / I.stamps.length * 100), h('p.dim', h('small', `${n} of ${I.stamps.length} stamps. ${n < I.half ? `At ${I.half}: ${RECIPES.find(r => r.id === I.home).name.toLowerCase()}` : n < I.stamps.length ? `At ${I.stamps.length}: ${HATS.find(q => q[0] === I.hat)[1].toLowerCase()}` : 'All done!'}`)),

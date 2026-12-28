@@ -28,13 +28,14 @@ export function makeDances(X) {
     chain(n) { if (n >= 4) learn('flip'); },
     // near: everybody who dances close to you right now, friends and townsfolk
     tick(dt, near) {
-      if (!S.knows.dances && X.ready() && me.mode === 'walk' && !me.room && (calm += dt) > 6) { calm = -1e9; X.news('dances', 'New dances! You learn each one by doing something. Tap the music note, then Learn more'); }
+      if (!S.knows.dances && X.ready() && me.mode === 'walk' && !me.room && (calm += dt) > 6) { calm = -1e9; X.news('dances', 'There are dances to learn. Each one comes from doing something. Tap the music note, then Learn more'); }
       const on = me.dance > 0, kaena = folk.find(f => f.id === 'hula');
       hold('moli', on && !!kaena && !me.room && kaena.p.distanceTo(me.p) < 7, dt, 'Kaʻena is watching your feet. Keep dancing!');
       hold('march', on && near.length >= 2, dt, 'It is a party! Keep dancing together');
       hold('mirror', on && near.some(f => !f.lines && f.name && f.dance === me.dance && f.p.distanceTo(me.p) < 9), dt, 'You two are in step! Keep going');
     },
-    fan: () => [...DANCES.flatMap((d, i) => knows(d) ? [h('button', { onclick: () => { X.shutFan(); start(i); } }, d.name, d.id && d.id === fresh && ' ★')] : []), count() < LEARN.length && h('button.learn', { onclick: () => { X.shutFan(); sfx.tap(); X.page(); } }, `Learn more: ${count()} of ${LEARN.length}`)].filter(Boolean),
+    fan: () => [...DANCES.flatMap((d, i) => knows(d) ? [h('button', { onclick: () => { X.shutFan(); start(i); } }, d.name, d.id && d.id === fresh && ' ★')] : [])],
+    more: () => count() < LEARN.length && h('button.learn', { onclick: () => { X.shutFan(); sfx.tap(); X.page(); } }, `Learn more: ${count()} of ${LEARN.length}`),
     page: () => (S.knows.dances = 1, [h('p.dim', `You know ${count()} of ${LEARN.length} special dances. Nobody sells them: you learn each one by doing something. Did you do one of these long ago? Do it once more and the dance is yours.`),
       ...DANCES.map((d, i) => [d, i]).filter(q => q[0].id).sort((a, b) => knows(b[0]) - knows(a[0])).map(([d, i]) => h('div.row', h('div', d.name, h('small', knows(d) ? d.note : need(d))), knows(d) ? h('button.btn.small', { onclick: () => { shut(); start(i); } }, 'Dance') : d.who && folk.some(f => f.id === d.who) && h('button.btn.small.alt', { onclick: () => { shut(); X.lead(folk.find(f => f.id === d.who)); } }, 'Show me')))]),
   };

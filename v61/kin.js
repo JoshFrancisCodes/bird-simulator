@@ -2,7 +2,7 @@
 import { THREE, clamp, label, drop } from './kit.js';
 import { Bird } from './bird.js';
 import { RECIPES, ROOM_Y } from './more.js';
-import { toast } from './ui.js';
+import { toast, jot } from './ui.js';
 import { sfx, call } from './audio.js';
 
 const COOL = 12 * 6e4, V3 = (x, y, z) => new THREE.Vector3(x, y, z), HOMES = RECIPES.filter(r => r.kind === 'home' && !r.by);
@@ -31,7 +31,7 @@ export function makeKin(X) {
   }
   function arrive(c, l) {
     const R = play.room; v = make(c); v.room = me.room; v.l = l; v.t = 100 + Math.random() * 80; v.p.copy(R ? V3(R.R.x, ROOM_Y, R.R.z + R.R.d - .9) : V3(S.nest.x + 7, S.nest.y + 7, S.nest.z + 5)); go(v, spot()); v.wait = 7; S.kinv.t = now(); X.dirty();
-    toast(`${c.n} came to visit!`, 3500); call(c.sp, .7); net.send(X.profile());
+    jot(`${c.n} came to visit`); call(c.sp, .7); net.send(X.profile());
   }
   function bye(quiet) { if (!v) return; if (!quiet) burst('puff', v.p, 7, { size: .5 }); gone(v); v = null; net.send(X.profile()); }
   function hello() {
@@ -42,14 +42,14 @@ export function makeKin(X) {
   const acts = add => { if (v && !v.leaving && v.p.distanceTo(me.p) < 3.4) add(v.hi ? `Sing with ${v.c.n}` : `Say hi to ${v.c.n}`, hello, v.hi ? 2.4 : .06); };
   function tick(dt, t) {
     if (v) {
-      if (v.room !== me.room || !me.room && (!S.nest || me.p.distanceTo(V3(S.nest.x, S.nest.y, S.nest.z)) > 14)) bye(1); else { step(v, dt, t); v.t -= dt; if (!v.to) { if (v.leaving) bye(); else if (v.t < 0) { v.leaving = 1; toast(`${v.c.n} waved goodbye`, 2200); call(v.c.sp, .5); const R = play.room; go(v, R ? V3(R.R.x, ROOM_Y, R.R.z + R.R.d - .7) : V3(v.p.x + 8, v.p.y + 8, v.p.z + 5)); } else if ((v.wait -= dt) < 0) { v.wait = 6 + Math.random() * 7; go(v, spot()); } } }
+      if (v.room !== me.room || !me.room && (!S.nest || me.p.distanceTo(V3(S.nest.x, S.nest.y, S.nest.z)) > 14)) bye(1); else { step(v, dt, t); v.t -= dt; if (!v.to) { if (v.leaving) bye(); else if (v.t < 0) { v.leaving = 1; jot(`${v.c.n} waved goodbye`); call(v.c.sp, .5); const R = play.room; go(v, R ? V3(R.R.x, ROOM_Y, R.R.z + R.R.d - .7) : V3(v.p.x + 8, v.p.y + 8, v.p.z + 5)); } else if ((v.wait -= dt) < 0) { v.wait = 6 + Math.random() * 7; go(v, spot()); } } }
     }
     for (const [id, g] of others) { const f = friends.get(id); if (!f?.guest || f.guest.n !== g.c.n || f.room !== me.room) { gone(g); others.delete(id); } else { const a = f.guestP; if (!g.to && g.p.distanceTo(a) > .4) go(g, a.clone()); step(g, dt, t); } }
     if ((slow += dt) < 1) return; slow = 0;
     for (const f of friends.values()) if (f.guest && f.room === me.room && !others.has(f.id) && f.guestP.distanceTo(me.p) < 60) { const g = make(f.guest); g.p.copy(f.guestP); others.set(f.id, g); }
     const at = own() ? me.room : inNest() ? 'nest' : '', came = at && at !== was; was = at; if (!at || !S.kin.length || v) { roll = 0; return; }
     const l = pieces(), p = chance(l.length);
-    if (came && at.startsWith('nook') && now() - (S.kinv.p || 0) > 3 * 36e5) { const first = !S.kinv.p; S.kinv.p = now(); X.dirty(); if (!first && S.presents.length < 6 && Math.random() < p) { const c = who(l), g = gift(); S.presents.push({ g: g[0], n: c.n }); toast(`${c.n} dropped by while you were out, and left a present!`, 5000); touch(); net.send(X.profile()); return; } }
+    if (came && at.startsWith('nook') && now() - (S.kinv.p || 0) > 3 * 36e5) { const first = !S.kinv.p; S.kinv.p = now(); X.dirty(); if (!first && S.presents.length < 6 && Math.random() < p) { const c = who(l), g = gift(); S.presents.push({ g: g[0], n: c.n }); jot(`${c.n} dropped by while you were out, and left a present in your nest`); touch(); net.send(X.profile()); return; } }
     if (now() - (S.kinv.t || 0) < COOL) return; if (!S.kinv.t && (roll += 1) > 3 || came && Math.random() < p || (roll += 1) > 40 && !(roll = 0) && Math.random() < p * .4) arrive(who(l), l);
   }
   return { tick, acts, hello, arrive, bye, get v() { return v; }, away: n => v?.c.n === n, others, extra: () => v ? { guest: { ...v.c, love: 0, at: (v.to || v.p).toArray().map(x => +x.toFixed(1)) } } : {} };

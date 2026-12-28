@@ -157,7 +157,7 @@ export function makePlaced(X) {
   function put() {
     aim(); if (hold.no) return toast(hold.no); const { k, at, r, p } = hold, n = { u: p?.u || Math.random().toString(36).slice(2, 9), k, x: r2(at[0]), y: r2(at[1]), z: r2(at[2]), r: onWall(k) ? r2(hold.turn) : r };
     if (p) { letGo(); const i = S.placed.findIndex(x => x.u === p.u); if (i >= 0) S.placed[i] = n; } else { if (count(k) < 1 || full(n)) return letGo(); S.placed.push(n); if (!once(k)) change(k, -1); if (once(k) || count(k) < 1 || full(n)) letGo(); }
-    sfx.land(); burst(k[0] === 'h' ? 'puff' : 'star', V3(...at), 9, { size: .4 }); tell(); if (!S.showed) { S.showed = 1; toast('Your whole flock can see it. Menu, then Decorate, to move it or put it away', 6000); }
+    sfx.land(); burst(k[0] === 'h' ? 'puff' : 'star', V3(...at), 9, { size: .4 }); tell(); if (!S.showed) { S.showed = 1; toast('Your whole flock can see it. Tap your name, then Decorate, to move it or put it away', 6000); }
   }
   const busy = () => hold && [{ t: 'Put it here', go: put }, { t: 'Turn', go: () => { hold.r = (hold.r + 1) % 8; sfx.tap(); aim(); } }, { t: hold.p ? 'Leave it' : 'Done', go: () => { letGo(); sfx.tap(); sync(); } }];
 
