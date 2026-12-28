@@ -92,6 +92,7 @@ export class Town extends DurableObject {
   // Something a player did that the birds around them would notice
   on_did(ws, me, m) { const s = clip(m.what, 140); if (!s || !this.often(me.id + 'did', 6)) return; for (const id of this.around(me)) this.note(id, `${me.name}, right here: ${s}`); const d = this.get('did', []); d.push(`${me.name}: ${s}`); this.put('did', d.slice(-30)); }
   on_save(ws, me, m) { const o = this.things.get(m.id), k = clip(m.k, 40), v = JSON.stringify(m.v ?? null); if (!o || !k || v.length > 2000 || !this.often(me.id + 'save', 120)) return; const has = this.sql.exec('SELECT k FROM shared WHERE id = ?', o.id).toArray(); if (has.length >= 20 && !has.some(r => r.k === k)) return; this.sql.exec('INSERT OR REPLACE INTO shared VALUES (?, ?, ?)', o.id, k, v); this.all({ t: 'saved', id: o.id, k, v: m.v ?? null }, ws); }
+  on_purse(ws) { this.tell(ws, { t: 'purse', purse: this.purse() }); }
   on_wear(ws, me, m) { const o = this.things.get(m.id); if (o?.kind === 'hat') this.wear[me.id] = o.id; else delete this.wear[me.id]; this.put('wear', this.wear); this.all({ t: 'wear', wear: this.wear }); }
   on_put(ws, me, m) { const o = this.things.get(m.id); if (!o || !['live', 'down'].includes(o.state)) return; if (m.down) this.takeDown(o); else { o.state = 'live'; o.off = 0; this.keepThing(o); this.all({ t: 'thing', o: this.show(o) }); } }
   // Back to how it was before the last change
@@ -174,7 +175,7 @@ ${notes.length ? `What you remember:\n${notes.slice(-30).map(n => `- ${n.s} (${a
 
   // ---------- talking with you ----------
   line(id, p, me, s) { const k = `talk:${id}:${p.id}`, l = this.get(k, []); l.push({ t: Date.now(), me, s }); this.put(k, l.slice(-24)); }
-  on_open(ws, me, m) { if (CAST[m.to]) this.tell(ws, { t: 'talk', id: m.to, lines: this.get(`talk:${m.to}:${me.id}`, []).slice(-12).map(l => [l.me, l.s]) }); }
+  on_open(ws, me, m) { if (!CAST[m.to]) return; const w = this.who[m.to]; w.due = Math.max(w.due, Date.now() + 60e3 / this.speed); /* no walking off while you are still typing */ this.tell(ws, { t: 'talk', id: m.to, lines: this.get(`talk:${m.to}:${me.id}`, []).slice(-12).map(l => [l.me, l.s]) }); }
   async on_say(ws, me, m) {
     const id = m.to, c = CAST[id], text = clip(m.text, 500); if (!c || !text) return; const no = why => this.tell(ws, { t: 'reply', id, why });
     if (!this.often(me.id + 'say', 12)) return no('slow'); if (!this.may(1)) return no(this.claude ? Date.now() < this.rest ? this.why : 'spent' : 'off');
@@ -208,7 +209,7 @@ ${notes.length ? `What you remember:\n${notes.slice(-30).map(n => `- ${n.s} (${a
 
   // ---------- wishes ----------
   // A thing goes through: making (Claude is writing it), trying (a phone tests it), live. Or it ends as failed. down: taken away, and can be put back
-  show(o) { const { id, name, kind, note, by, npc, state, t, ver, want } = o, more = o.state === 'live' || o.state === 'down' ? { x: o.x, z: o.z, radius: o.radius, height: o.height, groups: o.groups, parts: o.parts, seats: o.seats, solids: o.solids, lamps: o.lamps, signs: o.signs, code: o.code, olds: o.olds || 0, off: o.off || 0 } : {}; return { id, name, kind, note, by, npc, state: state === 'trying' ? 'making' : state, t, ver, want: clip(want, 200), ...more }; }
+  show(o) { const { id, name, kind, note, by, npc, state, t, ver, want } = o, more = o.state === 'live' || o.state === 'down' ? { x: o.x, z: o.z, on: o.on, radius: o.radius, height: o.height, groups: o.groups, parts: o.parts, seats: o.seats, solids: o.solids, lamps: o.lamps, signs: o.signs, code: o.code, olds: o.olds || 0, off: o.off || 0 } : {}; return { id, name, kind, note, by, npc, state: state === 'trying' ? 'making' : state, t, ver, want: clip(want, 200), ...more }; }
   keepThing(o) { this.things.set(o.id, o); this.sql.exec('INSERT OR REPLACE INTO thing VALUES (?, ?, ?, ?)', o.id, o.t, o.state, JSON.stringify(o)); }
   takeDown(o, off = 0) { o.state = 'down'; o.off = off; this.keepThing(o); this.all({ t: 'thing', o: this.show(o) }); }
   wish(ask, old) {
@@ -219,7 +220,7 @@ ${notes.length ? `What you remember:\n${notes.slice(-30).map(n => `- ${n.s} (${a
     this.making.add(o.id); const old = o.old && this.things.get(o.old);
     try {
       if (!this.may(1)) throw new Sorry('no money left today');
-      const spec = x => JSON.stringify(Object.fromEntries(['name', 'kind', 'note', 'line', 'where', 'radius', 'height', 'groups', 'parts', 'seats', 'solids', 'lamps', 'signs', 'code'].map(k => [k, x[k]])));
+      const spec = x => JSON.stringify(Object.fromEntries(['name', 'kind', 'note', 'line', 'where', 'on', 'radius', 'height', 'groups', 'parts', 'seats', 'solids', 'lamps', 'signs', 'code'].map(k => [k, x[k]])));
       const ask = `${o.by} wished for this: ${o.want}\n\nThe neighbor who makes it: ${persona(o.npc)}${old ? `\n\nIt is a change to something that exists. Keep everything that was not asked about. This is how it is now:\n${spec(old)}` : ''}${this.things.size ? `\n\nAlready in the world, so make yours different: ${[...this.things.values()].filter(x => x.state === 'live').slice(-20).map(x => x.name).join(', ') || 'nothing yet'}.` : ''}${wrong ? `\n\nThis was your last try:\n${spec(o)}\n\nIt did not work:\n${wrong}\n\nSend the whole thing again with that put right.` : ''}`;
       const d = await this.claude({ kind: 'make', model: this.env.MAKE_MODEL, effort: 'medium', max: 40000, long: true, schema: THING, system: MAKER, messages: [{ role: 'user', content: ask }] });
       const [c, bad] = check(d); Object.assign(o, c); if (!c.parts.length) { o.sorry = c.line; throw new Sorry('cannot be made'); }

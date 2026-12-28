@@ -3,9 +3,9 @@
 import http from 'node:http';
 export const log = [];
 let n = 0; const pick = l => l[n++ % l.length];
-const GAZEBO = { name: 'Moon Swing', kind: 'thing', note: 'A swing under a moon that rocks when you ring the bell.', line: 'There. It only squeaks a little.', where: 'here', radius: 4, height: 0,
+const GAZEBO = { name: 'Moon Swing', kind: 'thing', note: 'A swing under a moon that rocks when you ring the bell.', line: 'There. It only squeaks a little.', where: 'here', on: 'land', radius: 4, height: 0,
   groups: ['swing 0 3.6 0', 'moon 0 5 0'],
-  parts: ['tube #8d5c33 - -2 1.7 0 0 0 .12 .12 4.2 .12 -', 'tube #8d5c33 - 2 1.7 0 0 0 -.12 .12 4.2 .12 -', 'tube #a9713f - 0 3.7 0 0 0 1.5708 .1 4 .1 -', 'box #ff9fbd #ffe0ea 0 -2.7 0 0 0 0 1.8 .16 .7 swing', 'tube #ffffff - -.7 -1.3 0 0 0 0 .04 2.7 .04 swing', 'tube #ffffff - .7 -1.3 0 0 0 0 .04 2.7 .04 swing', 'ball #ffe27a #fff6d0 0 0 0 0 0 0 .7 .7 .7 moon', 'small #ffd84d - 2.4 .5 1 0 0 0 .4 .5 .4 -'],
+  parts: ['tube #8d5c33 - -2 1.7 0 0 0 .12 .12 4.2 .12 -', 'tube #8d5c33 - 2 1.7 0 0 0 -.12 .12 4.2 .12 -', 'tube #a9713f - 0 3.7 0 0 0 1.5708 .1 4 .1 -', 'box #ff9fbd #ffe0ea 0 -2.7 0 0 0 0 1.8 .16 .7 swing', 'tube #ffffff - -.7 -1.3 0 0 0 0 .04 2.7 .04 swing', 'tube #ffffff - .7 -1.3 0 0 0 0 .04 2.7 .04 swing', 'ball #ffe27a! #fff6d0 0 0 0 0 0 0 .7 .7 .7 moon', 'small #ffd84d - 2.4 .5 1 0 0 0 .4 .5 .4 -'],
   seats: ['0 -2.6 0 swing'], solids: ['2.4 1 .4 .4 0 1'], lamps: ['0 5 0'], signs: ['0 2.2 .1 .6 Rings: 0'],
   code: `const swing = part('swing'), moon = part('moon'); let n = saved('rings', 0), k = 1;
 sign(0, 'Rings: ' + n);
@@ -13,7 +13,7 @@ onTick((dt, t) => { k = Math.max(.3, k - dt * .1); swing.rx = Math.sin(clock() *
 button('Ring the bell', b => { k = 2; n++; save('rings', n); sign(0, 'Rings: ' + n); sound('chime'); burst('star', 0, 4, 0, 6); give(3); });
 button('Launch me', () => { push(0, 14, 0); sound('boing'); });
 onSaved((key, v) => { if (key === 'rings') { n = v; sign(0, 'Rings: ' + n); } });` };
-const HAT = { name: 'Volcano Hat', kind: 'hat', note: 'A small volcano for your head.', line: 'Mind the lava.', where: 'here', radius: 1, height: 0, groups: [], parts: ['cone #6b4a3a #ff7a3a 0 1.4 0 0 0 0 .7 1.1 .7 -', 'small #ffb03a - 0 1.9 0 0 0 0 .22 .16 .22 -'], seats: [], solids: [], lamps: [], signs: [], code: '' };
+const HAT = { name: 'Volcano Hat', kind: 'hat', note: 'A small volcano for your head.', line: 'Mind the lava.', where: 'here', on: 'land', radius: 1, height: 0, groups: [], parts: ['cone #6b4a3a #ff7a3a 0 1.4 0 0 0 0 .7 1.1 .7 -', 'small #ffb03a - 0 1.9 0 0 0 0 .22 .16 .22 -'], seats: [], solids: [], lamps: [], signs: [], code: '' };
 export const broken = { once: false }; // set to make the first try of the next thing break when it runs
 function answer(b) {
   const text = b.messages.at(-1).content, props = Object.keys(b.output_config.format.schema.properties), low = text.toLowerCase();

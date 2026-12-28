@@ -19,7 +19,7 @@ One unit is about a meter. A bird stands about 1 tall. A bench seat is .7 high, 
 PARTS
 Each part is one string: "shape color top x y z rx ry rz sx sy sz group"
 - shape: ${SHAPES.join(', ')}. All are centered on x y z. ball, small (a ball with fewer sides), blob and rock have radius 1. cone, cone5 (six sides), tube, taper (narrower on top) and disc (a smooth cylinder) have radius 1 and height 1, standing up along y. box is 1 by 1 by 1. ring is a donut of radius 1 in the xy plane. So "box" with sx 2 is 2 wide, but "ball" with sx 2 is 4 wide.
-- color: like #ff9fbd. top: a second color that the first fades to at the top, or - for none. The color #8fd2ee looks like window glass and glows at night.
+- color: like #ff9fbd. top: a second color that the first fades to at the top, or - for none. The color #8fd2ee looks like window glass and glows at night. A color that ends in ! (like #ffe27a!) shines by itself: for moons, screens, neon, flames and lanterns.
 - rx ry rz: turns in radians. sx sy sz: how much the shape is stretched.
 - group: - for parts that never move. Give parts that should move together a short group name, and list the group in "groups" as "name x y z", the point it turns around. The positions of its parts are then measured from that point.
 Use up to ${MOST_PARTS} parts. 25 to 90 is usual for something nice.
@@ -27,6 +27,7 @@ Use up to ${MOST_PARTS} parts. 25 to 90 is usual for something nice.
 OTHER FIELDS
 - kind: "thing" stands in the world. "hat" is worn on the head (or as glasses and the like): then 1 unit is the radius of the head, the middle of the head is 0 0 0, the beak points to +z, the top of the head is y = 1, and only name, note, line and parts matter.
 - where: "here", or the id of a place if the wish names one or it clearly belongs there: ${Object.entries(PLACES).filter(([, p]) => !p.room).map(([id, p]) => `${id} (${p.name})`).join(', ')}.
+- on: "land", or "water" for boats, floats and the like; then y = 0 is the surface of the sea or a lake.
 - radius: how much room it needs around its middle, 1 to 14. height: 0 for on the ground, or up to 60 to have it float in the air.
 - seats: spots a bird can sit on, "x y z group" with y the top of the seat. If the group moves, the bird rides along.
 - solids: boxes birds cannot walk through and can stand on, "x z halfwidth halfdepth bottom top". Use them for walls, floors, platforms and big bodies. They never move. Leave out small things.
@@ -55,7 +56,7 @@ Whatever happens because of a button happens only on the phone of whoever presse
 Avoid real brands, real people and sexual content. If the wish cannot be done like this in any form worth having, leave parts empty and say why in "line".`;
 
 export const THING = shape({
-  name: str('Two to four words'), kind: oneOf(['thing', 'hat'], 'See above'), note: str('One sentence'), line: str('What the maker says'), where: str('"here" or a place id'),
+  name: str('Two to four words'), kind: oneOf(['thing', 'hat'], 'See above'), note: str('One sentence'), line: str('What the maker says'), where: str('"here" or a place id'), on: oneOf(['land', 'water'], 'What it stands on'),
   radius: { type: 'number', description: '1 to 14' }, height: { type: 'number', description: '0 to 60' },
   groups: { type: 'array', items: { type: 'string' } }, parts: { type: 'array', items: { type: 'string' } }, seats: { type: 'array', items: { type: 'string' } }, solids: { type: 'array', items: { type: 'string' } }, lamps: { type: 'array', items: { type: 'string' } }, signs: { type: 'array', items: { type: 'string' } },
   code: str('JavaScript, or ""'),
@@ -67,7 +68,7 @@ export function check(o) {
   const bad = [], w = s => String(s).trim().split(/\s+/), groups = [], names = new Set();
   for (const g of (o.groups || []).slice(0, 24)) { const p = w(g); if (p.length === 4 && /^[A-Za-z]\w{0,15}$/.test(p[0]) && nums(p.slice(1), 3)) { groups.push(p.join(' ')); names.add(p[0]); } else bad.push(`group "${g}" should be "name x y z"`); }
   const grp = (g, what) => { if (g !== '-' && !names.has(g)) bad.push(`${what} uses the group "${g}", which is not in groups`); };
-  const parts = (o.parts || []).map(s => { const p = w(s); if (p.length !== 13 || !SHAPES.includes(p[0]) || !/^#[0-9a-f]{6}$/i.test(p[1]) || !/^(-|#[0-9a-f]{6})$/i.test(p[2]) || !nums(p.slice(3, 12), 9)) bad.push(`part "${s}" should be "shape color top x y z rx ry rz sx sy sz group"`); else if (p.slice(3, 6).some(v => Math.abs(v) > 40) || p.slice(9, 12).some(v => Math.abs(v) > 30)) bad.push(`part "${s}" is too big or too far out`); else grp(p[12], `part "${s}"`); return p.join(' '); });
+  const parts = (o.parts || []).map(s => { const p = w(s); if (p.length !== 13 || !SHAPES.includes(p[0]) || !/^#[0-9a-f]{6}!?$/i.test(p[1]) || !/^(-|#[0-9a-f]{6})$/i.test(p[2]) || !nums(p.slice(3, 12), 9)) bad.push(`part "${s}" should be "shape color top x y z rx ry rz sx sy sz group"`); else if (p.slice(3, 6).some(v => Math.abs(v) > 40) || p.slice(9, 12).some(v => Math.abs(v) > 30)) bad.push(`part "${s}" is too big or too far out`); else grp(p[12], `part "${s}"`); return p.join(' '); });
   if (parts.length > MOST_PARTS) bad.push(`${parts.length} parts is too many, the most is ${MOST_PARTS}`);
   const list = (l, n, most, what, test) => (l || []).slice(0, most).map(s => { const p = w(s); if (!test(p)) bad.push(`${what} "${s}" should be "${n}"`); return p.join(' '); });
   const seats = list(o.seats, 'x y z group', 12, 'seat', p => p.length === 4 && nums(p.slice(0, 3), 3) && (grp(p[3], 'a seat'), true));
@@ -75,6 +76,6 @@ export function check(o) {
   const signs = list(o.signs, 'x y z size text', 4, 'sign', p => p.length > 4 && nums(p.slice(0, 4), 4)).map(s => s.slice(0, 90)), code = String(o.code || '').trim();
   if (code.length > MOST_CODE) bad.push(`the code is ${code.length} letters long, the most is ${MOST_CODE}`);
   const mid = (v, a, b, d) => Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : d;
-  return [{ name: clip(o.name, 32) || 'Something new', kind: o.kind === 'hat' ? 'hat' : 'thing', note: clip(o.note, 200), line: clip(o.line, 240), where: PLACES[o.where] && !PLACES[o.where].room ? o.where : 'here', radius: mid(o.radius, 1, 14, 4), height: mid(o.height, 0, 60, 0), groups, parts, seats, solids, lamps, signs, code: o.kind === 'hat' ? '' : code }, bad.slice(0, 12)];
+  return [{ name: clip(o.name, 32) || 'Something new', kind: o.kind === 'hat' ? 'hat' : 'thing', note: clip(o.note, 200), line: clip(o.line, 240), where: PLACES[o.where] && !PLACES[o.where].room ? o.where : 'here', on: o.on === 'water' ? 'water' : 'land', radius: mid(o.radius, 1, 14, 4), height: mid(o.height, 0, 60, 0), groups, parts, seats, solids, lamps, signs, code: o.kind === 'hat' ? '' : code }, bad.slice(0, 12)];
 }
 export { bool };
