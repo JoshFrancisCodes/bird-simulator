@@ -1,14 +1,14 @@
 // The DJ stage by the water at Ala Manu: who runs it, where it is, and the records. How a record is written: every line
 // has eight bars or repeats, 'x' is a hit, 'o' a soft one, '-' holds, '.' waits. Songs use steps of the scale, 1 is home.
-import { HX, HZ } from './hiland.js';
-export const STAGE = [HX + 5, HZ + 121.2], BOOTH = [STAGE[0], STAGE[1] + 5], DECK = [STAGE[0], STAGE[1] + 6.3], FLOOR = [4.5, 3.2]; // middle of the dance floor, the desk, where the DJ stands, half the size of the floor
+import { spotOf } from './hidata.js';
+export const STAGE = spotOf.bigisle(-82, -28), BOOTH = [STAGE[0], STAGE[1] + 5], DECK = [STAGE[0], STAGE[1] + 6.3], FLOOR = [4.5, 3.2]; // middle of the dance floor, the desk, where the DJ stands, half the size of the floor
 export const DJ_SPECIES = {
   shama: { name: 'White-rumped shama', latin: 'Copsychus malabaricus', npc: 1, hi: 1, likes: ['bug', 'berry'], eggs: ['#bfe0d8', 4], nest: 'Leaves and rootlets in a hole in a tree', fact: 'One of the best singers in the forest. It borrows bits of song from other birds and mixes them into its own.',
     fly: 14, dive: 1, breath: 12, call: [[1500, 2100, .1], [2100, 1700, .12], [1300, 1900, .08], [2400, 2400, .06], [1900, 1400, .16]],
     look: { s: .98, neck: .02, leg: .3, back: '#1c2140', belly: '#c8602a', head: '#1a1e3a', wing: '#232849', tip: '#12142a', tail: [1.15, .26], tailC: '#ffffff', beak: ['cone', '#15131a', 0, .2], legC: '#e8a8a0', chest: '#1c2140', patch: [['#ffffff', 0, .1, -.26, .16, .1, .14]], wingS: [.95, .46] } },
 };
 export const DJ_FOLK = [{ id: 'shimmy', name: 'DJ Shimmy', sp: 'shama', at: [DECK[0] + 2.7, DECK[1] + .5], far: 1, hi: 1, likes: 'berry', style: { hat: 'phones', feet: 'boogie.0' }, lines: ['Everybody in my family borrows songs from other birds. I just bought a table for it.', 'Do not look at the records. Look at the birds. Their feet tell you what to play next.', 'If two songs run at the same speed, nobody hears where one stops and the other starts. That is the whole magic.', 'My first party had one guest. It was a chicken. It was a GREAT party.', 'A good DJ plays what they asked for. A great DJ plays what they were about to ask for.'] }];
-export const DJ_HATS = [['mirrorball', 'Mirror ball', 0]], DJ_FROM = { mirrorball: 'Become a scratcher at DJ Shimmy\'s stage, by the water at Ala Manu' };
+export const DJ_HATS = [['mirrorball', 'Mirror ball', 0]], DJ_FROM = { mirrorball: 'Become a scratcher at DJ Shimmy\'s stage, on the sunset side of the Big Island' };
 
 // what a crowd can be in the mood for: [name, two colors]
 export const MOODS = { sunny: ['Sunny', '#ffb52e', '#ff7a4a'], dreamy: ['Dreamy', '#8f7bff', '#4fb8e6'], groovy: ['Groovy', '#ff5fa8', '#a04fe0'], wild: ['Wild', '#ff4438', '#ffcf2e'] };

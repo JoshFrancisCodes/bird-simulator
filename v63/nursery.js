@@ -11,7 +11,7 @@ import { JOBS } from './hijobs.js';
 import { YARD } from './extradata.js';
 import { R, rnd, pick, D, PI } from './jobkit.js';
 
-JOBS.nursery = ['Little Wings', 'topknot', ['Worm carrier', 'Nap helper', 'Chick sitter', 'Second parent', 'Everybody\'s favorite'], 'The yard on the home island, east of the Grand Oak', ['More chicks, and some run away', 'The propeller cap, and squabbles', 'Shadows in the sky', 'Eight chicks at once']];
+JOBS.nursery = ['Little Wings', 'topknot', ['Worm carrier', 'Nap helper', 'Chick sitter', 'Second parent', 'Everybody\'s favorite'], 'The yard on the home island, past the Blossom Grove', ['More chicks, and some run away', 'The propeller cap, and squabbles', 'Shadows in the sky', 'Eight chicks at once']];
 
 // The places in the yard, seen from its middle
 const BOWL = [-5.2, .4], BATH = [4.3, 3.2], NESTS = [[-1.4, -5.3], [.6, -5.7], [2.6, -5.2]], TOYS = [-3.9, -3.9], STUMP = [5, -2.2], GATE = [0, 7], RAD = 7.1;

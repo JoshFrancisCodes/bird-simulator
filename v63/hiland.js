@@ -18,7 +18,8 @@ export function chain(pts, x, z) {
 export const POND = [47, -92, 19, 14]; // Heʻeia fishpond on Oʻahu: middle, half width, half depth
 export const inPond = (x, z) => ((x - POND[0]) / POND[2]) ** 2 + ((z - POND[1]) / POND[3]) ** 2;
 export const ALEKOKO = [58, 40, 12]; // the fishpond on Kauaʻi
-export const PARK = { x0: -44.5, x1: -17, z0: 33.5, z1: 72, y: 3.12 }; // Turnstone Skatepark: its edges, and the height of the slab (park.js)
+export const PARK = { x0: -44.5, x1: -17, z0: 33.5, z1: 72, y: 3.12 }; // Turnstone Skatepark: its edges, and the height of the slab (park.js). It was drawn on Oʻahu, where a meadow is left,
+export const PARK_BY = [348, -86]; // and it stands this far away from there, on the north shore of Maui
 const KOOLAU = [[-72, -70], [-34, -50], [8, -30], [48, -10], [88, 18], [116, 44]], WAIANAE = [[-108, -46], [-102, 0], [-86, 42]], MANOA = [[35, 6], [31, 34], [30, 62]];
 
 function oahu(x, z) {
@@ -34,11 +35,12 @@ function oahu(x, z) {
   h = lerp(h, -4.6 + noise(x / 12, z / 12) * .8, smooth(37, 25, near(x, z, 90, -86))); // Kāneʻohe Bay
   h = Math.max(h, .1 - 3.4 * smooth(5, 13, near(x, z, 104, -74)) - 8 * smooth(13, 24, near(x, z, 104, -74))); // the sandbar: ankle deep
   h = Math.max(h, 3 * bump(x, z, 84, -98, 6.5) - 11 + 11.4 * smooth(17, 8, near(x, z, 84, -98))); // Moku o Loʻe
-  { const d = Math.max(PARK.x0 - x, x - PARK.x1, PARK.z0 - z, z - PARK.z1); if (d < 9) h = lerp(h, 2.95, smooth(9, 2, d)); } // level ground for the skatepark
+  { const d = Math.max(PARK.x0 - x, x - PARK.x1, PARK.z0 - z, z - PARK.z1); if (d < 9) h = lerp(h, 2.95, smooth(9, 2, d)); } // a level meadow, where the skatepark used to be
   { const e = inPond(x, z); h = lerp(h, 1.7, smooth(1.75, 1.45, e)); h = lerp(h, -1.7, smooth(1.02, .8, e)); }
   return h;
 }
-function maui(x, z) {
+const maui = (x, z) => { const a = x + 322 - PARK_BY[0], b = z + 24 - PARK_BY[1], d = Math.max(PARK.x0 - a, a - PARK.x1, PARK.z0 - b, b - PARK.z1), h = mauiWild(x, z); return d < 9 ? lerp(h, 2.95, smooth(9, 2, d)) : h; }; // level ground for the skatepark
+function mauiWild(x, z) {
   let h = 3 + noise(x / 20, z / 20) * 1.2, d = near(x, z, 34, 12); h += 58 * Math.exp(-((d / 31) ** 2)); h = lerp(h, 38 + noise(x / 5, z / 5) * 1.4 + 5 * bump(x, z, 30, 8, 2.6) + 4 * bump(x, z, 41, 15, 2.2), smooth(14, 8, d)); // Haleakalā and its crater
   h += (30 + Math.abs(noise(x / 6, z / 6)) * 9) * bump(x, z, -44, -14, 13); h += 17 * bump(x, z, -31, -4, 3); // the West Maui mountains and the needle
   return lerp(h, 2.4, smooth(17, 11, near(x, z, -60, 26)));
@@ -72,9 +74,10 @@ export const HISLES = [
 ].map(I => ({ ...I, x: I.x + HX, z: I.z + HZ, hi: 1 }));
 // Small rocks in the sea: x, z, width, height
 export const HROCKS = [[16, -160, 7, 13], [146, -46, 7, 9], [156, -60, 5, 7], [262, 132, 6, -5.5]];
-export function hiHeight(X, Z) {
+export const wildMaui = (X, Z) => { const M = HISLES[1]; return hiHeight(X, Z, { ...M, h: mauiWild }); }; // as it was before the skatepark, so that every tree keeps its place
+export function hiHeight(X, Z, as) {
   let h = -11; const x = X - HX, z = Z - HZ;
-  for (const I of HISLES) { const dx = X - I.x, dz = Z - I.z, d = Math.hypot(dx, dz); if (d > (I.wide || I.r + 34)) continue; if (I.own) { h = Math.max(h, I.h(dx, dz)); continue; } const a = Math.atan2(dz, dx), w = Math.sin(a * 3 + I.r) * 5 + Math.sin(a * 7) * 2.5; h = Math.max(h, lerp(I.h(dx, dz), -11, smooth(I.r - 18, I.r + 16, d + w))); }
+  for (let I of HISLES) { if (as?.id === I.id) I = as; const dx = X - I.x, dz = Z - I.z, d = Math.hypot(dx, dz); if (d > (I.wide || I.r + 34)) continue; if (I.own) { h = Math.max(h, I.h(dx, dz)); continue; } const a = Math.atan2(dz, dx), w = Math.sin(a * 3 + I.r) * 5 + Math.sin(a * 7) * 2.5; h = Math.max(h, lerp(I.h(dx, dz), -11, smooth(I.r - 18, I.r + 16, d + w))); }
   for (const [a, b, r, H] of HROCKS) { const d = near(x, z, a, b); if (d < r * 3) h = Math.max(h, (H + 11) * Math.exp(-((d / (r * 1.25)) ** 3)) - 11); } return h;
 }
 export const hiAt = (x, z) => inHawaii(x) ? HISLES.find(I => near(x, z, I.x, I.z) < I.r + 22) : undefined;

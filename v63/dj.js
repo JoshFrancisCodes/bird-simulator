@@ -12,7 +12,7 @@ import { STAGE, BOOTH, DECK, FLOOR, RECORDS, MOODS, ASK } from './djdata.js';
 import { makeMix, wrap } from './djmix.js';
 import { makeStage } from './djlook.js';
 
-JOBS.dj = ['Sunset Sound', 'shimmy', ['Crate carrier', 'Beat matcher', 'Scratcher', 'Party starter', 'Headliner'], 'DJ Shimmy, by the water at Ala Manu', ['A tempo slider: make two songs run at the same speed', 'Scratching, five songs, and the mirror ball hat', 'The big drop', 'Birds who do not say what they want, and six songs']];
+JOBS.dj = ['Sunset Sound', 'shimmy', ['Crate carrier', 'Beat matcher', 'Scratcher', 'Party starter', 'Headliner'], 'DJ Shimmy, on the sunset side of the Big Island', ['A tempo slider: make two songs run at the same speed', 'Scratching, five songs, and the mirror ball hat', 'The big drop', 'Birds who do not say what they want, and six songs']];
 
 const W = 360, H = 366, PADS = [['Clap', '#ff5f8a'], ['Horn', '#ffb52e'], ['Bird', '#2fc6a8'], ['Whoosh', '#8f6bff']], SLOW = 92, FAST = 130, ROUND = 48; // beats from one song to the next
 // What to play on the pads, four beats at a time: [beat, pad]. 4 is a scratch, which lasts two beats

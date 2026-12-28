@@ -1,12 +1,12 @@
 // Grass and small flowers around you in Hawaiʻi. Only the lawn near your bird exists; it is always the same blades in the same places.
 import * as THREE from '../vendor/three.module.min.js';
 import { LOOK } from './look.js';
-import { HISLES, HX, HZ, hiHeight, inPond } from './hiland.js';
+import { HISLES, HX, HZ, PARK_BY, hiHeight, inPond } from './hiland.js';
 import { SOLIDS } from './isles.js';
 
 const STEP = 1, R = 34, MAX = 2600, FMAX = 420, near = (x, z, a, b) => Math.hypot(x - a, z - b);
 // Paving, stages, paths and fields on Oʻahu, as boxes: middle x, z, half width, half depth
-const BARE = [[6, 92, 21, 9.5], [6, 104, 13, 4], [6, 109, 6.5, 6], [58, 101, 28, 1.7], [-52, 98, 24, 5], [48, 103, 4.4, 4.4], [-30.75, 52.75, 15, 20.5], [-42.6, 76.2, 3, 1.8], [-18.5, 107.4, 5, 2.4]];
+const BARE = [[6, 92, 21, 9.5], [6, 104, 13, 4], [6, 109, 6.5, 6], [58, 101, 28, 1.7], [-52, 98, 24, 5], [48, 103, 4.4, 4.4], [-30.75 + PARK_BY[0], 52.75 + PARK_BY[1], 15, 20.5], [-42.6 + PARK_BY[0], 76.2 + PARK_BY[1], 3, 1.8], [-18.5, 107.4, 5, 2.4]];
 const rnd = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
 export function makeMeadow(scene) {
@@ -25,7 +25,7 @@ export function makeMeadow(scene) {
   function grow(i, j) {
     const x = (i + rnd(i, j, 1)) * STEP, z = (j + rnd(i, j, 2)) * STEP, lx = x - HX, lz = z - HZ, I = HISLES.find(I => near(lx, lz, I.x - HX, I.z - HZ) < (I.wide || I.r)); if (!I) return null;
     const lush = Math.sin(x * .13 + Math.sin(z * .09) * 2) + Math.cos(z * .15 + x * .04); if (rnd(i, j, 3) > .62 + lush * .22) return null;
-    if (I.own && (BARE.some(([a, b, w, d]) => Math.abs(lx - a) < w && Math.abs(lz - b) < d) || inPond(lx, lz) < 1.8 || lz > 10 && lz < 76 && Math.abs(lx - (33 - (lz - 12) / 62 * 3 + Math.sin((lz - 12) / 62 * 9) * 1.6)) < 1.5)) return null;
+    if (BARE.some(([a, b, w, d]) => Math.abs(lx - a) < w && Math.abs(lz - b) < d) || I.own && (inPond(lx, lz) < 1.8 || lz > 10 && lz < 76 && Math.abs(lx - (33 - (lz - 12) / 62 * 3 + Math.sin((lz - 12) / 62 * 9) * 1.6)) < 1.5)) return null;
     const y = hiHeight(x, z); if (y < 1.35 || y > 40) return null; const ny = 1 / Math.hypot(1, hiHeight(x + .7, z) - y, hiHeight(x, z + .7) - y); if (ny < .8) return null;
     c.set(I.paint(y, ny, .5, x - I.x, z - I.z)); if (c.g < c.r * 1.25) return null; if (SOLIDS.some(s => Math.abs(x - s[0]) < s[2] + .3 && Math.abs(z - s[1]) < s[3] + .3 && s[4] < y + 1)) return null;
     const patch = Math.sin(x * .21 + 3) + Math.sin(z * .19 + x * .07), f = patch > .75 && rnd(i, j, 4) < .42; if (f) c.set(['#ffffff', '#ffd84d', '#ff8fb8', '#ffffff', '#ff7a5c'][Math.floor(rnd(Math.round(x / 14), Math.round(z / 14), 5) * 5)]); else c.multiplyScalar(.95 + rnd(i, j, 6) * .35);

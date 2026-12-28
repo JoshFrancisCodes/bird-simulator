@@ -12,7 +12,7 @@ import { rng } from './kit.js';
 const R = Math.random, rnd = n => R() * n | 0, pick = l => l[rnd(l.length)], D = Math.hypot, STEPS = [0, 14, 36, 70, 120];
 // [name, who runs it, the five ranks, where, what it is, what each rank after the first brings]
 export const JOBS = {
-  ice: ['Snowcap Shave Ice', 'kolohe', ['Ice shaver', 'Syrup hand', 'Topping bird', 'Rainbow maker', 'Snowcap legend'], 'On the beach road in Waikīkī', ['Three syrups in one cone', 'Mochi and condensed milk', 'They say it once, you remember', 'The hat, and the apron']],
+  ice: ['Snowcap Shave Ice', 'kolohe', ['Ice shaver', 'Syrup hand', 'Topping bird', 'Rainbow maker', 'Snowcap legend'], 'At Big Wave Beach, on the north shore of Oʻahu', ['Three syrups in one cone', 'Mochi and condensed milk', 'They say it once, you remember', 'The hat, and the apron']],
   pond: ['Heʻeia fishpond', 'kai', ['Stone carrier', 'Limu puller', 'Gate helper', 'Wall builder', 'Pond keeper'], 'At Heʻeia, near Kāneʻohe', ['More limu, better pay', 'Barracuda at the gate', 'Two tides in one', 'The hat, and the keeper\'s vest']],
   lei: ['Lei stand', 'rose', ['Flower sorter', 'String holder', 'Lei maker', 'Pattern bird', 'Lei master'], 'Tūtū Rose in Waikīkī', ['Orchid and white ginger', 'Lokelani and lehua', 'Mokihana and kukui', 'Maile and pīkake, and the hat']],
   joe: ['Kona coffee', 'joe', ['Cherry picker', 'Bean dryer', 'Roaster', 'Cupper', 'Coffee boss'], 'Above Kona, on the Big Island', ['Fuller bushes', 'Medium roast orders', 'Dark roast orders', 'The hat']],

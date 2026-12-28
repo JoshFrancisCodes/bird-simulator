@@ -8,7 +8,7 @@ import { SPECIES } from './data.js';
 import { JOBS } from './hijobs.js';
 import { board, finger, disc, box, line, text, snap, forget, R, rnd, pick, D, PI, INK } from './jobkit.js';
 
-JOBS.clinic = ['Feather Clinic', 'opal', ['Blanket holder', 'Helper', 'Healer', 'Doctor', 'Chief of feathers'], 'In Kāneʻohe, by the fishpond', ['Broken wings and tangled line', 'The nurse cap, and things that were swallowed', 'Colds, and a fourth patient', 'The hardest patients']];
+JOBS.clinic = ['Feather Clinic', 'opal', ['Blanket holder', 'Helper', 'Healer', 'Doctor', 'Chief of feathers'], 'On the quiet west side of Kauaʻi', ['Broken wings and tangled line', 'The nurse cap, and things that were swallowed', 'Colds, and a fourth patient', 'The hardest patients']];
 
 // What can be wrong: [its name, the tool that shows it, where on the bird, what you find, the rank you need]
 const ILL = {

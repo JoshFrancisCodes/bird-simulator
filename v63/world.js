@@ -3,9 +3,9 @@ import { makeMeadow } from './meadow.js';
 import { LOOK, landMesh, seaMesh, skyDome } from './look.js';
 import { FOOD, STUFF } from './data.js';
 import { ISLES, MORE, isleHeight, buildFar, buildIsle, strayItems } from './isles.js';
-import { PROJECT_ART } from './projects.js';
+import { PROJECT_ART, PROJECT_AT } from './projects.js';
 import { HBUILD } from './hawaii.js';
-import { parkAt } from './park.js';
+import { parkAt, inPark } from './park.js';
 import { inHawaii, hiHeight, seaOf, SEAS } from './hiland.js';
 
 export const SIZE = 560, HOME = 210, OAK = [0, -34], PARLOUR = [-19, -17], STUMP = [10, -19.5], RING = [21, -7], DAY = 600;
@@ -119,7 +119,7 @@ export class World {
     for (let i = 0; i < 8; i++) { const a = i * .785; ms.add(G.disc, i % 2 ? '#ffd76b' : '#ff9d73', { at: [rx + Math.cos(a) * 2.6, ry + .03, rz + Math.sin(a) * 2.6], s: [.95, .08, .95] }); } ms.add(G.disc, '#ff6f8e', { at: [rx, ry + .04, rz], s: [1.3, .1, 1.3] });
     const o = ms.mesh(PROP); o.receiveShadow = true; this.scene.add(o); this.signs = [];
     for (const [t, [x, z], h] of [['Jobs', STUMP, 3.9], ['Preen Parlour', PARLOUR, 4.2], ['Dance ring', RING, 3], ['The Grand Oak', [0, -29], 5]]) { const s = label(t, { bg: 'rgba(59,31,63,.85)', color: '#fff' }); s.position.set(x, height(x, z) + h, z); s.scale.multiplyScalar(1.7); this.scene.add(s); this.signs.push(s); }
-    this.builds = PROJECT_ART.map(f => { const g = new THREE.Group(), m = new Mesher(); f(m, g, this); const k = m.mesh(); k.receiveShadow = true; g.add(k); g.visible = false; this.scene.add(g); return g; });
+    this.builds = PROJECT_ART.map((f, i) => { const g = new THREE.Group(), m = new Mesher(); g.userData.at = PROJECT_AT[i]; f(m, g, this); const k = m.mesh(); k.receiveShadow = true; g.add(k); g.visible = false; this.scene.add(g); return g; });
   }
   plants() {
     const r = rng(21), dummy = new THREE.Object3D(), c = new THREE.Color();
@@ -168,7 +168,7 @@ export class World {
   }
   // p: part of the day from 0 to 1. Sunrise is at 0, and night runs from .72 to 1.
   update(now, cam, me, dt) {
-    for (const s of this.signs) { const d = s.position.distanceTo(cam.position); s.visible = d > 9 && d < 46; if (s.visible) s.material.opacity = Math.min(1, (46 - d) / 12); } const T = now / 1000; this.water.position.set(Math.round(cam.position.x / 10) * 10, 0, Math.round(cam.position.z / 10) * 10); for (const g of this.zones) g.visible = !this.indoor && Math.hypot(me.x - g.userData.x, me.z - g.userData.z) < g.userData.reach;
+    for (const s of this.signs) { const d = s.position.distanceTo(cam.position); s.visible = d > 9 && d < 46; if (s.visible) s.material.opacity = Math.min(1, (46 - d) / 12); } const T = now / 1000; this.water.position.set(Math.round(cam.position.x / 10) * 10, 0, Math.round(cam.position.z / 10) * 10); for (const g of this.builds) { const q = g.userData.at; g.visible = !!g.userData.done && (!q || Math.hypot(me.x - q[0], me.z - q[1]) < 260); } for (const g of this.zones) g.visible = !this.indoor && Math.hypot(me.x - g.userData.x, me.z - g.userData.z) < g.userData.reach;
     for (const f of this.movers) f(T % 1e5, T); this.meadow.tick(me, !this.indoor && inHawaii(me.x)); const p = this.day = (T / DAY + .12) % 1; this.time.value = T % 1000;
     let i = 0; while (i < SKY.length - 2 && SKY[i + 1][0] <= p) i++; const A = SKY[i], B = SKY[i + 1], t = smooth(A[0], B[0], p), mix = (o, k) => o.set(A[k]).lerp(tmpC.set(B[k]), t);
     mix(LOOK.uSkyA.value, 1); mix(LOOK.uSkyB.value, 2); mix(this.sun.color, 3); this.sun.intensity = lerp(A[4], B[4], t); this.hemi.intensity = lerp(A[5], B[5], t); mix(this.hemi.color, 6);
@@ -181,7 +181,7 @@ export class World {
     { const s = seaOf(me.x); this.clouds.position.set(s.x, 0, s.z); } this.cloudM.material.color.set('#ffffff').lerp(this.sun.color, .45).multiplyScalar(lerp(1, .2, n)); this.clouds.rotation.y = T * .0025 % 6.2832; this.gulls.forEach((g, k) => { const c = k < 8 ? 1 : -1, s = T * .16 * c + (k % 8) * .11, R = k < 8 ? 46 : 78, w = Math.sin(T * 7 + k); g.position.set(Math.cos(s) * R + (k < 8 ? 10 : -20) + seaOf(me.x).x, 34 + (k % 8 % 3) * 2 + c * 5, Math.sin(s) * R + (k % 2) * 3); g.rotation.y = -s + (c > 0 ? 0 : Math.PI); g.scale.y = 1.3 + w * 2.4; });
     this.builds[1].children.forEach(o => { if (o.isPoints) o.material.opacity = .35 + n * .65; });
   }
-  ground(x, z) { const h = height(x, z); if (x > 1450 && x < 1486 && z > 30 && z < 76) { const p = parkAt(x, z); if (p) return Math.max(h, p.h); } return h; }
+  ground(x, z) { const h = height(x, z); if (inPark(x, z, 2)) { const p = parkAt(x, z); if (p) return Math.max(h, p.h); } return h; }
   // Hawaiʻi is only built once you are on the way there
   nextHi(p) { const l = HBUILD.filter(b => !b.done && (!p || Math.hypot(b.x - p.x, b.z - p.z) < p.reach)); if (l[0]) { l[0].done = 1; l[0].build(this); } return l.length > 1; }
   hiNear({ x, z }, reach) { while (this.nextHi({ x, z, reach })); }
