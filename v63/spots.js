@@ -8,7 +8,7 @@ export const CASINO = [372, 20], WHEEL = [63, 376], BAND = [-44, 90], ROCKET = [
 // Hawaiʻi: the middle of the shoe store, and the shave ice stand
 export const KICKS = spotOf.bigisle(84, 11.5), ICE = spotOf.oahu(-56, -104);
 
-// What used to stand somewhere else before version 61: [old middle, half width, half depth, new middle]
+// What used to stand somewhere else before version 63: [old middle, half width, half depth, new middle]
 const O = spotOf.oahu, MID = [(PARK.x0 + PARK.x1) / 2, (PARK.z0 + PARK.z1) / 2];
 const MOVED = (YARD, CLINIC, STAGE) => [[[23.7, -41.8], 6, 6, CASINO], [[-2, -57], 9, 3, WHEEL], [[9, -51], 5, 5, BAND], [[-21, -31], 2.6, 2.6, ROCKET], [[52, -34], 8.5, 8.5, YARD],
   [O(33, -60), 6, 4, CLINIC], [O(5, 121.2), 6.5, 8.5, STAGE], [O(37, 101), 3, 2.6, ICE], [O(...MID), 15, 21, [HX + MID[0] + PARK_BY[0], MID[1] + PARK_BY[1]]]];

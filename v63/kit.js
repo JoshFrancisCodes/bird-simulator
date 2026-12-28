@@ -38,9 +38,13 @@ export const SOFT = new THREE.MeshLambertMaterial({ vertexColors: true, side: TH
 export const FLAT = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
 
 // Leaves and branches between the camera and your bird turn into a see-through screen
-export const cut = { value: 5 };
-const seeThrough = (o, sway, floors) => { const m = new THREE.MeshLambertMaterial(o); m.onBeforeCompile = s => { dressUp(s, sway); s.uniforms.uCut = cut; s.fragmentShader = 'uniform float uCut;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-  if (vViewPosition.z < uCut - .9${floors ? ' && !(vW.y < cameraPosition.y && dot(normalize(vNormal), (viewMatrix * vec4(0., 1., 0., 0.)).xyz) > .8)' : ''}) { float k = length(vViewPosition.xy) / (.9 + vViewPosition.z * .22); if (k < 1. || vViewPosition.z < 1.2) { vec2 g = mod(floor(gl_FragCoord.xy), 4.); if (k < .72 || mod(g.x + g.y * 2., 4.) > 0.) discard; } }`); }; m.customProgramCacheKey = () => 'see' + (sway ? 1 : 0) + (floors ? 'f' : ''); return m; };
+export const cut = { value: 5 }, feet = { value: new THREE.Vector4() }; // feet: where your bird is, and 1 when there is a roof under it
+const BETWEEN = `
+// Only what comes between the camera and the bird may open up. A roof or floor you stand on or fly over never does
+bool solidHere() { if (cameraPosition.y < uFeet.y) return false; if (vW.y < uFeet.y + .06) return true; vec3 n = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), b = (viewMatrix * vec4(uFeet.x, uFeet.y + .3, uFeet.z, 1.)).xyz + vViewPosition; return abs(dot(n, viewMatrix[1].xyz)) > .35 && (uFeet.w > .5 && vW.y < min(cameraPosition.y, uFeet.y + 2.6) || dot(n, vViewPosition) * dot(n, b) > 0.); }
+`;
+const seeThrough = (o, sway, floors) => { const m = new THREE.MeshLambertMaterial(o); m.onBeforeCompile = s => { dressUp(s, sway); s.uniforms.uCut = cut; s.uniforms.uFeet = feet; s.fragmentShader = 'uniform float uCut;uniform vec4 uFeet;\n' + s.fragmentShader.replace('void main() {', BETWEEN + 'void main() {').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+  if (vViewPosition.z < uCut - .9${sway ? '' : ' && !solidHere()'}${floors ? ' && !(vW.y < cameraPosition.y && dot(normalize(vNormal), (viewMatrix * vec4(0., 1., 0., 0.)).xyz) > .8)' : ''}) { float k = length(vViewPosition.xy) / (.9 + vViewPosition.z * .22); if (k < 1. || vViewPosition.z < 1.2) { vec2 g = mod(floor(gl_FragCoord.xy), 4.); if (k < .72 || mod(g.x + g.y * 2., 4.) > 0.) discard; } }`); }; m.customProgramCacheKey = () => 'see' + (sway ? 1 : 0) + (floors ? 'f' : ''); return m; };
 export const TREE = seeThrough({ vertexColors: true, flatShading: true }, 1), PROP = seeThrough({ vertexColors: true, side: THREE.DoubleSide }), FLOORS = seeThrough({ vertexColors: true, side: THREE.DoubleSide }, 0, 1); // FLOORS: what you stand on stays
 
 // Shapes used again and again

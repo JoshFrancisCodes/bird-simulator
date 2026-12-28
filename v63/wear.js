@@ -1,6 +1,8 @@
-// Clothes for birds: what there is, how the cloth is printed and how it sits on you. Leaf file: it only knows kit.js and shoes.js.
+// Clothes for birds: what there is, how the cloth is printed and how it sits on you. What you design and sew yourself is in sewcloth.js. This file only knows leaf files.
 import { THREE, Mesher, G, SOFT, stick, hash } from './kit.js';
 import { cleanShoe } from './shoes.js';
+import { SHAPES, CLOTHS, HAS } from './sewdata.js';
+import { isSewn, designOf, plainName, sewnCloth, sewnMat, inkOf, badge } from './sewcloth.js';
 
 const PI = Math.PI, sin = Math.sin, cos = Math.cos;
 // [id, name, cut, print, price, shop, colors [name, cloth, ink, ink 2], { lvl: chapter or rank needed, story }]
@@ -44,10 +46,10 @@ export const WEAR = [
   W('kihei', 'The Finished Kīhei', 'kihei', 'kapa', 0, 'prize', [['Kapa', '#ecd8b0', '#5b2f26', '#c98a3a']], { how: 'Finish The Blank Kapa' }),
 ];
 export const wearOf = k => { const [id, c] = String(k || '').split('.'), w = WEAR.find(x => x.id === id); return w && { w, c: Math.min(w.cols.length - 1, Math.max(0, c | 0)), col: w.cols[Math.min(w.cols.length - 1, Math.max(0, c | 0))] }; };
-export const wearName = k => { if (/^mine/.test(k || '')) return 'Your own kapa'; const o = wearOf(k); return o ? `${o.w.name}${o.w.cols.length > 1 ? ` in ${o.col[0]}` : ''}` : ''; };
+export const wearName = k => { if (/^mine/.test(k || '')) return 'Your own kapa'; if (isSewn(k)) return plainName(designOf(k)); const o = wearOf(k); return o ? `${o.w.name}${o.w.cols.length > 1 ? ` in ${o.col[0]}` : ''}` : ''; };
 export const LEIS = [['ilima', 'ʻIlima lei', ['#ffb52e', '#ffc93c']], ['plumeria', 'Plumeria lei', ['#ffffff', '#ffe27a']], ['orchid', 'Orchid lei', ['#b765d6', '#ead0ff']], ['ginger', 'White ginger lei', ['#ffffff', '#e8f4d0']], ['lokelani', 'Lokelani lei', ['#ff7fa8', '#ffa9c4']], ['lehua', 'Lehua lei', ['#e8283c', '#ff5a4a']], ['mokihana', 'Mokihana lei', ['#6a4a9a', '#4f8f5a']], ['kukui', 'Kukui nut lei', ['#3a2a24', '#5b4034']], ['maile', 'Maile lei', ['#3f7f46', '#6fae5a']], ['pikake', 'Pīkake lei', ['#fffaf0', '#f4ecd8']]];
 // Somebody else's phone may send anything, so only known things get through
-export function cleanWear(s, o) { const f = cleanShoe(s.feet); if (f) o.feet = f; if (typeof s.top === 'string') { if (/^mine\.[0-9a-z]{25}$/.test(s.top)) o.top = s.top; else if (/^[a-z]+\.\d$/.test(s.top) && wearOf(s.top)) o.top = s.top; } if (LEIS.some(l => l[0] === s.lei)) o.lei = s.lei; return o; }
+export function cleanWear(s, o) { const f = cleanShoe(s.feet); if (f) o.feet = f; if (typeof s.top === 'string') { if (/^mine\.[0-9a-z]{25}$/.test(s.top)) o.top = s.top; else if (isSewn(s.top)) o.top = s.top; else if (/^[a-z]+\.\d$/.test(s.top) && wearOf(s.top)) o.top = s.top; } if (LEIS.some(l => l[0] === s.lei)) o.lei = s.lei; return o; }
 
 // ---- prints. Each is drawn once on a small cloth that repeats ----
 export const DYES8 = [['Undyed', '#ecd8b0'], ['Noni yellow', '#e0b13a'], ['Noni red', '#b8433a'], ['Kukui brown', '#6b3a2a'], ['ʻUkiʻuki blue', '#4f7f9a'], ['ʻŌhelo pink', '#d98a86'], ['ʻAlaea red earth', '#a8553a'], ['Charcoal black', '#2f2724']];
@@ -96,17 +98,18 @@ const PR = {
 };
 const cloths = new Map();
 export function weave(key) { // the picture of a cloth
+  if (isSewn(key)) return sewnCloth(designOf(key));
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
   if (/^mine/.test(key)) { x.save(); x.scale(1, 256 / 192); drawMine(x, key); x.restore(); } else { const o = wearOf(key), [, a, b, d] = o.col; x.fillStyle = a; x.fillRect(0, 0, 256, 256); PR[o.w.print](x, a, b, d); } return c;
 }
 export function cloth(key) { // a material, kept for the next bird in the same thing
   let m = cloths.get(key); if (m) return m; const c = weave(key);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1); t.anisotropy = 4; m = new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide }); m.canvas = c; if (cloths.size > 60) { const [k, old] = cloths.entries().next().value; old.map.dispose(); old.dispose(); cloths.delete(k); } cloths.set(key, m); return m;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1); t.anisotropy = 4; m = isSewn(key) ? sewnMat(designOf(key), t) : new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide }); m.canvas = c; if (cloths.size > 60) { const [k, old] = cloths.entries().next().value; old.map.dispose(); old.dispose(); cloths.delete(k); } cloths.set(key, m); return m;
 }
 const shade = (c, k) => '#' + new THREE.Color(c).lerp(new THREE.Color(k > 0 ? '#ffffff' : '#000000'), Math.abs(k)).getHexString();
 // A tube of cloth around the body: from the neck (small a) to the hem (big b). k makes it wider, flare opens the hem, wave folds it
-function shell(a, b, { k = 1, flare = 0, wave = 0, n = 0, from = 0, to = PI * 2, puff = 0, tuck = 0 } = {}) {
-  const P = [], U = [], I = [], cu = 40, cv = 14; for (let j = 0; j <= cv; j++) for (let i = 0; i <= cu; i++) { const t = j / cv, th = a + (b - a) * t, ph = from + (to - from) * i / cu, open = flare * t * t, r = sin(Math.min(th, 1.75)) * .385 * k + open + wave * t * sin(ph * n) + puff * Math.abs(sin(t * PI * 4)); let y = -cos(ph) * r - .02, z = .03 + .6 * cos(th) - open * .35; if (tuck && y < 0) y *= 1 - tuck * t; P.push(sin(ph) * r, y, z); U.push(i / cu * (to - from) / (PI * 2), 1 - t); if (i < cu && j < cv) { const p = j * (cu + 1) + i, q = p + cu + 1; I.push(p, q, p + 1, p + 1, q, q + 1); } }
+function shell(a, b, { k = 1, flare = 0, wave = 0, n = 0, from = 0, to = PI * 2, puff = 0, tuck = 0, wob = 0 } = {}) {
+  const P = [], U = [], I = [], cu = 40, cv = 14; for (let j = 0; j <= cv; j++) for (let i = 0; i <= cu; i++) { const t = j / cv, th = a + (b - a) * t, ph = from + (to - from) * i / cu, open = flare * t * t, r = sin(Math.min(th, 1.75)) * .385 * k + open + wave * t * sin(ph * n) + puff * Math.abs(sin(t * PI * 4)) + wob * t * t * sin(ph * 3 + 1); let y = -cos(ph) * r - .02, z = .03 + .6 * cos(th) - open * .35; if (tuck && y < 0) y *= 1 - tuck * t; P.push(sin(ph) * r, y, z); U.push(i / cu * (to - from) / (PI * 2), 1 - t); if (i < cu && j < cv) { const p = j * (cu + 1) + i, q = p + cu + 1; I.push(p, q, p + 1, p + 1, q, q + 1); } }
   const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
 const CUT = { // neck, hem, sleeve length 0 to 1, and the rest
@@ -115,18 +118,28 @@ const CUT = { // neck, hem, sleeve length 0 to 1, and the rest
   vest: { a: .68, b: 1.98, sl: 0, k: 1.03, open: .3, pocket: 1 }, rash: { a: .5, b: 1.95, sl: 1, k: .99 }, apron: { a: .8, b: 2.1, sl: 0, k: 1.05, apron: 1 }, kihei: { a: .62, b: 2.3, sl: 0, k: 1.08, flare: .07, kihei: 1 },
 };
 const mineCut = CUT.kihei;
-const lookOf = key => { if (/^mine/.test(key)) { const d = mineOf(key); return { cut: mineCut, c: DYES8[d.bg][1], c2: DYES8[3][1] }; } const o = wearOf(key); return o && { cut: CUT[o.w.cut], c: o.col[1], c2: o.col[2] || shade(o.col[1], -.22) }; };
+// Your own design, turned into the same words as CUT
+function sewnCut(d) {
+  const f = CLOTHS[d.fb], q = { k: 1, sl: 0, ...SHAPES[d.sh][1] }, [neck, sleeve, front] = HAS[d.sh]; q.b = Math.min(2.42, q.b + [d.sh === 2 ? -.2 : -.27, 0, .17][d.ln]); q.k *= [.985, 1.03, 1.11][d.ft];
+  if (neck) { if (d.nk === 1) q.a += .13; if (d.nk === 2) q.vee = 1; if (d.nk === 3) q[d.sh === 4 || d.sh === 5 ? 'lapel' : 'collar'] = 1; if (d.nk === 4) q.turtle = 1; if (d.nk === 5) q.hood = 1; if (d.nk === 6) q.frill = 1; if (d.nk === 7) q.neckbow = 1; }
+  if (sleeve) { q.sl = [0, .32, .52, 1, .42, .95][d.sl]; q.sleeve = d.sl; } if (front) { if (d.fr === 3) q.open = .3; else if (d.fr) q.open = 0; q.buttons = d.fr === 1; q.zip = d.fr === 2; if (!d.fr && q.open) q.buttons = d.sh === 5; }
+  if (d.hm === 1) q.flare = (q.flare || 0) + .11; if (d.hm === 3) { q.flare = (q.flare || 0) + .07; q.wave = .024; q.n = 22; } if (d.hm === 2) q.ruffle = 1; if (d.hm === 4) q.fringe = 1;
+  if (q.flare) { q.flare *= .7 + f.drape * .11; if (f.drape > 2 && d.hm !== 3) { q.wave = (q.wave || .008) + f.drape * .0025; q.n = q.n || 9; } } if (f.id === 'quilted') { q.puff = .034; q.k *= 1.05; } if (/woolknit|fleece|tweed/.test(f.id)) q.k *= 1.02;
+  q.chest = d.ex === 1; if (d.ex === 2) q.pocket = 1; if (d.ex === 3) q.sash = 1; q.badge = d.ex === 4; q.flowers = d.ex === 5; q.bigbow = d.ex === 6; q.braid = d.ex === 7; if (d.sh === 1 && !d.sl) q.straps = d.nk === 0; q.wob = d.q < 3 ? (3 - d.q) * .02 : 0; q.trim = inkOf(d.tc); q.own = d; return q; // a hasty hem hangs a little crooked
+}
+const lookOf = key => { if (isSewn(key)) { const d = designOf(key); return { cut: sewnCut(d), c: inkOf(d.c0), c2: inkOf(d.tc) }; } if (/^mine/.test(key)) { const d = mineOf(key); return { cut: mineCut, c: DYES8[d.bg][1], c2: DYES8[3][1] }; } const o = wearOf(key); return o && { cut: CUT[o.w.cut], c: o.col[1], c2: o.col[2] || shade(o.col[1], -.22) }; };
 // Everything around the body, in body measures. neck is how long the neck is
 export function garment(key, neck = .08) {
-  const L = lookOf(key), g = new THREE.Group(); if (!L) return g; const { cut: q, c, c2 } = L, mat = cloth(key), add = geo => { const o = new THREE.Mesh(geo, mat); o.castShadow = true; g.add(o); return o; }, m = new Mesher(), dk = shade(c, -.16);
+  const L = lookOf(key), g = new THREE.Group(); if (!L) return g; const { cut: q, c, c2 } = L, mat = cloth(key), add = geo => { const o = new THREE.Mesh(geo, mat); o.castShadow = true; g.add(o); return o; }, m = new Mesher(), dk = q.trim || shade(c, -.16);
   const at = (th, ph, k = 1.01) => { const r = sin(Math.min(th, 1.75)) * .385 * (q.k || 1) * k; return [sin(ph) * r, -cos(ph) * r - .02, .03 + .6 * cos(th)]; }; // ph 0 is the belly, PI the back
   if (q.apron) { add(shell(q.a, q.b, { ...q, from: -1.5, to: 1.5 })); for (const k of [1, -1]) stick(m, at(q.a, k * 1.4), [k * .16, .3, .3], .02, c2, G.tube); stick(m, at(1.4, 1.5), at(1.4, PI, 1.02), .02, c2, G.tube); stick(m, at(1.4, -1.5), at(1.4, -PI, 1.02), .02, c2, G.tube); }
   else if (q.kihei) { add(shell(q.a, q.b, { ...q, from: .5, to: PI * 1.72 })); m.add(G.ball, dk, { at: at(q.a + .22, .62, 1.12), s: [.07, .06, .07] }); m.add(G.ball, c, { at: [at(q.a + .3, .62, 1.12)[0] + .05, at(q.a + .3, .62)[1] - .09, at(q.a + .3, .62)[2]], rot: [0, 0, .5], s: [.035, .1, .06] }); }
+  else if (q.bib) { add(shell(q.a, q.b, q)); add(shell(.74, q.a + .04, { k: q.k * 1.01, from: -.95, to: .95 })); for (const k of [1, -1]) { stick(m, at(.76, k * .8, 1.02), [k * .17, .3, .24], .03, dk, G.tube); stick(m, [k * .17, .3, .24], at(1.32, PI - k * .5, 1.03), .03, dk, G.tube); m.add(G.small, '#ffd84d', { at: at(.8, k * .78, 1.05), s: .034 }); } m.add(G.box, dk, { at: at(1.02, 0, 1.03), rot: [.75, 0, 0], s: [.2, .02, .15] }); }
   else add(shell(q.a, q.b, { ...q, from: q.open || 0, to: PI * 2 - (q.open || 0) }));
   const ring = (th, r, w, col, k = 1) => m.add(G.ring, col, { at: [0, -.02, .03 + .6 * cos(th)], s: [sin(Math.min(th, 1.75)) * .385 * k + r, sin(Math.min(th, 1.75)) * .385 * k + r, w] });
-  if (!q.apron && !q.kihei && !q.belt && !q.open) ring(q.b, (q.flare || 0), .035, dk, (q.k || 1) * .985);
+  if (!q.own && !q.apron && !q.kihei && !q.belt && !q.open) ring(q.b, (q.flare || 0), .035, dk, (q.k || 1) * .985);
   if (q.turtle) m.add(G.ring, dk, { at: [0, .2 + neck * .3, .33], rot: [PI / 2 - .6, 0, 0], s: [.2 * q.turtle, .2 * q.turtle, .34] });
-  if (q.belt) { const th = q.belt === .5 ? 1.42 : q.a; if (!q.open) ring(th, .006, .06, q.belt === .5 ? shade(c, .3) : dk, q.k || 1); else { ring(1.5, .01, .07, c2, q.k); m.add(G.box, '#ffd84d', { at: at(1.5, 0, 1.06), s: [.09, .09, .06] }); } }
+  if (q.belt && !q.own) { const th = q.belt === .5 ? 1.42 : q.a; if (!q.open) ring(th, .006, .06, q.belt === .5 ? shade(c, .3) : dk, q.k || 1); else { ring(1.5, .01, .07, c2, q.k); m.add(G.box, '#ffd84d', { at: at(1.5, 0, 1.06), s: [.09, .09, .06] }); } }
   if (q.straps) for (const k of [1, -1]) stick(m, at(q.a, k * 1.9), [k * .13, .3, .22], .018, dk, G.tube);
   if (q.collar) for (const k of [1, -1]) m.add(G.box, shade(c, .12), { at: [k * .13, .06 + neck * .2, .5], rot: [-.5, k * .5, k * .55], s: [.17, .03, .12] });
   if (q.lapel) for (const k of [1, -1]) m.add(G.box, c2, { at: [k * .17, -.02, .5], rot: [.3, k * .75, k * .5], s: [.09, .34, .03] });
@@ -135,13 +148,28 @@ export function garment(key, neck = .08) {
   if (q.pocket) m.add(G.box, dk, { at: [0, -.35 * (q.k || 1), .24], rot: [-.28, 0, 0], s: [.3, .05, .19] });
   if (q.hood) { m.add(G.ball, c, { at: [0, .27 + neck * .3, .08], s: [.24, .12, .2], top: shade(c, .1) }); for (const k of [1, -1]) { stick(m, [k * .09, .02, .57], [k * .1, -.16, .57], .013, '#ffffff', G.tube); m.add(G.small, '#ffffff', { at: [k * .1, -.18, .57], s: .022 }); } }
   if (q.frill) for (let i = 0; i < 16; i++) { const a = i * PI / 8; m.add(G.small, shade(c, .3), { at: [sin(a) * .25, -cos(a) * .25 - .02, .5], s: [.06, .06, .04] }); }
+  if (q.own) extras(q, g, m, { at, add, ring, c, dk, neck, a0: q.open || 0 });
   if (/^crew/.test(key)) m.add(G.box, '#ffffff', { at: [.2, .06, .53], rot: [-.4, .5, 0], s: [.13, .06, .02] });
   if (m.p.length) { const o = m.mesh(SOFT); g.add(o); } return g;
 }
+// The details only your own designs have
+function extras(q, g, m, { at, add, ring, c, dk, neck, a0 }) {
+  const d = q.own, hem = q.flare || 0, low = (ph, up = 0) => { const p = at(q.b - up, ph), l = Math.hypot(p[0], p[1] + .02) || 1, o = hem * (1 - up * .8); return [p[0] * (1 + o / l), (p[1] + .02) * (1 + o / l) - .02, p[2] - hem * .35]; }, bow = (p, s, tilt = 0) => { for (const k of [1, -1]) { m.add(G.cone, dk, { at: [p[0] + k * .13 * s, p[1], p[2]], rot: [tilt, 0, k * PI / 2], s: [.12 * s, .24 * s, .07 * s] }); m.add(G.box, dk, { at: [p[0] + k * .07 * s, p[1] - .03 * s, p[2] - .16 * s], rot: [tilt, k * -.35, 0], s: [.07 * s, .025, .24 * s] }); } m.add(G.small, shade(dk, -.15), { at: p, s: .055 * s }); };
+  const patch = (th, ph, w, h, tex, side) => { const G2 = new THREE.PlaneGeometry(w, h, 8, 8), P = G2.attributes.position, r = sin(Math.min(th, 1.75)) * .385 * (q.k || 1); for (let i = 0; i < P.count; i++) P.setXYZ(i, ...(side ? at(th + P.getX(i) / .55, ph + P.getY(i) / r, 1.035) : at(th - P.getY(i) / .55, ph + P.getX(i) / r, 1.035))); G2.computeVertexNormals(); const t = new THREE.CanvasTexture(tex); t.colorSpace = THREE.SRGBColorSpace; const o = new THREE.Mesh(G2, new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide, transparent: true, alphaTest: .4 })); g.add(o); };
+  const band = (f, w, col = dk) => { for (let i = 0; i < 28; i++) stick(m, f(a0 + (PI * 2 - a0 * 2) * i / 28), f(a0 + (PI * 2 - a0 * 2) * (i + 1) / 28), w, col, G.tube); };
+  if (!q.apron) { if (!q.wave && !q.fringe) band(a => low(a), .021); if (q.belt || q.bib) band(a => at(q.a, a, 1.015), .036); }
+  if (q.ruffle && !q.apron) { const f = new THREE.Mesh(ruffle(q, low), new THREE.MeshLambertMaterial({ color: dk, side: THREE.DoubleSide })); f.castShadow = true; g.add(f); } if (q.fringe && !q.apron) for (let i = 0; i < 34; i++) { const a = a0 + (PI * 2 - a0 * 2) * i / 33, p = low(a), e = 1.05 + (i % 2) * .03; stick(m, p, [p[0] * e, p[1] * e - .02, p[2] - .16 - (i % 3) * .02], .016, dk, G.tube); }
+  if (q.vee) for (const k of [1, -1]) stick(m, at(q.a, k * .75, 1.02), at(q.a + .36, 0, 1.03), .028, dk, G.tube); if (q.zip) { stick(m, at(q.a, 0, 1.02), at((q.a + q.b) / 2, 0, 1.035), .02, '#c9ccd8', G.tube); stick(m, at((q.a + q.b) / 2, 0, 1.035), at(q.b, 0, 1.02), .02, '#c9ccd8', G.tube); m.add(G.box, '#ffd84d', { at: at(q.a + .18, 0, 1.09), s: [.04, .08, .03] }); }
+  if (q.neckbow) bow([0, -.02 + neck * .1, .58], .9, -.4); if (q.bigbow) bow(at(1.62, PI, 1.12), 1.9, 0); if (q.sash) { const th = 1.42; if (a0) for (let i = 0; i < 20; i++) stick(m, at(th, a0 + (PI * 2 - a0 * 2) * i / 20, 1.03), at(th, a0 + (PI * 2 - a0 * 2) * (i + 1) / 20, 1.03), .035, dk, G.tube); else { ring(th, .012, .09, dk, q.k); m.add(G.box, '#ffd84d', { at: at(th, 0, 1.08), s: [.1, .09, .07] }); } }
+  if (q.chest) { m.add(G.box, dk, { at: at(1.3, a0 + 1.05, 1.02), rot: [.1, 0, a0 + 1.05], s: [.15, .03, .14] }); } if (q.badge) patch(d.sh === 2 ? 1.8 : 1.3, a0 + 1.12, .3, .3, badge(d.lg, d.lc, d.strokes, 128, d.dr), 1); if (q.apron && q.badge) patch(1.5, 0, .3, .3, badge(d.lg, d.lc, d.strokes, 128, d.dr));
+  if (q.flowers) for (let i = 0; i < 15; i++) { const a = (q.apron ? -1.3 + i * .186 : a0 + .1 + (PI * 2 - a0 * 2 - .2) * i / 14), p = low(a, .1 + (i % 2) * .09).map((v, j) => j < 2 ? v * 1.02 : v), k = i % 3 ? dk : shade(dk, .45); for (let j = 0; j < 5; j++) m.add(G.small, k, { at: [p[0] + cos(a) * cos(j * 1.257) * .035, p[1] + sin(a) * cos(j * 1.257) * .035, p[2] + sin(j * 1.257) * .035], s: .03 }); m.add(G.small, '#ffd84d', { at: [p[0] * 1.05, p[1] * 1.05, p[2]], s: .02 }); }
+  if (q.braid) { const o = '#e8b83a'; for (const k of [1, -1]) { m.add(G.ball, o, { at: [k * .27, .2, .16], rot: [0, 0, k * -.5], s: [.12, .035, .13] }); for (let i = 0; i < 6; i++) stick(m, [k * .36, .15, .06 + i * .045], [k * .4, .04, .05 + i * .045], .013, o, G.tube); } for (let i = 0; i < 3; i++) for (const k of [1, -1]) stick(m, at(.95 + i * .22, k * (a0 + .04), 1.04), at(.95 + i * .22, k * (a0 + .5), 1.04), .018, o, G.tube); for (const e of [.05, .12]) if (!q.apron) for (let i = 0; i < 24; i++) stick(m, low(a0 + (PI * 2 - a0 * 2) * i / 24, e), low(a0 + (PI * 2 - a0 * 2) * (i + 1) / 24, e), .013, o, G.tube); }
+}
+function ruffle(q, low) { const P = [], I = [], n = 96, a0 = q.open || 0; for (let i = 0; i <= n; i++) { const a = a0 + (PI * 2 - a0 * 2) * i / n, p = low(a), w = 1 + .16 + sin(i * .95) * .09; P.push(...p, p[0] * w, p[1] * w, p[2] - .17); if (i < n) { const j = i * 2; I.push(j, j + 1, j + 2, j + 2, j + 1, j + 3); } } const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g; }
 export const leiInto = (m, id, neck = .08) => { const l = LEIS.find(q => q[0] === id); if (!l) return; const y = .2 + neck * .3, n = id === 'kukui' ? 13 : 18; for (let i = 0; i < n; i++) { const a = i * PI * 2 / n, X = sin(a) * .3, d = -cos(a), c = l[2][i % 2], at = [X, y + d * .13 * (d < 0 ? 1.6 : .8), .36 - d * .19 + (d < 0 ? .06 : 0)]; if (id === 'maile') { for (const q of [-.5, .5]) m.add(G.small, c, { at, rot: [q, a, q + a], s: [.09, .02, .035] }); } else if (id === 'kukui' || id === 'mokihana') m.add(G.small, c, { at, s: id === 'kukui' ? .055 : .042 }); else { for (let k = 0; k < 4; k++) m.add(G.small, c, { at: [at[0] + cos(k * 1.57 + i) * .035, at[1] + sin(k * 1.57 + i) * .035, at[2]], s: .04 }); m.add(G.small, l[2][1], { at: [at[0], at[1], at[2] + .03], s: .026 }); } } };
 // Puts it on. b is the Bird while it is being made
 export function wearOn(b, st) {
   const L = st.top && lookOf(st.top), neck = b.neck; if (L) { b.body.add(garment(st.top, neck)); const q = L.cut, mat = cloth(st.top), ball = (to, at, s, rot) => { const o = new THREE.Mesh(G.ball.clone().scale(...s), mat); if (rot) o.geometry.rotateX(rot); o.geometry.translate(...at); o.castShadow = true; to.add(o); };
-    if (q.sl) { const [span, chord] = b.L.wingS.map(v => v * b.wingK); for (const i of [0, 1]) { const x = i ? -1 : 1; ball(b.body, [x * .25, .1, .15], [.155 * (q.k || 1), .195, .24]); const l = .16 + q.sl * .2; ball(b.folds[i], [x * .006, -.005, .4 - l], [.092 * (q.k || 1), .205, l], -.12); ball(b.wings[i].w, [span * .22 * q.sl + .03, .004, -chord * .02], [span * .25 * q.sl + .08, .055, chord * .42]); } } }
+    if (q.sl) { const [span, chord] = b.L.wingS.map(v => v * b.wingK); for (const i of [0, 1]) { const x = i ? -1 : 1; { const p = q.sleeve === 4 ? 1.3 : 1; ball(b.body, [x * .25, .1 + (p - 1) * .12, .15], [.155 * (q.k || 1) * p, .195 * p, .24 * (p > 1 ? 1.08 : 1)]); } const l = .16 + q.sl * .2; ball(b.folds[i], [x * .006, -.005, .4 - l], [.092 * (q.k || 1), .205, l], -.12); if (q.sleeve === 5) ball(b.folds[i], [x * .01, -.03, .4 - l * 1.75], [.12, .25, .14], -.12); ball(b.wings[i].w, [span * .22 * q.sl + .03, .004, -chord * .02], [span * .25 * q.sl + .08, .055, chord * .42]); } } }
   if (st.lei) { const m = new Mesher(); leiInto(m, st.lei, neck); if (m.p.length) b.add(b.body, m); }
 }
