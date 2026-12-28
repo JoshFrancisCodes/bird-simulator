@@ -1,6 +1,6 @@
 # The town server
 
-The living neighbors (Rio, Dot, Kip, Atlas, Inky, Zip, Cog and Tansy) think here. The game itself is only files on GitHub Pages and has nowhere to keep a secret, so this little server holds the key to Claude, the neighbors' memories, the story of the islands and everything that was wished for. It runs on Cloudflare Workers with one Durable Object, and the free plan is enough.
+The neighbors think here. All of them can talk, and a conversation can bring any of them to life. The game itself is only files on GitHub Pages and has nowhere to keep a secret, so this little server holds the key to Claude, the neighbors' memories, the story of the islands and everything that was wished for. It runs on Cloudflare Workers with one Durable Object, and the free plan is enough.
 
 Without it, or for a flock it does not know, the game works as it always did.
 
@@ -19,7 +19,7 @@ Every call is counted. Neighbors stop thinking by themselves at 70% of the day's
 
 ## The files
 
-- `src/cast.js`: who the neighbors are. A new one also needs an entry in `FOLK` in the game's `data.js` and in `ALIVE` in `town.js`.
+- `src/cast.js`: neighbors with a character written for them. Everybody else is known by the card the game sends when you talk with them (name, their lines, what they do).
 - `src/world.js`: the places they know and what can be done there. The numbers match the game.
 - `src/town.js`: everything that happens: thinking, talking, moving, the story, wishes.
 - `src/make.js`: what a wished-for thing is made of, and how Claude is told to make one.

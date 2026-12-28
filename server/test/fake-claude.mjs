@@ -18,13 +18,17 @@ export const broken = { once: false }; // set to make the first try of the next 
 function answer(b) {
   const text = b.messages.at(-1).content, props = Object.keys(b.output_config.format.schema.properties), low = text.toLowerCase();
   if (props.includes('thought')) { // a neighbor thinking
+    if (/by their side \(with\)/.test(text)) return { thought: 'That was nice.', say: 'That was fun. I am off to the pond.', to: /out with (\w+)/.exec(text)[1], place: 'pond', act: 'sit', minutes: 3, remember: '', goal: '', story: '', wish: '' };
     const at = /You are (?:at|on your way to) .*?\((\w+)\)/.exec(text)?.[1] || 'oak', here = /Here with you: (.*)\./.exec(text)?.[1] || '', mate = /(\w+) the /.exec(here)?.[1] || '', calls = /(\w+) is waiting/.exec(text)?.[1];
     if (mate) return { thought: 'Company.', say: pick([`${mate}, have you seen the moon tonight?`, 'I had a dream about soup again.', 'You owe me a dance, by the way.', 'Somebody moved my chair. I am not angry. I am curious.']), to: calls || mate, place: at, act: 'chat', minutes: 3, remember: '', goal: '', story: n % 4 ? '' : `${mate} was asked about the moon and had no answer.`, wish: '' };
     return { thought: 'Time to go.', say: '', to: '', place: pick(['oak', 'pond', 'oak', 'skatepark', 'cherry', 'oak', 'plumaria', 'bakery']), act: pick(['skate', 'dance', 'watch', 'sit', 'read', 'work']), minutes: 3, remember: 'The pond is loud in the morning.', goal: 'Find a good chair', story: '', wish: '' };
   }
-  if (props.includes('going')) { const said = low.split(' says: ').at(-1), no = { do: 'none', id: '', want: '' }, base = { say: 'Ha. I was just thinking about you, funnily enough.', going: false, place: '', act: '', minutes: 0, remember: '', secret: false, goal: '', story: '', wish: no };
+  if (props.includes('going')) { const said = low.split(' says: ').at(-1), no = { do: 'none', id: '', want: '' }, base = { say: 'Ha. I was just thinking about you, funnily enough.', going: false, place: '', act: '', minutes: 0, gist: 'The two of you chatted.', remember: '', secret: false, goal: '', story: '', lead: false, wake: false, wish: no };
+    if (/wake up/.test(said)) return { ...base, say: 'You know what, I might go and see the world.', wake: true };
+    if (/show me/.test(said)) return { ...base, say: 'Follow me.', going: true, place: 'pond', act: 'watch', minutes: 3, lead: true };
+    if (/can i join/.test(said)) return { ...base, say: 'We are all going.', going: true, place: 'with', act: 'stroll', minutes: 5 };
     if (/come with/.test(said)) return { ...base, say: 'Lead the way. Not too fast.', going: true, place: 'with', act: 'stroll', minutes: 5 };
-    if (/secret/.test(said)) return { ...base, say: 'That stays with me.', remember: 'They are afraid of thunder', secret: true };
+    if (/secret/.test(said)) return { ...base, say: 'That stays with me.', gist: 'Ada trusts you, and you feel close to them.', remember: 'They are afraid of thunder', secret: true };
     if (/hat/.test(said)) return { ...base, say: 'A volcano for your head. On it.', wish: { do: 'make', id: '', want: 'a volcano hat' } };
     if (/change/.test(said)) return { ...base, say: 'Give me a minute with it.', wish: { do: 'change', id: /- (w\d+): Moon/.exec(text)?.[1] || '', want: 'make it bigger' } };
     if (/swing|make/.test(said)) return { ...base, say: 'A swing. With a moon. Give me a minute.', wish: { do: 'make', id: '', want: 'a swing with a moon over it' } };

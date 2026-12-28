@@ -31,9 +31,9 @@ export const opened = () => openName;
 
 const marks = new Map(); let W = 1, H = 1; export function resizeMarks(w, h2) { W = w; H = h2; }
 // Keeps a label over something in the world, or at the screen edge with an arrow when it is out of view
-export function mark(key, v, cam, { text, color = '#fff', edge = true, bubble = false }) {
+export function mark(key, v, cam, { text, color = '#fff', edge = true, bubble = false, fade }) {
   let m = marks.get(key); if (!m) { m = { el: h(bubble ? 'div.say' : 'div.mark') }; if (!bubble) { m.a = h('i', { style: { transition: 'none' } }); m.t = h('span'); m.a.style.setProperty('--c', color); m.el.append(m.a, m.t); } marks.set(key, m); $('marks').append(m.el); }
-  m.used = true; const p = v.clone().project(cam), behind = p.z > 1; let x = p.x, y = p.y; if (behind) { x = -x; y = -Math.abs(y) - 1; }
+  m.used = true; if (fade != null) m.el.style.opacity = fade.toFixed(2); const p = v.clone().project(cam), behind = p.z > 1; let x = p.x, y = p.y; if (behind) { x = -x; y = -Math.abs(y) - 1; }
   const off = behind || Math.abs(x) > .86 || y > .72 || y < -.5, t = bubble ? m.el : m.t; if (t.textContent !== text) t.textContent = text;
   if (off && !edge) { m.el.style.display = 'none'; return; } m.el.style.display = '';
   let a = 180; if (off) { const k = Math.max(Math.abs(x) / .76, y > 0 ? y / .5 : -y / .3); a = Math.atan2(x * W, y * H) * 180 / Math.PI; x /= k; y /= k; }

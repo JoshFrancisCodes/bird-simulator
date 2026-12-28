@@ -10,7 +10,7 @@ const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), codes = String(env.FLOCK_CODE || '').split(/[,;]+/).map(cleanCode).filter(c => c.length === 8);
-    if (url.pathname === '/') return Response.json({ town: 'Featherwick', v: 2, key: !!env.ANTHROPIC_API_KEY, flock: codes.length > 0 }); // says whether both secrets are set, never what they are
+    if (url.pathname === '/') return Response.json({ town: 'Featherwick', v: 3, key: !!env.ANTHROPIC_API_KEY, flock: codes.length > 0 }); // says whether both secrets are set, never what they are
     if (url.pathname !== '/town' || req.headers.get('Upgrade') !== 'websocket') return new Response('Nothing here', { status: 404 });
     const from = req.headers.get('Origin') || '', sites = String(env.SITES || '').split(',').map(s => s.trim());
     if (!sites.includes(from)) return new Response('Not from here', { status: 403 });
