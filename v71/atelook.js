@@ -4,7 +4,7 @@ import { THREE, Mesher, G, SOFT, stick } from './kit.js';
 import { ROOM_Y as Y } from './more.js';
 import { cloth } from './wear.js';
 import { INKS, CLOTHS } from './sewdata.js';
-import { freshDesign, sewCode, sewnCloth, badge, stampOf, MOTIFS, NONE } from './sewcloth.js';
+import { freshDesign, sewCode, sewnCloth, badge, stampOf, MOTIFS, NONE, OWN } from './sewcloth.js';
 
 const PI = Math.PI, FONT = 'Fredoka, "Arial Rounded MT Bold", system-ui, sans-serif', ink = n => INKS[n][1];
 const draw = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -54,7 +54,7 @@ export function atelierRoom(q, F, S, { mannequin }) {
   const w = wide.mesh(SOFT); w.castShadow = false; w.receiveShadow = true; q.g.add(w);
 }
 const box = (m, c, x, y, z, w, h, d) => m.add(G.box, c, { at: [x, y + h / 2, z], s: [w, h, d] });
-function sign(x, w, h, b, name) { b = b || {}; x.fillStyle = '#fffaf0'; x.beginPath(); x.roundRect(4, 4, w - 8, h - 8, 34); x.fill(); x.strokeStyle = ink(b.lc ?? 24); x.lineWidth = 10; x.stroke(); x.drawImage(badge(MOTIFS[b.lg] ? b.lg : 3, b.lc ?? 24, null, 150), 26, h / 2 - 75); const t = b.name || `${name || 'My'}’s label`.replace('My’s', 'My'); let z = 54; x.font = `600 ${z}px ${FONT}`; while (z > 20 && x.measureText(t).width > w - 214) x.font = `600 ${z -= 2}px ${FONT}`; write(x, t, 194 + (w - 214) / 2, h / 2, z); }
+function sign(x, w, h, b, name) { b = b || {}; x.fillStyle = '#fffaf0'; x.beginPath(); x.roundRect(4, 4, w - 8, h - 8, 34); x.fill(); x.strokeStyle = ink(b.lc ?? 24); x.lineWidth = 10; x.stroke(); x.drawImage(badge(MOTIFS[b.lg] || b.lg === OWN ? b.lg : 3, b.lc ?? 24, b.dr, 150), 26, h / 2 - 75); const t = b.name || `${name || 'My'}’s label`.replace('My’s', 'My'); let z = 54; x.font = `600 ${z}px ${FONT}`; while (z > 20 && x.measureText(t).width > w - 214) x.font = `600 ${z -= 2}px ${FONT}`; write(x, t, 194 + (w - 214) / 2, h / 2, z); }
 let one; const dressShape = () => { if (one) return one; const s = new THREE.Shape(); s.moveTo(-.1, 0); s.quadraticCurveTo(0, -.12, .1, 0); s.lineTo(.32, -.07); s.lineTo(.5, -.5); s.lineTo(.36, -.56); s.lineTo(.27, -.3); s.lineTo(.36, -1.05); s.lineTo(-.36, -1.05); s.lineTo(-.27, -.3); s.lineTo(-.36, -.56); s.lineTo(-.5, -.5); s.lineTo(-.32, -.07); s.closePath(); one = new THREE.ExtrudeGeometry(s, { depth: .07, bevelEnabled: false }); const u = one.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * .5 + .5, u.getY(i) * .8); return one; };
 
 // Your rail in Plumaria: dummies with what you hung up there, and your sign
