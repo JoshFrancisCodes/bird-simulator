@@ -73,7 +73,7 @@ export const PATTERNS = [['Plain', 0], ['Stripes', 1], ['Pinstripe', 1], ['Gingh
 export const LINES = ['Around', 'Up and down', 'Slanted'], SIZES = ['Huge', 'Big', 'Medium', 'Small'];
 export const REPEATS = [['Block', 'Straight rows and columns, like tiles. Tidy, but your eye finds the rows.'], ['Half-drop', 'Every second column slides down by half. The rows disappear, which is why designers love it.'], ['Brick', 'Every second row slides sideways, like a brick wall.'], ['Mirror', 'Every second one is flipped. It makes shapes between the shapes.'], ['Tossed', 'Scattered, turned every way. No top and no bottom, so the pieces can be cut any way round.']];
 export const FREE = 4; // the repeat that has no up or down
-export const RANKS = [[0, 'Beginner', 'Six cloths to start with'], [14, 'Stitcher', 'Rayon, corduroy, satin and waxed canvas'], [45, 'Dressmaker', 'Tweed, velvet, swim knit and chiffon. Plumaria will hang up your clothes'], [100, 'Designer', 'Quilted puff and sequins. Customers pay a third more'], [190, 'Fashion house', 'A golden thimble hat for you, and everybody has heard of you']];
+export const RANKS = [[0, 'Beginner', 'Six cloths to start with'], [14, 'Stitcher', 'Rayon, corduroy, satin and waxed canvas. Plumaria will hang up your clothes'], [45, 'Dressmaker', 'Tweed, velvet, swim knit and chiffon'], [100, 'Designer', 'Quilted puff and sequins. Customers pay a third more'], [190, 'Fashion house', 'A golden thimble hat for you, and everybody has heard of you']];
 
 // ---------- customers ----------
 // wants: [kind, what, words when it is right, words when it is wrong]. Kinds: a trait with the least or most of it, a part of the shape, a color family, a pattern

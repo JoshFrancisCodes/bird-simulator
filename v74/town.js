@@ -26,7 +26,7 @@ export function makeTown(X) {
   fetch('town.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(o => { const t = X.test && new URLSearchParams(location.search).get('town'); url = t || (/^https:\/\/[\w.-]+$/.test(o?.url || '') ? o.url.replace(/^http/, 'ws') : null); }).catch(() => { });
   async function dial() {
     const code = S.code; if (!url || !code || ws) return; const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('featherwick-town/1/' + code)); if (ws) return; let k; try { k = ws = new WebSocket(url + '/town', ['featherwick', hex(d)]); } catch { ws = null; return; } let open = false; k.code = code;
-    k.onopen = () => { open = true; wait = 3; last = here(); send({ t: 'hi', id: S.pid, name: S.name, sp: X.species(S.sp), ...spotNow() }); }; k.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } hear[m?.t]?.(m); };
+    k.onopen = () => { open = true; wait = 3; last = here(); send({ t: 'hi', id: S.pid, name: S.name, sp: X.species(S.sp), ...spotNow() }); }; k.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } hear[m?.t]?.(m) ?? (/^(rails|slips|slipped)$/.test(m?.t) && X.post(m)); };
     k.onclose = () => { if (ws !== k) return; ws = null; lost = Date.now(); next = Date.now() + wait * 1000; wait = Math.min(open ? 60 : 600, wait * (open ? 2 : 4)); for (const c of chat.values()) if (c.busy) { c.busy = 0; c.lines.push([2, 'gone']); } paint(); };
   }
   function hang() { const k = ws; ws = null; try { k?.close(); } catch { } } // Nobody is looking, so nobody needs to think
