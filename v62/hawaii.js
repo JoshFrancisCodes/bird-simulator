@@ -1,5 +1,6 @@
 // Hawaiʻi, everything you can see. Each island is built when you first come near it. The lists are in hidata.js, the things to do in aloha.js.
 import { kicksFront } from './kicklook.js';
+import { atelierFront } from './atelook.js';
 import { THREE, Mesher, G, SOFT, FLAT, TREE, stick, rng, hash, noise, lerp, clamp, smooth } from './kit.js';
 import { LOOK, SEABED } from './look.js';
 import { height } from './world.js';
@@ -219,7 +220,12 @@ function kauaiAll(w) {
     { const [x, z] = L(62, -26), y = y0(x, z); w.perch(x, y + .1, z, 1.57); sign(g, w, 'The Sleeping Giant', ...(q => [q[0], 18, q[1]])(L(64, -13))); } door(m, 'seacave', .2); { const R = L(-10, -78), y = y0(...R); for (let i = 0; i < 9; i++) { const a = PI * i / 8; rockAt(m, R[0] + Math.cos(a) * 2.4, y + Math.sin(a) * 3.3, R[1] + .8, [1.2, 1.2, 1.6], '#4a5a58', '#6f9a65'); } } sign(g, w, 'Waimea Canyon', ...(q => [q[0], y0(...q) + 14, q[1]])(L(-33, 34)));
   });
 }
-function molokai(w) { const I = ids.molokai, r = rng(850), L = (x, z) => spotOf.molokai(x, z); zone(w, I.x, I.z, 400, (g, m, T) => { ground(I, g); for (let i = 0; i < 14; i++) { const [x, z] = L((r() - .5) * 42, 2 + r() * 18), y = height(x, z); if (y < 1.4) continue; const H = 5 + r() * 2; stick(T, [x, y - .4, z], [x, y + H, z], .32, '#8f8a84'); for (let k = 0; k < 5; k++) T.add(G.blob, '#9ab58a', { top: '#e0ecc4', at: [x + Math.cos(k * 1.26) * 1.6, y + H + (k % 2) * .8, z + Math.sin(k * 1.26) * 1.6], rot: [k, k, 0], s: [1.6, 1.1, 1.6] }); w.perch(x, y + H + 1.6, z, 0); w.trunks.push([x, z, .4, y + H * .7]); } falls(g, w, [...(q => [q[0], height(...q) + .4, q[1]])(L(8, -17))], [...(q => [q[0], 0, q[1]])(L(8, -30))], 1.6); hale(m, w, ...L(-10, 12), 4, 5, .3); canoe(m, w, ...L(0, 32), .2, '#7a3a2a'); sign(g, w, 'Molokaʻi', ...(q => [q[0], 9, q[1]])(L(0, 8))); }); }
+function studio(m, g, w, x, z) { // Thread & Feather, with the day's dyed cloth drying beside it
+  const y = height(x, z); house(m, w, x, z, 9.4, 7, 4.6, '#fff1e4', '#e58aa0', 0); door(m, 'atelier', .1); atelierFront(m, x, y, z + 3.5); sign(g, w, 'Thread & Feather', x, y + 8.4, z + 3);
+  const a = [x - 10.5, z + 5.5], b = [x - 6.2, z + 6.5], ya = y0(...a), yb = y0(...b); stick(m, [a[0], ya - .3, a[1]], [a[0], ya + 2.6, a[1]], .08, '#a9733f', G.tube); stick(m, [b[0], yb - .3, b[1]], [b[0], ya + 2.6, b[1]], .08, '#a9733f', G.tube); stick(m, [a[0], ya + 2.5, a[1]], [b[0], ya + 2.5, b[1]], .025, '#f4efe6', G.tube); w.perch(a[0], ya + 2.62, a[1], 0);
+  ['#2f5fa8', '#f0b429', '#e58aa0'].forEach((c, i) => { const t = .2 + i * .3; m.add(G.box, c, { at: [lerp(a[0], b[0], t), ya + 1.75 + (i % 2) * .15, lerp(a[1], b[1], t)], rot: [0, -.23, 0], s: [1.05, 1.5 - (i % 2) * .3, .05] }); });
+}
+function molokai(w) { const I = ids.molokai, r = rng(850), L = (x, z) => spotOf.molokai(x, z); zone(w, I.x, I.z, 400, (g, m, T) => { ground(I, g); for (let i = 0; i < 14; i++) { const [x, z] = L((r() - .5) * 42, 2 + r() * 18), y = height(x, z); if (y < 1.4) continue; const H = 5 + r() * 2; if (near(x, z, ...L(16, 9)) < 9.5) continue; stick(T, [x, y - .4, z], [x, y + H, z], .32, '#8f8a84'); for (let k = 0; k < 5; k++) T.add(G.blob, '#9ab58a', { top: '#e0ecc4', at: [x + Math.cos(k * 1.26) * 1.6, y + H + (k % 2) * .8, z + Math.sin(k * 1.26) * 1.6], rot: [k, k, 0], s: [1.6, 1.1, 1.6] }); w.perch(x, y + H + 1.6, z, 0); w.trunks.push([x, z, .4, y + H * .7]); } falls(g, w, [...(q => [q[0], height(...q) + .4, q[1]])(L(8, -17))], [...(q => [q[0], 0, q[1]])(L(8, -30))], 1.6); hale(m, w, ...L(-10, 12), 4, 5, .3); studio(m, g, w, ...L(16, 8)); canoe(m, w, ...L(0, 32), .2, '#7a3a2a'); sign(g, w, 'Molokaʻi', ...(q => [q[0], 9, q[1]])(L(0, 8))); }); }
 
 function floor(w) { const s = SEAS[1], o = new THREE.Mesh(new THREE.CircleGeometry(1150, 40).rotateX(-PI / 2), SEABED); o.position.set(s.x, -11.17, s.z); const g = group(w, s.x, s.z, 760); g.add(o); }
 

@@ -216,6 +216,8 @@ canvas.dive{display:block;width:100%;height:62px;border-radius:14px;background:r
 #skduel{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--t) + 122px);display:grid;justify-items:center;gap:2px;pointer-events:none;background:rgba(59,31,63,.82);color:#fff;border-radius:16px;padding:7px 14px;font-size:15px;white-space:pre;max-width:94vw}#skduel b{font-weight:600;color:#ffd84d}
 .skate #goal{visibility:hidden}@media(orientation:landscape) and (max-height:560px){#skatehud p{top:auto;bottom:calc(var(--b) + 6px);left:230px;right:290px;max-width:none}#skduel{top:calc(var(--t) + 92px)}}
 
+/* sewing: the words change while you work, and the board under them must not jump */
+.panel .order.hold{height:92px;min-height:0;font-size:16px;line-height:1.28}@media(max-width:350px){.panel .order.hold{height:110px}}@media(orientation:landscape) and (max-height:500px){.panel .order.hold{height:auto}}
 /* A calm screen. Buttons for things you could do are soft and white. Only what needs a quick thumb, like a fish on the line, or a shift you signed up for, is bright. */
 #pad #dance,#pad #board:not(.on){background:rgba(255,255,255,.72);box-shadow:0 3px 0 rgba(59,31,63,.16)}
 body:not(.shift):not(.cooking):not(.tagjob) #acts button:not(.now){background:rgba(255,255,255,.88);color:var(--ink);box-shadow:0 3px 0 rgba(59,31,63,.2)}

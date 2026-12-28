@@ -5,6 +5,7 @@ import { ROOM_Y as Y } from './more.js';
 import { shell, dress, bouquet, shadows, BRASS, WHITE, CORAL, SAGE, OAK } from './boutique.js';
 import { grillShell, grillRoom, hibachi } from './cooklook.js';
 import { kicksRoom } from './kicklook.js';
+import { atelierRoom, plumRail } from './atelook.js';
 export { shell, grillShell };
 
 const PI = Math.PI, bright = ['#ff5470', '#ffc93c', '#5cc8ea', '#8fd06a', '#b48bff', '#ff9ad5'];
@@ -57,9 +58,9 @@ export function mannequin(q, x, z, ry, key, lei) { // a wooden bird in a shop wi
 }
 const flower5 = (x, a, b, r, c, mid) => { for (let i = 0; i < 5; i++) { x.fillStyle = c; x.beginPath(); x.ellipse(a + Math.cos(i * 1.257 - 1.57) * r * .55, b + Math.sin(i * 1.257 - 1.57) * r * .55, r * .52, r * .3, i * 1.257 - 1.57, 0, 7); x.fill(); } x.fillStyle = mid; x.beginPath(); x.arc(a, b, r * .16, 0, 7); x.fill(); };
 export const FIT = {
-  grill: grillRoom, kicks: kicksRoom,
+  grill: grillRoom, kicks: kicksRoom, atelier: (q, F, S) => atelierRoom(q, F, S, { mannequin }),
   plumaria(q, F, S) {
-    dress(q, F); for (const f of FIX) fixture(q, f); sew(q); const hi = S.hi || {};
+    dress(q, F); for (const f of FIX) fixture(q, f); sew(q); const hi = S.hi || {}; plumRail(q, S, { mannequin });
     // the till, with a bag wall behind it
     box(q, CORAL, 6.6, 0, 5.6, 3.6, 1.02, 1, { solid: 1 }); for (let i = 0; i < 18; i++) q.m.add(G.tube, i % 2 ? '#ffa394' : '#ff9a8a', { at: [4.9 + i * .2, .5, 6.08], s: [.1, 1, .1] }); box(q, WHITE, 6.6, 1.02, 5.6, 3.9, .1, 1.3); bouquet(q.m, 5.2, 1.1, 5.5); box(q, '#f6f1e6', 6.2, 1.1, 5.6, .7, .5, .5); box(q, '#8fe0d4', 6.2, 1.36, 5.88, .5, .22, .04); for (let i = 0; i < 4; i++) box(q, ['#2b2733', '#f6f1e6', '#e8b8b0', '#2b2733'][i], 7.3 + i * .22, 1.1, 5.5, .06, .5, .4); 
     // the stockroom, back left

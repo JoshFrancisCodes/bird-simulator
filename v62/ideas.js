@@ -23,7 +23,7 @@ const HERE = [
   ['Catch a wave', 'Nalu is by the boards in Waikīkī', 'hsurf'], ['Skate at Turnstone', 'Between the runway and the Pineapple Maze', 'hskate'], ['Play the evening at Sunset Sound', 'DJ Shimmy lets you use the decks', 'hdj'], ['Try something at the food court', 'In the Ala Manu Center', 'heat'],
   ['Look for new clothes', 'Plumaria, in the Ala Manu Center', 'hstore'], ['Smell the new shoes', 'Fresh Feet, two doors down', 'hshoes'], ['Get a shave ice', 'On the beach road in Waikīkī', 'hice'], ['String a lei', 'With Tūtū Rose in Waikīkī', 'hlei'], ['Look at the towers', 'You can live up there', 'hhome'],
   ['Mend the fishpond', 'Kai is there most days', 'hpond'], ['Cook at the Hungry Nēnē', 'By the bay in Kāneʻohe', 'hcook'], ['Play kōnane and have tea', 'The Rain House in Mānoa', 'hkonane'], ['Take photos in the valley', 'Kiʻi is in Mānoa', 'hphoto'],
-  ['Watch whales', 'From Whale Harbor on Maui', 'hwhale'], ['Pick some coffee', 'Above Kona, on the Big Island', 'hcoffee'], ['Ride a sled down the mountain', 'Loea is near the lava', 'hsled'], ['Herd chickens', 'Good luck. On Kauaʻi', 'hhens'], ['Fly home', 'Captain Kaulana is at the runway', 'hflight'],
+  ['Design some cloth and sew it up', 'Tilda has a studio on Molokaʻi', 'hsew'], ['Watch whales', 'From Whale Harbor on Maui', 'hwhale'], ['Pick some coffee', 'Above Kona, on the Big Island', 'hcoffee'], ['Ride a sled down the mountain', 'Loea is near the lava', 'hsled'], ['Herd chickens', 'Good luck. On Kauaʻi', 'hhens'], ['Fly home', 'Captain Kaulana is at the runway', 'hflight'],
 ];
 
 // Where something is, in words, so that finding it is still up to you
