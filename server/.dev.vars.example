@@ -1,0 +1,4 @@
+# For trying the server on a computer: copy this file to .dev.vars and fill it in. Never commit .dev.vars.
+ANTHROPIC_API_KEY=
+FLOCK_CODE=ABCD2345
+SITES=http://localhost:8123
