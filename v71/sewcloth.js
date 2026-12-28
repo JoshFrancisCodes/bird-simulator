@@ -48,6 +48,9 @@ export const motifId = n => n === OWN ? 'own' : MOTIFS[n]?.[0] || '';
 export const MOST = 240;
 export const packDrawing = l => { let s = ''; for (const { t, p } of l) { const q = B64[t] + B64[p.length] + p.map(([a, b]) => B64[a] + B64[b]).join(''); if (s.length + q.length > MOST) break; s += q; } return s; };
 export const openDrawing = s => { const l = [], n = c => B64.indexOf(c); for (let i = 0; i + 1 < s.length;) { const t = n(s[i]), k = n(s[i + 1]), p = []; if (t < 0 || t > 17 || k < 1 || i + 2 + k * 2 > s.length) break; for (let j = 0; j < k; j++) p.push([n(s[i + 2 + j * 2]), n(s[i + 3 + j * 2])]); l.push({ t, p }); i += 2 + k * 2; } return l; };
+// The sign on your label can be your own too: two more inks, one letter each, and then the drawing. The first ink is the label's color
+export const packLabel = (inks, strokes) => { const s = packDrawing(strokes); return s && B64[inks[0]] + B64[inks[1]] + s; };
+export const openLabel = s => { s = typeof s === 'string' ? s : ''; const n = i => Math.max(0, B64.indexOf(s[i])) % INKS.length; return { inks: s ? [n(0), n(1)] : [12, 5], strokes: openDrawing(s.slice(2)) }; };
 export const slim = (p, most = 14) => { // fewer points, same line
   let e = .6, out = p; const keep = l => { if (l.length < 3) return l; const [a, b] = [l[0], l.at(-1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]); let m = 0, at = 0; for (let i = 1; i < l.length - 1; i++) { const d = L < .5 ? Math.hypot(l[i][0] - a[0], l[i][1] - a[1]) : Math.abs((b[0] - a[0]) * (a[1] - l[i][1]) - (a[0] - l[i][0]) * (b[1] - a[1])) / L; if (d > m) { m = d; at = i; } } return m > e ? [...keep(l.slice(0, at + 1)).slice(0, -1), ...keep(l.slice(at))] : [a, b]; };
   for (let i = 0; i < 12; i++) { out = keep(p); if (out.length <= most) break; e *= 1.45; } return out.slice(0, 63);
@@ -62,11 +65,11 @@ export function drawOwn(x, strokes, inks) { // fills -1 to 1
 // ---------- a design as a word ----------
 // [name, how many there are]. The order is fixed: finished clothes are saved like this
 const PARTS = [['sh', SHAPES.length], ['nk', NECKS.length], ['sl', SLEEVES.length], ['ln', LENGTHS.length], ['ft', FITS.length], ['hm', HEMS.length], ['fr', FRONTS.length], ['ex', EXTRAS.length], ['tc', INKS.length], ['fb', CLOTHS.length], ['c0', INKS.length], ['pt', PATTERNS.length], ['c1', INKS.length], ['c2', INKS.length], ['sz', SIZES.length], ['rp', REPEATS.length], ['m1', 36], ['m2', 36], ['q', 6], ['lg', 36], ['lc', INKS.length]];
-export const freshDesign = () => ({ sh: 0, nk: 0, sl: 1, ln: 1, ft: 1, hm: 0, fr: 0, ex: 0, tc: 0, fb: 0, c0: 12, pt: 8, c1: 18, c2: 0, sz: 1, rp: 1, m1: 3, m2: NONE, q: 5, lg: 0, lc: 24, dr: '' });
-export const sewCode = d => 'sew.' + PARTS.map(([k, n]) => B36[Math.min(n - 1, Math.max(0, d[k] | 0))]).join('') + (d.dr && (d.m1 === OWN || d.m2 === OWN) ? '~' + d.dr : '');
-const SHAPE = new RegExp(`^sew\\.[0-9a-z]{${PARTS.length}}(~[0-9A-Za-z_-]{2,${MOST}})?$`), known = new Map();
-export const isSewn = k => typeof k === 'string' && k.length < 280 && SHAPE.test(k);
-export function designOf(k) { let d = known.get(k); if (d) return d; if (!isSewn(k)) return null; d = {}; PARTS.forEach(([n, len], i) => { d[n] = B36.indexOf(k[4 + i]) % len; }); d.dr = k.split('~')[1] || ''; d.strokes = openDrawing(d.dr); if (!HAS[d.sh][0]) d.nk = 0; if (!HAS[d.sh][1]) d.sl = 0; if (!HAS[d.sh][2]) d.fr = 0; if (known.size > 200) known.clear(); known.set(k, d); return d; }
+export const freshDesign = () => ({ sh: 0, nk: 0, sl: 1, ln: 1, ft: 1, hm: 0, fr: 0, ex: 0, tc: 0, fb: 0, c0: 12, pt: 8, c1: 18, c2: 0, sz: 1, rp: 1, m1: 3, m2: NONE, q: 5, lg: 0, lc: 24, dr: '', ldr: '' });
+export const sewCode = d => 'sew.' + PARTS.map(([k, n]) => B36[Math.min(n - 1, Math.max(0, d[k] | 0))]).join('') + (d.dr && (d.m1 === OWN || d.m2 === OWN) ? '~' + d.dr : '') + (d.ldr && d.lg === OWN && d.ex === 4 ? '~~' + d.ldr : ''); // the sign only travels along where it can be seen
+const SHAPE = new RegExp(`^sew\\.[0-9a-z]{${PARTS.length}}(?:~([0-9A-Za-z_-]{2,${MOST}}))?(?:~~([0-9A-Za-z_-]{4,${MOST + 2}}))?$`), known = new Map();
+export const isSewn = k => typeof k === 'string' && k.length < 540 && SHAPE.test(k);
+export function designOf(k) { let d = known.get(k); if (d) return d; if (!isSewn(k)) return null; d = {}; PARTS.forEach(([n, len], i) => { d[n] = B36.indexOf(k[4 + i]) % len; }); const own = SHAPE.exec(k); d.dr = own[1] || ''; d.ldr = own[2] || ''; d.strokes = openDrawing(d.dr); if (!HAS[d.sh][0]) d.nk = 0; if (!HAS[d.sh][1]) d.sl = 0; if (!HAS[d.sh][2]) d.fr = 0; if (known.size > 200) known.clear(); known.set(k, d); return d; }
 export const inkOf = n => INKS[n % INKS.length][1];
 export function oneWay(d) { if (CLOTHS[d.fb].pile) return 'pile'; const up = n => n !== NONE && !/^(egg|foot|hibiscus|plumeria|daisy|star|feather)$/.test(motifId(n)); return d.pt === 8 && d.rp !== 4 && (up(d.m1) || up(d.m2)) ? 'print' : ''; } // does every piece have to lie the same way round?
 // What a piece is called when nobody gives it a name
@@ -133,4 +136,7 @@ export function sewnMat(d, map) {
   return new THREE.MeshLambertMaterial(look === 'chiffon' ? { ...o, transparent: true, opacity: .74 } : o);
 }
 // Your badge: a round label in your color, with your sign on it
-export function badge(lg, lc, strokes, px = 128, dr = '') { const c = document.createElement('canvas'); c.width = c.height = px; const x = c.getContext('2d'), k = inkOf(lc); x.translate(px / 2, px / 2); disc(x, 0, 0, px * .5, k); disc(x, 0, 0, px * .435, '#fffaf0'); x.save(); x.setLineDash([px * .035, px * .035]); x.strokeStyle = k; x.lineWidth = px * .014; x.beginPath(); x.arc(0, 0, px * .4, 0, 7); x.stroke(); x.restore(); const z = Math.round(px * .58); x.drawImage(stampOf(z, lg, k, mix(k, '#fffaf0', .55), strokes, k, dr), -z / 2, -z / 2); return c; }
+export function badge(lg, lc, ldr = '', px = 128) { const c = document.createElement('canvas'); c.width = c.height = px; const x = c.getContext('2d'); x.translate(px / 2, px / 2); if (lg === OWN) { const o = openLabel(ldr); ownBadge(x, px, lc, o.inks, o.strokes); return c; } const k = ring(x, px, lc), z = Math.round(px * .58); x.drawImage(stampOf(z, lg, k, mix(k, '#fffaf0', .55)), -z / 2, -z / 2); return c; }
+const ring = (x, px, lc) => { const k = inkOf(lc); disc(x, 0, 0, px * .5, k); disc(x, 0, 0, px * .435, '#fffaf0'); x.save(); x.setLineDash([px * .035, px * .035]); x.strokeStyle = k; x.lineWidth = px * .014; x.beginPath(); x.arc(0, 0, px * .4, 0, 7); x.stroke(); x.restore(); return k; };
+// a sign you drew fills the whole label, so what you draw is what you get
+export function ownBadge(x, px, lc, inks, strokes) { const k = ring(x, px, lc); x.save(); x.beginPath(); x.arc(0, 0, px * .435, 0, 7); x.clip(); x.scale(px * .435, px * .435); drawOwn(x, strokes, [k, ...inks.map(inkOf)]); x.restore(); }
