@@ -1,11 +1,11 @@
 // The work itself: laying out and cutting, sewing the seams, pressing. Each one opens over the game, takes a design
 // and hands back a score from 0 to 1. What a design is and what the cloth looks like is in sewcloth.js.
-import { needlePic, ironPic } from './sewpics.js';
+import { needlePic, ironPic, clothPic, threadPic } from './sewpics.js';
 import { h } from './ui.js';
 import { sfx, tone, hiss } from './audio.js';
 import { kit } from './games.js';
 import { board, finger, disc, box, line, text, R, rnd, D, PI, INK } from './jobkit.js';
-import { CLOTHS, NEEDLES, IRONS, piecesOf } from './sewdata.js';
+import { CLOTHS, NEEDLES, IRONS, NEEDLE_CLUE, IRON_CLUE, piecesOf } from './sewdata.js';
 import { paintCloth, sewnCloth, oneWay } from './sewcloth.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), WIDE = 8, LONG = 15; // squares: how wide the cloth is, and how much of it lies on the table
@@ -59,17 +59,31 @@ export function cutting(d, o, done) {
   const id = kit.open('Lay it out and cut', [h('div.duo', h('div', h('div.order.hold', say)), c, h('div', go))], o.closed); words(); draw(); if (o.test) o.test({ ps, fits, par, words, draw, snip, len });
 }
 
+// ---------- questions with a right answer ----------
+// You guess. A wrong guess costs nothing: that choice says at once why not, and you guess again. What matters about the cloth is on the page
+const upper = t => t[0].toUpperCase() + t.slice(1);
+// q: { d, clue, threads, say, title, list: [picture, name, a few words, what it is for], ok(i), why, next }. done(i) when you go on
+function guess(ask, q, done) {
+  let over = 0; const f = CLOTHS[q.d.fb], go = h('button.btn', { hidden: true }, q.next); q.say.textContent = q.title;
+  const cards = q.list.map(([pic, name, what, use], i) => { const small = h('small', what), b = h('button.card.option', { onclick: () => {
+    if (over || b.disabled) return; if (!q.ok(i)) { b.disabled = true; b.classList.add('no'); small.textContent = `No, this is the one ${use}.`; q.say.textContent = 'Not quite. Look at your cloth, and guess again.'; sfx.tug(); return; }
+    over = 1; b.classList.add('yes'); small.textContent = `${upper(use)}.`; q.say.textContent = `Yes! ${q.why}`; cards.forEach(c => { c.disabled = c !== b; }); sfx.good(); b.after(go); go.hidden = false; go.onclick = () => { sfx.tap(); done(i); }; go.scrollIntoView({ block: 'nearest' });
+  } }, h('div.row', pic, h('div', h('b', name), small))); return b; });
+  ask.replaceChildren(h('div.row.clue', q.threads ? threadPic(+(f.made === 'Knitted')) : clothPic(q.d, { pt: 0 }, '', 300), h('div', h('b', `Your cloth: ${f.name.toLowerCase()}`), h('small', q.clue))), ...cards, go);
+}
+
 // ---------- sewing ----------
 const SEAMS = [['The shoulders', 'Sleeve into the armhole', 'The long side seam', 'The hem'], ['The shoulders', 'The curve at the waist', 'The hem'], ['The side seam', 'The waistband', 'The hem'], ['The legs', 'The straps', 'The hem'], ['The shoulders', 'Sleeve into the armhole', 'The front edge'], ['The shoulders', 'Sleeve into the armhole', 'The long front edge'], ['The middle seam', 'The curve at the neck', 'The hem'], ['The ties', 'The curved edge', 'The hem']];
 const bend = n => /curve|armhole/i.test(n) ? 2 : /hem|front/i.test(n) ? 1 : 0;
 export function machine(d, o, done) { // done(score, what went well or wrong)
   const f = CLOTHS[d.fb], knit = f.made === 'Knitted'; let needle = -1, stitch = -1; const ask = h('div.wrap'), say = h('p');
   function choose() {
-    if (needle < 0) { say.textContent = `${f.name}. Which needle goes into the machine?`; ask.replaceChildren(...NEEDLES.map(([n, what], i) => h('button.card', { style: { width: '100%', textAlign: 'left', margin: '0' }, onclick: () => { needle = i; sfx.tap(); choose(); } }, h('div.row', needlePic(i), h('div', h('b', n), h('small', { style: { display: 'block' } }, what)))))); }
-    else if (stitch < 0) { say.textContent = 'And which stitch?'; ask.replaceChildren(...[['Straight', 'Strong and neat. It does not give at all', [[8, 14], [72, 14]]], ['Zigzag', 'A bit like a spring. It stretches along with the cloth', Array.from({ length: 13 }, (_, i) => [8 + i * 5.4, i % 2 ? 7 : 21])]].map(([n, what, l], i) => { const c = h('canvas'); c.width = 160; c.height = 56; c.style.width = '80px'; const x = c.getContext('2d'); x.scale(2, 2); line(x, l, INK, 2.4, i ? undefined : [7, 5]); return h('button.card', { style: { width: '100%', textAlign: 'left', margin: '0' }, onclick: () => { stitch = i; sfx.tap(); start(); } }, h('div.row', c, h('div', h('b', n), h('small', { style: { display: 'block' } }, what)))); })); }
+    const zig = i => { const c = h('canvas'); c.width = c.height = 120; c.style.width = '60px'; const x = c.getContext('2d'); x.scale(2, 2); box(x, 0, 0, 60, 60, '#ffffff', 12); line(x, i ? Array.from({ length: 9 }, (_, i) => [8 + i * 5.5, i % 2 ? 21 : 39]) : [[8, 30], [52, 30]], INK, 2.6, i ? undefined : [7, 5]); return c; };
+    if (needle < 0) guess(ask, { d, say, threads: 1, clue: NEEDLE_CLUE[f.id], title: 'Which needle goes into the machine? Take a guess.', list: NEEDLES.map(([n, what, use], i) => [needlePic(i), n, what, use]), ok: i => i === f.needle, why: ['Sharp enough to get between the threads, and not too thin.', 'A sharp tip would cut a loop, and then a hole runs down the cloth.', 'Thin cloth shows every hole, so make them small.', 'In cloth like this, a thin needle bends or snaps.'][f.needle], next: 'Now the stitch' }, i => { needle = i; choose(); });
+    else guess(ask, { d, say, threads: 1, clue: knit ? f.stretch > 2 ? 'It is knitted. Pull at it, and it stretches.' : 'It is knitted, but it hardly stretches.' : 'It is woven. Pull at it, and nothing happens.', title: 'And which stitch? Take a guess.', list: [[zig(0), 'Straight', 'Strong and neat, one after the other', 'for cloth that does not stretch'], [zig(1), 'Zigzag', 'Side to side, a bit like a spring', 'for cloth that stretches']], ok: i => knit && f.stretch < 3 || i === +knit, why: knit ? f.stretch > 2 ? 'A straight stitch would pop when the cloth stretches.' : 'On this cloth both stitches hold.' : 'On cloth like this, a straight stitch is the strongest.', next: 'Start sewing' }, i => { stitch = i; start(); });
   }
   function start() {
-    const right = needle === f.needle, sort = right ? 1 : (needle === 0 && f.needle !== 3) || (needle === 2 && f.needle === 0) ? .6 : .25, sOk = stitch === (knit && f.stretch > 2 ? 1 : 0) || (knit && f.stretch <= 2) || (!knit && stitch === 1 && d.fb === 0); let names = SEAMS[d.sh];
+    let names = SEAMS[d.sh];
     if (d.sh === 0 && !d.sl) names = names.filter(n => !/Sleeve/.test(n)); if (d.sh === 0 && d.sl) names = names.filter(n => !/shoulders/.test(n));
     if (d.sh > 3 && d.sh < 6 && !d.sl) names = names.filter(n => !/Sleeve/.test(n)); const W = 340, H = 300, NX = 170, NY = 118, [c, x, at] = board(W, H, 250), tex = document.createElement('canvas'), hint = h('p'), LEN = 400, speed = f.tough > 4 ? 66 : 80, drift = f.slip ? 15 : 0;
     let k = 0, s = 0, v = 0, on = 0, fx = 0, v0 = 0, want = 0, run = 0, snapT = 0, tick = 0, pins = [], stitches = [], err = [], hits = 0, wait = 0, over = 0, wob = R() * 9; const all = [], pt = u => { const b = bend(names[k]), e = clamp(u / 50) * clamp((LEN - u) / 40 + .4); return b === 2 ? Math.sin(u / 62 + k) * 44 * e : b === 1 ? Math.sin(u / 95 + k * 2) * 20 * e : Math.sin(u / 130 + k * 3) * 7 * e; };
@@ -90,12 +104,12 @@ export function machine(d, o, done) { // done(score, what went well or wrong)
     }
     function finish() { // this seam is done
       const e = err.length ? err.reduce((a, b) => a + b, 0) / err.length : 9, z = clamp(1.12 - e / 15 - hits * .16, .1); all.push(z); wait = 1; on = 0; hits = 0; hint.textContent = z > .88 ? ['Straight as a flight home!', 'So neat!', 'That will hold forever.'][rnd(3)] : z > .6 ? 'Good. It will hold.' : 'A bit wild. Nobody looks inside. Probably.'; z > .6 ? sfx.good() : sfx.tug(); if (o.seam) o.seam(k / names.length);
-      kit.later(id, 1500, () => { if (++k < names.length) { wait = 0; seam(); return; } over = 1; kit.end(); const m = all.reduce((a, b) => a + b, 0) / all.length, tell = []; if (!right) tell.push(`The needle was wrong for this cloth. ${NEEDLES[f.needle][0]} is the one ${NEEDLES[f.needle][2]}.`); if (!sOk) tell.push(knit ? 'A straight stitch cannot stretch, so it pops when the cloth does. Knits want a zigzag.' : 'A zigzag is for cloth that stretches. On this one a straight stitch is stronger and neater.'); done(clamp(m * .72 + sort * .16 + (sOk ? .12 : .02)), tell.join(' ') || (m > .8 ? 'Right needle, right stitch, and hardly a wobble.' : 'Right needle and right stitch. The line wandered a bit.')); });
+      kit.later(id, 1500, () => { if (++k < names.length) { wait = 0; seam(); return; } over = 1; kit.end(); const m = all.reduce((a, b) => a + b, 0) / all.length; done(clamp(m * .72 + .28), m > .8 ? 'Neat seams, and hardly a wobble.' : 'It holds together. The line wandered a bit.'); });
     }
     kit.end(); const id = kit.open('At the sewing machine', [h('div.duo', h('div', h('div.order.hold', hint)), c)], o.closed); seam(); draw(0);
     kit.run(id, (t, dt) => {
       if (over) return; for (const p of pins) if (p.out && p.out < 1.1) p.out += dt * 3; if (snapT > 0) { snapT -= dt; if (snapT <= 0) words(); draw(t); return; } if (drift && !wait) want += Math.sin(t * 1.3 + wob) * drift * dt * (on ? 1 : 0); v += (want - v) * Math.min(1, dt * 11);
-      if (on && !wait) { run += dt; s += speed * dt; const l = v; err.push(Math.abs(l - pt(Math.min(s, LEN)))); const n = stitches.length, last = n ? stitches[n - 1].u : -9; if (s - last > 8) stitches.push({ u: s, l: (sort < 1 && n % 4 === 2) ? 999 : l, z: stitch }); if ((tick -= dt) < 0) { tick = .075; tone(150, 110, .03, { v: .14, type: 'square' }); hiss(.02, 3000, { v: .05 }); }
+      if (on && !wait) { run += dt; s += speed * dt; const l = v; err.push(Math.abs(l - pt(Math.min(s, LEN)))); const n = stitches.length, last = n ? stitches[n - 1].u : -9; if (s - last > 8) stitches.push({ u: s, l, z: stitch }); if ((tick -= dt) < 0) { tick = .075; tone(150, 110, .03, { v: .14, type: 'square' }); hiss(.02, 3000, { v: .05 }); }
         const p = pins.find(p => !p.out && s > p.u - 3); if (p) { p.out = 1.2; hits++; snapT = 1.1; on = 0; tone(2400, 900, .16, { v: .35 }); hiss(.1, 6000, { v: .3 }); hint.textContent = 'PING! The needle hit a pin and broke. A new one goes in.'; } if (s >= LEN) finish(); } draw(t);
     }); if (o.test) o.test({ get s() { return s; }, get wait() { return wait; }, get pins() { return pins; }, go(b) { on = b; }, to(l) { want = l; }, pt, LEN, get k() { return k; } });
   }
@@ -104,16 +118,17 @@ export function machine(d, o, done) { // done(score, what went well or wrong)
 
 // ---------- pressing ----------
 export function pressing(d, o, done) {
-  const f = CLOTHS[d.fb]; let heat = -1; const say = h('p', 'Last step: press the seams flat. How hot should the iron be?'), ask = h('div', h('div.looks.three', IRONS.map(([n], i) => h('button.look', { onclick: () => { heat = i; sfx.tap(); start(); } }, ironPic(i), h('span', n)))), h('p.dim', h('small', 'You find the same dots on the label inside your own clothes.'))); kit.open('Press it', [h('div.order', say), h('p.dim', `${f.name}. ${f.made}. ${f.fact}`), ask], o.closed);
+  const f = CLOTHS[d.fb], heat = f.iron, say = h('p'), ask = h('div.wrap'); kit.open('Press it', [h('div.order', say), ask], o.closed);
+  guess(ask, { d, say, clue: IRON_CLUE[f.id], title: 'Last step: press the seams flat. How hot should the iron be? Take a guess.', list: IRONS.map(([n, use], i) => [ironPic(i), n, ['For anything that melts or scorches easily', 'In between, and the steam does half the work', 'For cloth that can take it'][i], use]), ok: i => i === heat, why: 'You find the same dots on the label inside your own clothes.', next: 'Start pressing' }, start);
   function start() {
-    const W = 340, H = 240, [c, x, at] = board(W, H, 250), tex = sewnCloth({ ...d, sh: 0 }, 420), hint = h('p', 'Slide the iron over the creases, and never let it rest in one spot.'), cr = Array.from({ length: 11 }, (_, i) => ({ a: 46 + (i % 4) * 82 + (R() - .5) * 26, b: 52 + (i / 4 | 0) * 66 + (R() - .5) * 20, r: R() * 3, l: 24 + R() * 16, v: 1 })), burns = [], steam = []; let on = 0, I = [280, 60], still = 0, over = 0, hot = heat - f.iron; const last = [0, 0];
+    const W = 340, H = 240, [c, x, at] = board(W, H, 250), tex = sewnCloth({ ...d, sh: 0 }, 420), hint = h('p', 'Slide the iron over the creases, and never let it rest in one spot.'), cr = Array.from({ length: 11 }, (_, i) => ({ a: 46 + (i % 4) * 82 + (R() - .5) * 26, b: 52 + (i / 4 | 0) * 66 + (R() - .5) * 20, r: R() * 3, l: 24 + R() * 16, v: 1 })), burns = [], steam = []; let on = 0, I = [280, 60], still = 0, over = 0; const last = [0, 0];
     finger(c, at, (a, b) => { on = 1; I = [a, b]; hiss(.3, 2600, { v: .16 }); }, (a, b) => { I = [a, b]; }, () => { on = 0; still = 0; });
     const draw = t => { x.clearRect(0, 0, W, H); box(x, 0, 0, W, H, '#e8e2f2', 16); x.save(); x.beginPath(); x.roundRect(14, 14, W - 28, H - 28, 12); x.clip(); x.drawImage(tex, 0, 0); for (const q of cr) if (q.v > .02) { x.globalAlpha = q.v; const u = Math.cos(q.r) * q.l, w = Math.sin(q.r) * q.l * .6; line(x, [[q.a - u, q.b - w], [q.a - u * .2 + w * .3, q.b + w * .1 - 5], [q.a + u, q.b + w]], 'rgba(40,20,50,.5)', 4); line(x, [[q.a - u, q.b - w + 4], [q.a - u * .2 + w * .3, q.b + w * .1 - 1], [q.a + u, q.b + w + 4]], 'rgba(255,255,255,.65)', 3); } x.globalAlpha = 1; for (const [a, b] of burns) { disc(x, a, b, 30, 'rgba(110,60,20,.4)', 19); disc(x, a, b, 20, 'rgba(90,45,15,.4)', 12); } x.restore();
       for (const s of steam) { x.globalAlpha = Math.max(0, .5 - s.t * .5); disc(x, s.a, s.b - s.t * 34, 9 + s.t * 16, '#ffffff'); } x.globalAlpha = 1; x.save(); x.translate(...I); x.fillStyle = 'rgba(40,20,60,.25)'; x.beginPath(); x.ellipse(2, 8, 42, 22, 0, 0, 7); x.fill(); x.fillStyle = '#c4ccdb'; x.beginPath(); x.moveTo(-42, 0); x.quadraticCurveTo(-10, -26, 34, -20); x.lineTo(34, 20); x.quadraticCurveTo(-10, 26, -42, 0); x.fill(); x.fillStyle = ['#7fd0c8', '#ffb96a', '#ff7a6a'][heat]; x.beginPath(); x.moveTo(-30, -2); x.quadraticCurveTo(-6, -20, 30, -15); x.lineTo(30, 13); x.quadraticCurveTo(-6, 18, -30, -2); x.fill(); box(x, -12, -6, 42, 9, '#4a3a55', 5); x.restore(); };
     kit.end(); const id = kit.open('Press it', [h('div.duo', h('div', h('div.order.hold', hint)), c)], o.closed);
-    const end = () => { over = 1; on = 0; const score = clamp((hot === 0 ? 1 : hot < 0 ? .55 : .3) - burns.length * .18, .05); score > .8 ? sfx.good() : sfx.tug(); hint.textContent = hot === 0 ? burns.length ? 'Flat! With one small memory of where the iron stood.' : 'Flat and crisp. Look at that!' : hot < 0 ? 'Mostly flat. The iron was too cool, so some creases are coming back.' : f.iron === 0 ? 'Oh no. Too hot! It went shiny and a bit stiff.' : 'Too hot for this one. It has a faint shine now.'; kit.later(id, 1900, () => { kit.end(); done(score, `${IRONS[f.iron][0]} is the heat ${IRONS[f.iron][1]}.`); }); };
-    kit.run(id, (t, dt) => { if (over) { for (const s of steam) s.t += dt; draw(t); return; } if (on) { const m = D(I[0] - last[0], I[1] - last[1]); still = m > 1.2 ? 0 : still + dt; last[0] = I[0]; last[1] = I[1]; if (R() < dt * 16) steam.push({ a: I[0] + (R() - .5) * 50, b: I[1] - 10, t: 0 }); if (still > (hot > 0 ? .7 : 1.5) && heat) { still = -2; burns.push([...I]); sfx.tug(); hint.textContent = 'It smells burnt! Keep it moving.'; } for (const q of cr) if (Math.abs(q.a - I[0]) < 38 && Math.abs(q.b - I[1]) < 26) q.v = Math.max(0, q.v - dt * (hot < 0 ? 1.8 : 3.6)); if (cr.every(q => q.v < .05)) end(); } for (const s of steam) s.t += dt; while (steam[0]?.t > 1.2) steam.shift(); draw(t); }); if (o.test) o.test({ cr, move: (a, b) => { on = 1; I = [a, b]; }, get over() { return over; } });
+    const end = () => { over = 1; on = 0; const score = clamp(1 - burns.length * .18, .05); score > .8 ? sfx.good() : sfx.tug(); hint.textContent = burns.length ? 'Flat! With one small memory of where the iron stood.' : 'Flat and crisp. Look at that!'; kit.later(id, 1900, () => { kit.end(); done(score, `${IRONS[heat][0]} is the heat ${IRONS[heat][1]}.`); }); };
+    kit.run(id, (t, dt) => { if (over) { for (const s of steam) s.t += dt; draw(t); return; } if (on) { const m = D(I[0] - last[0], I[1] - last[1]); still = m > 1.2 ? 0 : still + dt; last[0] = I[0]; last[1] = I[1]; if (R() < dt * 16) steam.push({ a: I[0] + (R() - .5) * 50, b: I[1] - 10, t: 0 }); if (still > 1.5 && heat) { still = -2; burns.push([...I]); sfx.tug(); hint.textContent = 'It smells burnt! Keep it moving.'; } for (const q of cr) if (Math.abs(q.a - I[0]) < 38 && Math.abs(q.b - I[1]) < 26) q.v = Math.max(0, q.v - dt * 3.6); if (cr.every(q => q.v < .05)) end(); } for (const s of steam) s.t += dt; while (steam[0]?.t > 1.2) steam.shift(); draw(t); }); if (o.test) o.test({ cr, move: (a, b) => { on = 1; I = [a, b]; }, get over() { return over; } });
   }
-  if (o.pick != null) { heat = o.pick; start(); }
+  if (o.pick != null) start();
 }
 export const starsOf = w => Math.round(1 + 4 * clamp(w.cut * .35 + w.sew * .5 + w.press * .15));

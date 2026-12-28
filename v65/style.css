@@ -240,7 +240,9 @@ body.play:not(:has(#sheet[data-page=menu]:not([hidden]))) #fresh{display:none}
 .surf #toasts{top:calc(var(--t) + 78px)}
 
 /* choices with a picture on them */
-.looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.looks.three{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}
+.looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .look{display:flex;flex-flow:column nowrap;align-items:center;justify-content:space-between;gap:4px;min-height:44px;padding:7px 0 7px;border-radius:16px;background:var(--tint);font-size:12.5px;line-height:1.15;text-align:center}.look.on{background:#fff;box-shadow:inset 0 0 0 3px var(--ink)}.look canvas{max-width:86%;height:auto;pointer-events:none}
 .chip.on.pick{outline:3px solid var(--ink);outline-offset:2px}.chip .pen{vertical-align:-7px;margin-right:6px}.chip.on .pen{filter:invert(1)}
 @media(max-width:350px){.look{font-size:11px}.looks{gap:6px}}@media(orientation:landscape) and (max-height:500px){.look canvas{max-width:56px}}
+/* a question in the sewing studio: what you need to know, then the choices */
+.clue{width:100%;margin:0;padding:0 4px 4px;text-align:left}.clue canvas{flex:none;width:60px!important;height:60px}.clue small,.option small{display:block}.panel .option{width:100%;margin:0;padding:9px 12px;text-align:left}.option .row{margin:0;padding:0;border:0}.option canvas{flex:none}.option.no canvas,.option.no b{opacity:.4}.option.no small{color:var(--ink)}.option:disabled:not(.no){opacity:.45}.option.yes{background:#dff5d8;box-shadow:inset 0 0 0 3px #4fa35a}.option.yes small{color:var(--ink)}

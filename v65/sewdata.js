@@ -36,7 +36,12 @@ export const CLOTHS = [
   F('sequin', 'Sequin mesh', 'Knitted', 'sequin', 22, 3, [1, 3, 0, 3, 4, 1, 0, 5], 1, 0, 'For birds who are also a disco ball.', 'Every sequin is held by a stitch. When you cut it they scatter, and you will find them in your nest until the end of time.', { pile: 1 }),
 ];
 export const NEEDLES = [['All-round', 'A bit of a point, a bit of a ball', 'for most woven cloth'], ['Ball tip', 'Slides between the loops instead of cutting them', 'for knits'], ['Fine and sharp', 'Leaves the smallest holes', 'for silky, delicate cloth'], ['Strong', 'Goes through thick layers without bending', 'for denim and canvas']];
-export const IRONS = [['Cool', 'for silk, and anything made of plastic or wax'], ['Warm, with steam', 'for wool, rayon and pile'], ['Hot', 'for cotton and linen']];
+export const IRONS = [['Cool', 'for silk, plastic and wax'], ['Warm, with steam', 'for wool and rayon, and for anything with soft ridges or fur'], ['Hot', 'for cotton and linen']];
+
+// What you have to know about a cloth to choose the needle and the iron for it. Shown next to the question
+const FINE = 'It is woven, thin and delicate.', LOOPS = 'It is knitted, so it is made of loops.', OVER = 'It is woven, threads over and under each other. Not very thick, not very delicate.', THICK = 'It is woven, and very thick.';
+export const NEEDLE_CLUE = { jersey: LOOPS, woolknit: LOOPS, fleece: LOOPS, swim: LOOPS, sequin: LOOPS, denim: THICK, waxed: THICK, rayon: FINE, satin: FINE, chiffon: FINE, velvet: 'It is woven, and delicate: a big needle leaves marks in the fur.', poplin: OVER, linen: OVER, cord: 'It is woven. Soft and sturdy, but not as thick as denim.', tweed: 'It is woven. Woolly, but the needle goes through easily.', quilted: 'It is woven, with light fluff inside. It looks thick, but it is mostly air.' };
+export const IRON_CLUE = { jersey: 'It is made of cotton.', poplin: 'It is made of cotton.', linen: 'It is made of linen, from the flax plant.', denim: 'It is made of cotton.', woolknit: 'It is made of wool.', fleece: 'It is made of plastic, and plastic melts.', rayon: 'It is made of rayon, which starts as wood.', cord: 'It is cotton, but it has soft ridges, and too much heat would flatten them.', satin: 'It is made of silk.', waxed: 'There is wax in it, and wax melts.', tweed: 'It is made of wool.', velvet: 'It has short fur, and too much heat would flatten it.', swim: 'It is made of nylon, which is a plastic. Plastic melts.', chiffon: 'It is made of silk.', quilted: 'The cloth and the fluff are both plastic, and plastic melts.', sequin: 'Sequins are plastic, and plastic melts.' };
 
 // ---------- the shape ----------
 // a and b: where it starts and ends on the body. The rest is explained in wear.js, at CUT
