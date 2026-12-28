@@ -50,15 +50,10 @@ export class Town extends DurableObject {
     // speed: tests can make time run faster
     this.speed = +env.TOWN_SPEED || 1; this.kept = {}; this.who = this.get('who', {}); for (const r of this.sql.exec("SELECT k, v FROM kv WHERE k LIKE 'who:%'").toArray()) { this.kept[r.k.slice(4)] = r.v; this.who[r.k.slice(4)] = JSON.parse(r.v); }
     for (const w of Object.values(this.who)) if (!w.card) { w.awake = 0; w.at = null; } // from before everybody could talk: they keep what they remember, and start at their own spot like everybody else
-    this.sweep(); this.things = new Map(this.sql.exec('SELECT id, v FROM thing ORDER BY t').toArray().map(r => [r.id, JSON.parse(r.v)]));
+    this.things = new Map(this.sql.exec('SELECT id, v FROM thing ORDER BY t').toArray().map(r => [r.id, JSON.parse(r.v)]));
     this.wear = this.get('wear', {});
     // Whatever was being made when the server was last stopped starts again, once
     for (const o of this.things.values()) if (o.state === 'making') { if (o.again) this.keepThing({ ...o, state: 'failed' }); else { o.again = 1; this.keepThing(o); ctx.waitUntil(this.make(o)); } }
-  }
-  // Once: clears away what two test birds left behind on the first evening
-  sweep() {
-    if (this.get('swept')) return; this.put('swept', 1); const T = 1798448200000; for (const p of ['wrenvisit1', 'pipvisit01']) this.sql.exec('DELETE FROM kv WHERE k = ?', 'talk:percy:' + p); this.sql.exec("DELETE FROM tale WHERE t > ? AND (text LIKE '%Wren%' OR text LIKE '%Pip%' OR text LIKE '%Percy%')", T);
-    if (!this.sql.exec("SELECT k FROM kv WHERE k LIKE 'talk:percy:%'").toArray().length) { delete this.who.percy; this.sql.exec("DELETE FROM kv WHERE k = 'who:percy'"); }
   }
   get(k, d) { const r = this.sql.exec('SELECT v FROM kv WHERE k = ?', k).toArray()[0]; return r ? JSON.parse(r.v) : d; }
   put(k, v) { this.sql.exec('INSERT OR REPLACE INTO kv VALUES (?, ?)', k, JSON.stringify(v)); }
