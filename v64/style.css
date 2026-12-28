@@ -238,3 +238,9 @@ body.play:not(:has(#sheet[data-page=menu]:not([hidden]))) #fresh{display:none}
 #fan h4{display:flex;justify-content:space-between;align-items:center}#fan h4 button.learn{min-height:0;padding:6px 4px;margin:-6px 0;font-size:14px}
 @media(orientation:landscape) and (max-height:560px){#goal{left:var(--l);transform:none}}
 .surf #toasts{top:calc(var(--t) + 78px)}
+
+/* choices with a picture on them */
+.looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.looks.three{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}
+.look{display:flex;flex-flow:column nowrap;align-items:center;justify-content:space-between;gap:4px;min-height:44px;padding:7px 0 7px;border-radius:16px;background:var(--tint);font-size:12.5px;line-height:1.15;text-align:center}.look.on{background:#fff;box-shadow:inset 0 0 0 3px var(--ink)}.look canvas{max-width:86%;height:auto;pointer-events:none}
+.chip.on.pick{outline:3px solid var(--ink);outline-offset:2px}.chip .pen{vertical-align:-7px;margin-right:6px}.chip.on .pen{filter:invert(1)}
+@media(max-width:350px){.look{font-size:11px}.looks{gap:6px}}@media(orientation:landscape) and (max-height:500px){.look canvas{max-width:56px}}

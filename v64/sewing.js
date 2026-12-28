@@ -1,5 +1,6 @@
 // The work itself: laying out and cutting, sewing the seams, pressing. Each one opens over the game, takes a design
 // and hands back a score from 0 to 1. What a design is and what the cloth looks like is in sewcloth.js.
+import { needlePic, ironPic } from './sewpics.js';
 import { h } from './ui.js';
 import { sfx, tone, hiss } from './audio.js';
 import { kit } from './games.js';
@@ -64,7 +65,7 @@ const bend = n => /curve|armhole/i.test(n) ? 2 : /hem|front/i.test(n) ? 1 : 0;
 export function machine(d, o, done) { // done(score, what went well or wrong)
   const f = CLOTHS[d.fb], knit = f.made === 'Knitted'; let needle = -1, stitch = -1; const ask = h('div.wrap'), say = h('p');
   function choose() {
-    if (needle < 0) { say.textContent = `${f.name}. Which needle goes into the machine?`; ask.replaceChildren(...NEEDLES.map(([n, what], i) => h('button.card', { style: { width: '100%', textAlign: 'left', margin: '0' }, onclick: () => { needle = i; sfx.tap(); choose(); } }, h('b', n), h('small', { style: { display: 'block' } }, what)))); }
+    if (needle < 0) { say.textContent = `${f.name}. Which needle goes into the machine?`; ask.replaceChildren(...NEEDLES.map(([n, what], i) => h('button.card', { style: { width: '100%', textAlign: 'left', margin: '0' }, onclick: () => { needle = i; sfx.tap(); choose(); } }, h('div.row', needlePic(i), h('div', h('b', n), h('small', { style: { display: 'block' } }, what)))))); }
     else if (stitch < 0) { say.textContent = 'And which stitch?'; ask.replaceChildren(...[['Straight', 'Strong and neat. It does not give at all', [[8, 14], [72, 14]]], ['Zigzag', 'A bit like a spring. It stretches along with the cloth', Array.from({ length: 13 }, (_, i) => [8 + i * 5.4, i % 2 ? 7 : 21])]].map(([n, what, l], i) => { const c = h('canvas'); c.width = 160; c.height = 56; c.style.width = '80px'; const x = c.getContext('2d'); x.scale(2, 2); line(x, l, INK, 2.4, i ? undefined : [7, 5]); return h('button.card', { style: { width: '100%', textAlign: 'left', margin: '0' }, onclick: () => { stitch = i; sfx.tap(); start(); } }, h('div.row', c, h('div', h('b', n), h('small', { style: { display: 'block' } }, what)))); })); }
   }
   function start() {
@@ -103,7 +104,7 @@ export function machine(d, o, done) { // done(score, what went well or wrong)
 
 // ---------- pressing ----------
 export function pressing(d, o, done) {
-  const f = CLOTHS[d.fb]; let heat = -1; const say = h('p', 'Last step: press the seams flat. How hot should the iron be?'), ask = h('div.wrap', IRONS.map(([n], i) => h('button.btn.small', { onclick: () => { heat = i; sfx.tap(); start(); } }, n))); kit.open('Press it', [h('div.order', say), h('p.dim', `${f.name}. ${f.made}. ${f.fact}`), ask], o.closed);
+  const f = CLOTHS[d.fb]; let heat = -1; const say = h('p', 'Last step: press the seams flat. How hot should the iron be?'), ask = h('div', h('div.looks.three', IRONS.map(([n], i) => h('button.look', { onclick: () => { heat = i; sfx.tap(); start(); } }, ironPic(i), h('span', n)))), h('p.dim', h('small', 'You find the same dots on the label inside your own clothes.'))); kit.open('Press it', [h('div.order', say), h('p.dim', `${f.name}. ${f.made}. ${f.fact}`), ask], o.closed);
   function start() {
     const W = 340, H = 240, [c, x, at] = board(W, H, 250), tex = sewnCloth({ ...d, sh: 0 }, 420), hint = h('p', 'Slide the iron over the creases, and never let it rest in one spot.'), cr = Array.from({ length: 11 }, (_, i) => ({ a: 46 + (i % 4) * 82 + (R() - .5) * 26, b: 52 + (i / 4 | 0) * 66 + (R() - .5) * 20, r: R() * 3, l: 24 + R() * 16, v: 1 })), burns = [], steam = []; let on = 0, I = [280, 60], still = 0, over = 0, hot = heat - f.iron; const last = [0, 0];
     finger(c, at, (a, b) => { on = 1; I = [a, b]; hiss(.3, 2600, { v: .16 }); }, (a, b) => { I = [a, b]; }, () => { on = 0; still = 0; });
