@@ -35,3 +35,13 @@ export function snap(sp, o = {}) {
   out.find = (part, x = 0, y = 0, z = 0) => { const v = part.localToWorld(new THREE.Vector3(x, y, z)).project(c); return [(v.x + 1) / 2, (1 - v.y) / 2]; }; if (o.spots) out.spots = o.spots(b, out.find); b.dispose(); if (keep) kept.set(key, out); return out;
 }
 export const forget = () => { for (const [k, c] of kept) if (c.width > 200) kept.delete(k); };
+
+// ---------- showing how it works ----------
+// A hand that does it for you until you touch the picture yourself. Its fingertip is at a, b. down: 0 is in the air, 1 touches
+export function ghost(x, a, b, down, see = 1) {
+  if (see <= 0) return; x.save(); x.globalAlpha = see * .95; if (down > .05) { x.strokeStyle = '#ffffff'; x.lineWidth = 6; x.beginPath(); x.arc(a, b, 8 + down * 11, 0, 7); x.stroke(); x.strokeStyle = '#ff5f8a'; x.lineWidth = 3; x.stroke(); }
+  x.translate(a + (1 - down) * 5, b + (1 - down) * 9); x.rotate(-.32); const l = [[-6, -2, 12, 34, 6], [5, 17, 11, 22, 5.5], [15, 20, 10, 20, 5], [-18, 24, 13, 20, 6], [-13, 22, 38, 27, 12]];
+  for (const [p, q, w, t, r] of l) { x.beginPath(); x.roundRect(p, q, w, t, r); x.strokeStyle = INK; x.lineWidth = 4.4; x.stroke(); } for (const [p, q, w, t, r] of l) box(x, p, q, w, t, '#ffffff', r); for (const p of [5.5, 15.5]) line(x, [[p, 24], [p, 32]], 'rgba(60,30,70,.35)', 1.6); x.restore();
+}
+export function caption(x, t, a, b, see = 1) { if (see <= 0) return; x.save(); x.globalAlpha = see; x.font = '600 16px Fredoka, "Arial Rounded MT Bold", system-ui, sans-serif'; const w = x.measureText(t).width + 28; box(x, a - w / 2, b - 16, w, 32, INK, 16); text(x, t, a, b + 1, 16, '#ffffff'); x.restore(); }
+export const glide = (t, a, b) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); }; // 0 before a, 1 after b
