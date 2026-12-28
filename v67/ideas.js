@@ -7,7 +7,7 @@ import { sfx } from './audio.js';
 
 const HOME = { id: 'home', name: 'the home island', x: 0, z: 0, r: 125 }, SIDES = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
 // [idea, a few words more, the place in Places (or a function), only when]. Two lists, one for each sea
-const ALIVE = [['Get to know somebody', 'Some neighbors have a mind of their own. Say anything to them', q => q.journal('wishes'), q => q.town()], ['Wish for something', 'A neighbor can make almost anything', q => q.journal('wishes'), q => q.town()], ['Read the story of the islands', 'It is being written right now', q => q.journal('story'), q => q.town()]];
+const ALIVE = [['Get to know somebody', 'Everybody has a mind of their own. Say anything to them, and they may come out into the world', q => q.journal('wishes'), q => q.town()], ['Wish for something', 'A neighbor can make almost anything', q => q.journal('wishes'), q => q.town()], ['Read the story of the islands', 'It is being written right now', q => q.journal('story'), q => q.town()]];
 const HERE = [
   ['Learn a dance', 'You learn each one by doing something', q => q.journal('dances')],
   ['Try flying tricks', 'Hold Flap and drag it like a joystick', q => q.journal('moves')],
