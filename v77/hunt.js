@@ -1,14 +1,14 @@
 // Hide and seek for two or more birds. One bird covers its eyes and counts, the others hide inside a circle.
-// Prop hunt is the same game, but who hides can become anything they tap (props.js), and the whole world is quiet except for the hiders. Guesses are free.
+// Prop hunt is the same game, but who hides can become anything they tap (props.js). Wrong guesses are free.
 // The bird who starts the game sends everybody the same round. Each phone then runs its own clock.
 import { THREE, clamp } from './kit.js';
 import { $, h, sheet, shut, toast, opened } from './ui.js';
-import { sfx, call, tone, hiss, hush, clue } from './audio.js';
+import { sfx, call, tone } from './audio.js';
 import { makeProps, cleanSpec, SHAPES } from './props.js';
 import { nameOfThing } from './placed.js';
 
 export const SIZES = [['Small', 32, 30, 120], ['Medium', 55, 40, 180], ['Huge', 95, 50, 240]]; // name, circle, seconds to hide, seconds to look
-const PEEP = 30, REACH = 3.4, CALLS = 12, POKE = 16, V3 = (x, y, z) => new THREE.Vector3(x, y, z), ms = s => s * 1000;
+const PEEP = 30, REACH = 3.4, POKE = 16, V3 = (x, y, z) => new THREE.Vector3(x, y, z), ms = s => s * 1000;
 
 export function makeHunt(X) {
   const { S, me, scene, net, friends, burst, earn, touch, ground, floor } = X, now = () => performance.now();
@@ -25,7 +25,7 @@ export function makeHunt(X) {
   function setup(props = pick.props) {
     pick.props = props ? 1 : 0;
     if (playing()) return shut(); if (!others().length) return toast(`You need a friend in your flock to play ${title(props).toLowerCase()}`); if (pick.seek && !friends.has(pick.seek)) pick.seek = '';
-    sheet('hunt', title(props), () => [h('p', props ? 'One bird counts while the others hide by turning into things: tap a tree, a bench or a neighbor, and you look just like it. The bird who looks taps whatever seems odd, as often as they like. Everything goes quiet, so listen: the only sounds come from who hides.' : 'One bird counts while the others hide. Name tags and arrows are off while you play.'),
+    sheet('hunt', title(props), () => [h('p', props ? 'One bird counts while the others hide by turning into things: tap a tree, a bench or a neighbor, and you look just like it. The bird who looks taps whatever seems odd, as often as they like.' : 'One bird counts while the others hide. Name tags and arrows are off while you play.'),
       h('h3', 'Who looks first?'), h('div.wrap', [['', 'Me'], ...others().map(f => [f.id, f.name])].map(([id, t]) => h('button.chip' + (pick.seek === id ? '.on' : ''), { onclick: () => { pick.seek = id; sfx.tap(); setup.draw(); } }, t))),
       h('h3', 'How big is the circle?'), h('div.wrap', SIZES.map(([t, r, a, b], i) => h('button.chip' + (pick.size === i ? '.on' : ''), { onclick: () => { pick.size = i; sfx.tap(); setup.draw(); } }, t, h('small', `${b / 60} min`)))), h('p.dim', h('small', 'The circle is around where you stand now. You can hide indoors too, if the door is inside it.')),
       h('div', { style: { marginTop: '14px' } }, h('button.btn', { onclick: invite }, 'Ask to play'))]);
@@ -36,7 +36,7 @@ export function makeHunt(X) {
     const id = Math.random().toString(36).slice(2, 8), [, r, a, b] = SIZES[size], m = { k: kind(props), s: 'go', id, who, seek, at, r, a, b, size }; ask = null; net.send(m, { sure: true }); go({ ...m, props });
   }
   function go(m) {
-    G = { ...m, found: [], phase: 'hide', t0: now(), peep: m.props ? CALLS : PEEP, say: 0, miss: 0, wait: 0 }; bare(); mine = null; ask = null; shut(); hush(m.props); X.start(); const a = G.who.indexOf(net.id) * 2.4, p = V3(G.at[0] + Math.sin(a) * 1.5, 0, G.at[1] + Math.cos(a) * 1.5); p.y = Math.max(0, floor(p.x, p.z, ground(p.x, p.z) + 3)) + .05; X.warp(p); wall.position.set(G.at[0], -2, G.at[1]); wall.scale.set(G.r, 14, G.r);
+    G = { ...m, found: [], phase: 'hide', t0: now(), peep: PEEP, say: 0, miss: 0, wait: 0 }; bare(); mine = null; ask = null; shut(); X.start(); const a = G.who.indexOf(net.id) * 2.4, p = V3(G.at[0] + Math.sin(a) * 1.5, 0, G.at[1] + Math.cos(a) * 1.5); p.y = Math.max(0, floor(p.x, p.z, ground(p.x, p.z) + 3)) + .05; X.warp(p); wall.position.set(G.at[0], -2, G.at[1]); wall.scale.set(G.r, 14, G.r);
     sfx.ring(); toast(seeker() ? 'You look first. No peeking!' : G.props ? 'Hide! Tap anything you see, and you become it' : `Hide! ${nameOf(G.seek)} is counting`, G.props ? 6000 : 4000);
   }
 
@@ -58,7 +58,6 @@ export function makeHunt(X) {
       o.bird.root.visible = here && !w.q; const q = w.q; if (!q) continue; q.g.visible = here; if (q.tag) q.tag.visible = false; if (!here) continue;
       const sp = id === net.id ? Math.hypot(me.v.x, me.v.z) : o.speed || 0, wig = clamp(1 - (now() - w.wig) / 1100, 0, 1); w.sway = (w.sway || 0) + (Math.min(1, sp / 4) * .07 - (w.sway || 0)) * Math.min(1, dt * 6);
       q.g.position.copy(o.p); q.g.rotation.set(0, o.yaw - (w.s.r || 0), q.bird ? 0 : Math.sin(t * 13) * (w.sway > .004 ? w.sway : 0) + Math.sin(t * 34) * wig * .13);
-      if (seeker() && G.phase === 'seek' && id !== net.id && sp > 1 && now() > (w.step || 0)) { w.step = now() + 260; const d = o.p.distanceTo(me.p); if (d < 32) clue(() => { hiss(.09, 700, { v: .5 * (1 - d / 36) }); tone(150, 90, .07, { v: .4 * (1 - d / 36) }); }, clamp(sideOf(o)[0] * 1.2, -1, 1)); } // things that move can be heard
       if (q.moves) for (const f of q.moves) f(t, 0); if (q.bird) { q.g.rotation.y = o.yaw; q.bird.pose({ mode: o.mode === 'perch' ? 'walk' : o.mode, speed: sp, vy: o.v.y, flap: o.flap, sing: wig }, t + 3, dt); q.tag.position.set(o.p.x, o.p.y + q.bird.height + .55, o.p.z); q.tag.visible = X.nearTag(q.tag, o.p.distanceTo(me.p)); }
     }
   }
@@ -67,7 +66,7 @@ export function makeHunt(X) {
     if (now() < G.wait) return true; const props = [...worn].filter(([id, w]) => w.q?.g.visible && hiding(id)), hit = P.aimed(x, y, props.map(([, w]) => w.q.g)), who = hit && props.find(([, w]) => P.under(hit.object, w.q.g)); let id = who?.[0];
     if (!id) for (const f of friends.values()) { if (!canSee(f)) continue; const w = worn.get(f.id), big = w?.q ? Math.min(w.q.h, 2) : f.bird.height, q = at(f.p.x, f.p.y + big * .5, f.p.z); if (q && Math.hypot(q[0] - x, q[1] - y) < (w ? 24 : 34) && (!hit || hit.distance > cam.position.distanceTo(f.p) - 1.5)) id = f.id; } // small things are hard to hit with a thumb
     if (id) { const w = worn.get(id); if (friends.get(id).p.distanceTo(me.p) - (w?.q?.w || 0) / 2 > POKE) return false; G.wait = now() + 500; found(id); return true; }
-    if (!hit || hit.point.distanceTo(me.p) > POKE || !P.solid(hit)) return false; G.wait = now() + 350; G.miss++; send({ s: 'miss', c: G.miss, p: hit.point.toArray().map(v => +v.toFixed(1)) }); burst('puff', hit.point, 6); toast('Only what it looks like', 1200); return true;
+    if (!hit || hit.point.distanceTo(me.p) > POKE || !P.solid(hit)) return false; G.wait = now() + 700; G.miss++; send({ s: 'miss', c: G.miss, p: hit.point.toArray().map(v => +v.toFixed(1)) }); burst('puff', hit.point, 6); tone(210, 130, .16, { v: .2 }); toast('Only what it looks like', 1800); return true;
   }
 
   // ---------- playing ----------
@@ -78,7 +77,7 @@ export function makeHunt(X) {
     toast(seeker() ? `You found ${nameOf(id)}!` : id === net.id ? `${nameOf(G.seek)} found you!` : `${nameOf(id)} was found!`, 3500); if (!hidden().length) finish();
   }
   function finish(quit) {
-    if (!playing()) return; const G0 = G, safe = hidden(), secs = Math.max(0, (now() - G.t0) / 1000 - G.a); G.phase = 'end'; hush(false); bare(); mine = null; if (opened() === 'shapes') shut(); eyes.hidden = true; wall.visible = false; pill.hidden = true;
+    if (!playing()) return; const G0 = G, safe = hidden(), secs = Math.max(0, (now() - G.t0) / 1000 - G.a); G.phase = 'end'; bare(); mine = null; if (opened() === 'shapes') shut(); eyes.hidden = true; wall.visible = false; pill.hidden = true;
     if (quit) { G = null; toast(quit, 4000); return; } const n = seeker() ? G.found.length * 8 : safe.includes(net.id) ? 10 : 3, paid = X.play.left('hunt', 12) ? n : 0; if (paid) { X.play.once('hunt', 12); earn(paid, 2); }
     if (!safe.length) sfx.good(); else sfx.love(); touch(); const next = G0.who.find((id, i, l) => i > l.indexOf(G0.seek)) || G0.who[0];
     sheet('hunt', safe.length ? safe.length > 1 ? 'The hiders win!' : safe[0] === net.id ? 'You win!' : `${nameOf(safe[0])} wins!` : seeker() ? 'You found everybody!' : `${nameOf(G0.seek)} found everybody!`, () => [h('p', safe.length ? `Time is up, and ${safe.map(nameOf).join(' and ').replace(/^You$/, 'you')} never got found.` : `It took ${clock(secs)}.`), paid ? h('p', `${paid} seeds for playing.`) : null,
@@ -101,23 +100,15 @@ export function makeHunt(X) {
     if (ask) { const n = others().length; if (ask.mine && (ask.yes.length + ask.no.length >= n || now() > ask.until)) { const props = ask.props, yes = ask.yes.filter(id => friends.has(id)), no = canStart(); ask = null; if (!yes.length) toast('Nobody can play right now. If their game is old, a refresh helps', 4500); else if (no) toast(no); else begin([net.id, ...yes], pick.seek && yes.includes(pick.seek) ? pick.seek : net.id, [+me.p.x.toFixed(1), +me.p.z.toFixed(1)], pick.size, props); } else if (now() > ask.until) { ask = null; if (opened() === 'huntask') shut(); } }
     if (!playing()) return; if (G.props) showAll(dt, clock0); const t = (now() - G.t0) / 1000, s = seeker();
     if (G.who.some(id => id !== net.id && !friends.has(id))) { const gone = G.who.filter(id => id !== net.id && !friends.has(id)); G.who = G.who.filter(id => !gone.includes(id)); if (gone.includes(G.seek) || G.who.length < 2) return finish('The other player flew home, so the game is over'); if (!hidden().length) return finish(); }
-    if (G.phase === 'hide') { const l = Math.ceil(G.a - t); if (l !== left) { left = l; if (l > 0 && l < 6) clue(() => tone(520, 520, .1, { v: .2 })); eyes.lastChild.textContent = Math.max(0, l); } eyes.hidden = !s; if (t >= G.a) { G.phase = 'seek'; eyes.hidden = true; clue(() => tone(700, 1100, .3, { v: .3 })); toast(s ? G.props ? 'Ready or not, here you come! Tap whatever looks odd' : 'Ready or not, here you come! Tap a bird when you see it' : `${nameOf(G.seek)} is looking now. Stay still!`, 4000); } }
+    if (G.phase === 'hide') { const l = Math.ceil(G.a - t); if (l !== left) { left = l; if (l > 0 && l < 6) tone(520, 520, .1, { v: .2 }); eyes.lastChild.textContent = Math.max(0, l); } eyes.hidden = !s; if (t >= G.a) { G.phase = 'seek'; eyes.hidden = true; tone(700, 1100, .3, { v: .3 }); toast(s ? G.props ? 'Ready or not, here you come! Tap whatever looks odd' : 'Ready or not, here you come! Tap a bird when you see it' : `${nameOf(G.seek)} is looking now. Stay still!`, 4000); } }
     else {
       const l = G.b - (t - G.a); if (l <= 0) { if (s) { send({ s: 'end' }); return finish(); } if (l < -4) return finish(); }
-      if (t - G.a > G.peep) { G.peep += G.props ? CALLS : PEEP; G.props ? calls(s) : peep(s); }
+      if (t - G.a > G.peep) { G.peep += PEEP; peep(s); }
     }
     wall.visible = !me.room; pill.hidden = s && G.phase === 'hide'; const text = G.phase === 'hide' ? `Hide! ${clock(Math.max(0, G.a - t))}` : `${clock(Math.max(0, G.b - (t - G.a)))} · ${s ? `${hidden().length} to find` : hiding(net.id) ? 'You are hiding' : 'You were found'}`; if (words.textContent !== text) words.textContent = text;
   }
-  // In prop hunt whoever hides sings out loud every few seconds: you hear on which side and how near, notes rise from the thing, and it shakes
-  const near = f => (f.room || null) === (me.room || null), sideOf = f => { const v = cam.getWorldDirection(V3()), dx = f.p.x - me.p.x, dz = f.p.z - me.p.z, l = Math.hypot(dx, dz) * Math.hypot(v.x, v.z) || 1; return [(dz * v.x - dx * v.z) / l, (dx * v.x + dz * v.z) / l]; }; // how far to the right, how far ahead
-  function calls(s) {
-    for (const q of worn.values()) q.wig = now(); const g = G; if (!s) { if (hiding(net.id)) { clue(() => call(S.sp, .5)); me.sing = .8; if (!g.told) { g.told = 1; toast(`You sing every ${CALLS} seconds, so ${nameOf(g.seek)} can hear you`, 3500); } } return; }
-    const l = hidden().map(id => friends.get(id)).filter(Boolean).sort((a, b) => near(b) - near(a) || a.p.distanceTo(me.p) - b.p.distanceTo(me.p)), sing = f => { if (G !== g || !hiding(f.id)) return 0; const here = near(f); return clue(() => call(f.sp, here ? clamp(1.7 - f.p.distanceTo(me.p) / 55, .4, 1.6) : .4), here ? clamp(sideOf(f)[0] * 1.2, -1, 1) : 0); };
-    l.forEach((f, i) => { setTimeout(() => { const t = sing(f) || 0; if (G === g && hiding(f.id) && near(f) && f.p.distanceTo(me.p) < 30) { burst('note', X.headOf({ p: f.p, bird: { height: Math.min(worn.get(f.id)?.q?.h || 1, 5) } }), 5); } setTimeout(() => sing(f), t * 1000 + 180); }, i * 1500); });
-    const f = l[0]; if (!f) return; const d = f.p.distanceTo(me.p), [x, z] = sideOf(f), R = f.room && X.play.roomAt(f.to); toast(`${l.length > 1 ? 'The nearest one' : f.name} is ${near(f) ? `${d < 10 ? 'very close' : d < 25 ? 'close by' : 'far away'}, ${z > .92 ? 'straight ahead' : z < -.8 ? 'behind you' : x > 0 ? 'to your right' : 'to your left'}` : R ? `indoors: ${R.name}` : 'outside'}`, 4000);
-  }
   // Every half minute each hidden bird lets out a peep, so nobody searches for ever
-  function peep(s) { if (!s) { if (hiding(net.id)) { call(S.sp, .5); me.sing = .8; toast('Oh no, you peeped!', 1800); } return; } const l = hidden().map(id => friends.get(id)).filter(Boolean), d = f => (f.room || null) !== (me.room || null) ? f.room ? 'indoors somewhere' : 'outside somewhere' : (x => x < 12 ? 'very close!' : x < 28 ? 'close by' : 'far away')(f.p.distanceTo(me.p)); l.forEach((f, i) => setTimeout(() => { call(f.sp, clamp(1.1 - f.p.distanceTo(me.p) / 80, .12, 1)); if ((f.room || null) === (me.room || null) && f.p.distanceTo(me.p) < 28) burst('note', X.headOf(f), 2); }, i * 700)); if (l.length) toast(`Peep! ${l.length > 1 ? 'The nearest bird' : 'A bird'} is ${d(l.sort((a, b) => a.p.distanceTo(me.p) - b.p.distanceTo(me.p))[0])}`, 3500); }
+  function peep(s) { for (const q of worn.values()) q.wig = now(); if (!s) { if (hiding(net.id)) { call(S.sp, .5); me.sing = .8; toast('Oh no, you peeped!', 1800); } return; } const l = hidden().map(id => friends.get(id)).filter(Boolean), d = f => (f.room || null) !== (me.room || null) ? f.room ? 'indoors somewhere' : 'outside somewhere' : (x => x < 12 ? 'very close!' : x < 28 ? 'close by' : 'far away')(f.p.distanceTo(me.p)); l.forEach((f, i) => setTimeout(() => { call(f.sp, clamp(1.1 - f.p.distanceTo(me.p) / 80, .12, 1)); if (!G?.props && (f.room || null) === (me.room || null) && f.p.distanceTo(me.p) < 28) burst('note', X.headOf(f), 2); }, i * 700)); if (l.length) toast(`Peep! ${l.length > 1 ? 'The nearest bird' : 'A bird'} is ${d(l.sort((a, b) => a.p.distanceTo(me.p) - b.p.distanceTo(me.p))[0])}`, 3500); }
 
   return {
     setup, msg, tick, playing, seeker, hiding, get game() { return G; }, get asking() { return ask; },
